@@ -48,9 +48,9 @@ int ShouldSpeedupAnims(void)
             keys &= L_BUTTON | START_BUTTON | R_BUTTON | SELECT_BUTTON; // if timed hits are on, only these buttons are valid
     }
 
-    /* A and B advance dialogue (battle and death quotes): don't also speed up the anim */
-    if ((keys & (A_BUTTON | B_BUTTON)) && Proc_Find(gProcScr_Talk))
-        keys &= ~(A_BUTTON | B_BUTTON);
+    /* No key speeds up the anim while a dialogue (battle or death quote) is open: A and B advance it */
+    if (keys && Proc_Find(gProcScr_Talk))
+        keys = 0;
 
     if (keys & HeldButton_FastForwardAnims)
         return true;
