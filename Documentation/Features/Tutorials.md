@@ -188,7 +188,9 @@ goes straight back to Tutorials. They start at the player phase's start, after t
   low state bits, too few for this hack's pages. The screen draws its page two frames after it starts
   (`gProcScr_StatScreen`'s `PROC_SLEEP(2)`), so a proc that sees it start sets `gStatScreen.page` (the shown pages'
   index of the lesson's page, `TranslateStatPageId`, kept in `unused_22[5]`) and gives every key back. Once the stat
-  screen has closed and the player phase waits again, the lesson is over.
+  screen has closed and the player phase waits again, the lesson is over. A step that leaves then keeps the screen
+  black from the stat screen's fade out (`TutGuide_StatHide`, in the vblank tree): the map came back at full brightness
+  for a few frames before the leaving fade.
 - **Which tutorials are listed** (`Tutorials_Count`, `Tutorials_Index`, `Tutorials_Shown` in `TutorialsData.c`): the
   MP system and Three Houses magic are two ways to pay for a spell and never go together, so MP System's tutorial is
   listed only with the MP system and no Three Houses magic, and Gaiden Magic's (uses a chapter) only with Three Houses

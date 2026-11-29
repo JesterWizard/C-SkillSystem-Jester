@@ -227,6 +227,34 @@ void TutGuide_EndTurn(ProcPtr proc)
 /* ---- Stat screen steps ---- */
 
 /*
+ * The stat screen closed and the lesson leaving: black from its fade out to the Tutorials screen. The lesson ends once
+ * the player phase is idle again, a few frames after the map is back, so the map showed at full brightness before the
+ * leaving fade. In the vblank tree, right before the display settings are copied (TutorialMap_HideUntilTutorials):
+ * the first frame after the screen's end is black too. Ends with the map (TutorialMap_LeaveNow hides it from there).
+ */
+static void TutGuide_StatHide(ProcPtr proc)
+{
+	if (!TutorialMap_Active()) {
+		Proc_Break(proc);
+		return;
+	}
+
+	if (Proc_Find(gProcScr_StatScreen))
+		return;
+
+	SetDispEnable(0, 0, 0, 0, 0);
+	gPaletteBuffer[0] = 0;  /* the backdrop */
+	*(u16 *)PLTT = 0;
+	EnablePaletteSync();
+}
+
+static const struct ProcCmd ProcScr_TutGuideStatHide[] = {
+	PROC_NAME("TutGuideStatHide"),
+	PROC_REPEAT(TutGuide_StatHide),
+	PROC_END,
+};
+
+/*
  * R opens the stat screen on its first page (StartStatScreen: vanilla keeps the last one in gPlaySt's two low state
  * bits, too few for this hack's pages). It draws it two frames later (gProcScr_StatScreen's PROC_SLEEP(2)): the page
  * set as soon as the screen starts is the one drawn. Then its keys are free (turning pages, B to close it).
@@ -244,6 +272,8 @@ static void TutGuide_StatWatch(ProcPtr proc)
 		gStatScreen.page = TUTG_PAGE;
 		TutGuide_Reset();
 		TUTG_STAT_NEXT = next;
+		if (next == TUTG_NEXT_LEAVE && !Proc_Find(ProcScr_TutGuideStatHide))
+			Proc_Start(ProcScr_TutGuideStatHide, PROC_TREE_VSYNC);
 		Proc_Break(proc);
 	}
 }
