@@ -155,7 +155,8 @@ static void callback_exec(ProcPtr proc)
 
 bool Action_TowerOfBabel(ProcPtr parent)
 {
-	NewMuSkillAnimOnActiveUnitWithDeamon(parent, gActionData.unk08, callback_anim, callback_exec);
+	/* The unit's map animation without the skill's icon: the summon is its own show */
+	NewMuAnimOnActiveUnitWithDeamon(parent, callback_anim, callback_exec);
 	return true;
 }
 

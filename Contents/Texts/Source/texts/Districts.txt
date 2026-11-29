@@ -1528,5 +1528,3 @@ Atk, 1 for 1 (max 255).[X]
 No damage stored yet.[X]
 ## MSG_SKILL_TowerOfBabel_Target
 Choose a tile for the monolith.[X]
-## MSG_SKILL_HiddenReserves_Slider
-Left/Right: how much to spend. A: attack.[X]

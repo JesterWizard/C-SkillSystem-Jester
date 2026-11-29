@@ -84,8 +84,9 @@ What it checks:
               enemy are not; the skill is then greyed out (once a map).
   hiddenreserves Hidden Reserves (Kernel/Wizardry/SkillEffects/MenuSkills/HiddenReserves.c): Eirika, given the skill
               with Spd, Lck and Def 0, waits beside the two soldiers; their enemy phase hits store exactly the HP she
-              lost; on turn 3, Skills > Hidden Reserves opens its slider on the whole store, LEFT x3 takes 3 off,
-              the forecast Atk is Attack's plus that amount, and the fight spends only it. The store comes back through a suspend and through a game save and reset.
+              lost; on turn 3, Skills > Hidden Reserves opens its bar on the whole store, LEFT x3 takes 3 off,
+              the forecast Atk is Attack's plus that amount, and the fight spends only it. Backing out to the unit
+              menu leaves no bonus on a plain Attack; held, LEFT repeats faster and faster. The store comes back through a suspend and through a game save and reset.
   sethcarlyle Seth attacks Carlyle (an enemy moved beside him with Carlyle's character data): the conversation's first box
               shows Carlyle's portrait (0x3C), so the chapter-0xff row of gNewBattleTalkList and its message are picked;
               Seth's reply shows his portrait alone.
@@ -3259,13 +3260,29 @@ class Smoke:
         if len(plain) != 1 or len(spend) != 5:
             return self.check("hiddenreserves: the forecasts open", False, "values %s, %s" % (plain, spend))
         first, chosen, attack, after, kept_after = spend
-        self.check("hiddenreserves: the slider starts on the whole store, LEFT x3 takes 3 off",
+        self.check("hiddenreserves: the bar starts on the whole store, LEFT x3 takes 3 off",
                    first == kept and chosen == kept - 3, "store %d, slider %d then %d" % (kept, first, chosen))
         self.check("hiddenreserves: Hidden Reserves' Atk is Attack's plus the amount chosen",
                    attack == plain[0] + chosen, "Attack %d, Hidden Reserves %d, chosen %d" % (plain[0], attack, chosen))
         self.check("hiddenreserves: the fight spends only that amount (and stores what it took)",
                    kept_after == kept - chosen + left - after,
                    "stored %d, spent %d, HP %d to %d, stored after %d" % (kept, chosen, left, after, kept_after))
+        # Hidden Reserves, the weapon select, B back to the unit menu, then a plain Attack: no bonus left over
+        back = self.run(ROM, ["load " + stored_ss] + EIRIKA_MENU + ["press DOWN", "wait 10", "press A", "wait 40",
+                                                                   "press A", "wait 60", "press A", "wait 60",
+                                                                   "press B", "wait 60", "press A", "wait 40",
+                                                                   "press A", "wait 50", "r16 %#x" % atk], d)
+        self.check("hiddenreserves: backing out to the unit menu, a plain Attack gets no bonus", back == plain,
+                   "Attack %s, after backing out %s" % (plain, back))
+        # Held, the bar speeds up: a store of 200, LEFT held 50 frames, then 50 more
+        spend_at = store + CONFIG_ALLY_SLOTS
+        held = self.run(ROM, ["load " + stored_ss, "w8 %#x 200" % store] + EIRIKA_MENU +
+                        ["press DOWN", "wait 10", "press A", "wait 40", "press A", "wait 60", "shot bar.png",
+                         "hold LEFT 50", "r8 %#x" % spend_at, "hold LEFT 50", "r8 %#x" % spend_at, "shot bar2.png"], d)
+        self.shot(os.path.join(d, "bar2.png"), "Hidden Reserves' bar after holding LEFT")
+        ok = len(held) == 2 and 0 < 200 - held[0] and held[0] - held[1] > 2 * (200 - held[0])
+        self.check("hiddenreserves: holding LEFT repeats, faster the longer it is held", ok,
+                   "200 to %s" % " to ".join(str(v) for v in held))
         # the store through a suspend (Eirika's Wait writes it) and a game save, wiped before the reset
         pattern = [(0, 77), (1, 5), (CONFIG_ALLY_SLOTS - 1, 200)]
         writes = ["w8 %#x %d" % (store + k, v) for k, v in pattern]
