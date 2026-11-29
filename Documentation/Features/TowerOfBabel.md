@@ -46,7 +46,8 @@ it. Every unit within 3 tiles of the monolith, of any side, is confused: it can'
 ## ⚙️ How it works
 
 1. `TowerOfBabel_OnSelected` opens a tile selection over `TowerOfBabel_MakeTargetList`'s tiles.
-2. `Action_TowerOfBabel` plays the skill's map animation; its `callback_anim` plays the Demon King's summoning
+2. `Action_TowerOfBabel` plays the unit's map animation without the skill's icon (`NewMuAnimOnActiveUnitWithDeamon`:
+   the summon is the show); its `callback_anim` plays the Demon King's summoning
    lightning on the tile (`New6C_SummonGfx`, the effect of vanilla's Summon and of the Demon King's summon), and
    `callback_exec` adds a `TRAP_MONOLITH` trap (`data[0]` turns left, `data[1]` the summoner's unit index), sets the
    once-a-map bit and confuses the units in reach.

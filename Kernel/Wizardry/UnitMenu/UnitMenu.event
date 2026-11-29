@@ -9,6 +9,9 @@ PUSH
     // ORG pr_UnitActionMenuDef + 0x18
     // POIN UnitActionMenu_CancelRe
 
+    ORG pr_UnitActionMenuDef + 0x0C
+    POIN UnitActionMenu_OnInitRe
+
     ORG pr_UnitActionMenuDef + 0x20
     POIN UnitActionMenu_OnHelpBoxRe
 
