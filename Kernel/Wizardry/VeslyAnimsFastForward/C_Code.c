@@ -13,6 +13,7 @@ extern u16 PlayerPhaseOnlyFlag;
 extern u16 HeldButton_FastForwardAnims;
 extern u16 SpeedupAnimsFlag;
 extern struct TimedHitsDifficultyStruct * TimedHitsDifficultyRam_Link;
+extern const struct ProcCmd gProcScr_Talk[];
 struct TimedHitsDifficultyStruct // 1 byte
 {
     u8 difficulty : 5;
@@ -46,6 +47,11 @@ int ShouldSpeedupAnims(void)
         if (TimedHitsDifficultyRam_Link->difficulty > 1)
             keys &= L_BUTTON | START_BUTTON | R_BUTTON | SELECT_BUTTON; // if timed hits are on, only these buttons are valid
     }
+
+    /* A advances dialogue (battle and death quotes): don't also speed up the anim */
+    if ((keys & A_BUTTON) && Proc_Find(gProcScr_Talk))
+        keys &= ~A_BUTTON;
+
     if (keys & HeldButton_FastForwardAnims)
         return true;
 
