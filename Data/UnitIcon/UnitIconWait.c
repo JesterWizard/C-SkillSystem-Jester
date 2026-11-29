@@ -19,6 +19,7 @@ extern char Gfx_Spin_Tile_LEFT[];
 extern char Gfx_Spin_Tile_UP[];
 extern char Gfx_Spin_Tile_DOWN[];
 extern char Gfx_Hellscape_Void_Tile[];
+extern char Gfx_Monolith_Tile[];
 extern char Gfx_Caltrops_Tile[];
 extern char Gfx_Floor_Intact_Tile[];
 extern char Gfx_Floor_Cracked_Tile[];
@@ -154,6 +155,7 @@ const UnitIconWait gUnitIconWaitTable[UNIT_ICON_WAIT_AMT] = {
 	[SMS_ID_SPIN_TILE_UP] = TRAP_SMS(Gfx_Spin_Tile_UP),
 	[SMS_ID_SPIN_TILE_DOWN] = TRAP_SMS(Gfx_Spin_Tile_DOWN),
 	[SMS_ID_HELLSCAPE_VOID] = TRAP_SMS(Gfx_Hellscape_Void_Tile),
+	[SMS_ID_MONOLITH] = TRAP_SMS(Gfx_Monolith_Tile),
 	[SMS_ID_CALTROPS] = TRAP_SMS(Gfx_Caltrops_Tile),
 	[SMS_ID_COLLAPSING_FLOOR + COLLAPSING_FLOOR_INTACT] = TRAP_SMS(Gfx_Floor_Intact_Tile),
 	[SMS_ID_COLLAPSING_FLOOR + COLLAPSING_FLOOR_CRACKED] = TRAP_SMS(Gfx_Floor_Cracked_Tile),

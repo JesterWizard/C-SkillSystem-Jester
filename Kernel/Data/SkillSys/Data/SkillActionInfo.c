@@ -271,6 +271,14 @@ const SkillActionFunc_t gSkillActionFuncTable[MAX_SKILL_NUM + 1] = {
 	[SID_Bide] = Action_Bide,
 #endif
 
+#if (defined(SID_TowerOfBabel) && COMMON_SKILL_VALID(SID_TowerOfBabel))
+	[SID_TowerOfBabel] = Action_TowerOfBabel,
+#endif
+
+#if (defined(SID_HiddenReserves) && COMMON_SKILL_VALID(SID_HiddenReserves))
+	[SID_HiddenReserves] = Action_HiddenReserves,
+#endif
+
 #if (defined(SID_CoinFlip) && COMMON_SKILL_VALID(SID_CoinFlip))
 	[SID_CoinFlip] = Action_CoinFlip,
 #endif

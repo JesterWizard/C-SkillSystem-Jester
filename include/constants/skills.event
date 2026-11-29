@@ -943,5 +943,7 @@
 #define SID_Knockback 0x3AA
 #define SID_Cover 0x3AB
 #define SID_MomentumShift 0x3AC
+#define SID_TowerOfBabel 0x3AD
+#define SID_HiddenReserves 0x3AE
 
 #endif /* SKILLS_EVENT */

@@ -1507,3 +1507,26 @@ Now press R on Franz again:[N]his growths have gone up.[A][X]
 Let me teach you Luna.[A][X]
 ## MSG_TUTCAP_LEARNED
 Luna costs 15, more than Eirika[N]has left: she learns it, but it[N]isn't equipped.[A][N]Skills from level-ups and[N]promotions work the same way.[A][X]
+## MSG_SKILL_TowerOfBabel_NAME
+Tower of Babel[X]
+## MSG_SKILL_TowerOfBabel_DESC
+Tower of Babel:[N]
+Summon a monolith that[N]
+confuses all units within[N]
+3 tiles of it. Once a map.[X]
+## MSG_SKILL_TowerOfBabel_FRtext
+No free tile beside the[N]
+unit, or already used.[X]
+## MSG_SKILL_HiddenReserves_NAME
+Hidden Reserves[X]
+## MSG_SKILL_HiddenReserves_DESC
+Hidden Reserves:[N]
+Stores damage taken. Attack[N]
+with it to spend it all as[N]
+Atk, 1 for 1 (max 255).[X]
+## MSG_SKILL_HiddenReserves_FRtext
+No damage stored yet.[X]
+## MSG_SKILL_TowerOfBabel_Target
+Choose a tile for the monolith.[X]
+## MSG_SKILL_HiddenReserves_Slider
+Left/Right: how much to spend. A: attack.[X]

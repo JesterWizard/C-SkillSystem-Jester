@@ -41,6 +41,7 @@ enum
     TRAP_CROSSING_SPOT = 30,
     TRAP_TOWER_SPOT = 31,
     TRAP_GUILD_BOARD = 32,
+    TRAP_MONOLITH = 33, // Tower of Babel's monolith (Kernel/Wizardry/SkillEffects/MenuSkills/TowerOfBabel.c)
 };
 
 enum
@@ -103,6 +104,10 @@ enum
 
     // Collapsing floor extdata definitions
     TRAP_EXTDATA_COLLAPSING_FLOOR_STATE = 0, // COLLAPSING_FLOOR_* state
+
+    // Tower of Babel monolith extdata definitions
+    TRAP_EXTDATA_MONOLITH_TURNSLEFT = 0, // turns left before the monolith crumbles
+    TRAP_EXTDATA_MONOLITH_SUMMONER = 1,  // the unit that summoned it (not confused by it)
 };
 
 enum

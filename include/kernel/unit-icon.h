@@ -38,3 +38,6 @@ extern const UnitIconWait gUnitIconWaitTable[UNIT_ICON_WAIT_AMT];
 #define SMS_ID_MARSHALL 0x7C
 #define SMS_ID_TRUEBLADE 0x7D
 #define SMS_ID_ARCHSAGE 0x7E
+
+/* Tower of Babel's monolith (the last free id) */
+#define SMS_ID_MONOLITH 0x7F

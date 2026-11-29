@@ -976,3 +976,5 @@
 #define MSG_SKILL_Knockback_PRICE 1000
 #define MSG_SKILL_Cover_PRICE 1000
 #define MSG_SKILL_MomentumShift_PRICE 1000
+#define MSG_SKILL_TowerOfBabel_PRICE 1000
+#define MSG_SKILL_HiddenReserves_PRICE 1000

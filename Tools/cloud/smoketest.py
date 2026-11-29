@@ -78,6 +78,14 @@ What it checks:
   battlequote O'Neill moved next to Eirika: his battle quote's [LoadFace_Eirika][Surprised] shows her expression
               (a test ROM maps her angry portrait to SURPRISED). With the Mother 3 font, her box has 10-pixel lines
               and is shorter (the font's line height preset).
+  towerofbabel Tower of Babel (Kernel/Wizardry/SkillEffects/MenuSkills/TowerOfBabel.c): Eirika, given the skill, with
+              Seth moved one tile left (and waiting) to free the plains above her, summons the monolith there: a TRAP_MONOLITH in
+              the trap pool; the two soldiers and Seth (within 3 tiles) are berserk, Eirika (the summoner) and the far
+              enemy are not; the skill is then greyed out (once a map).
+  hiddenreserves Hidden Reserves (Kernel/Wizardry/SkillEffects/MenuSkills/HiddenReserves.c): Eirika, given the skill
+              with Spd, Lck and Def 0, waits beside the two soldiers; their enemy phase hits store exactly the HP she
+              lost; on turn 3, Skills > Hidden Reserves opens its slider on the whole store, LEFT x3 takes 3 off,
+              the forecast Atk is Attack's plus that amount, and the fight spends only it. The store comes back through a suspend and through a game save and reset.
   sethcarlyle Seth attacks Carlyle (an enemy moved beside him with Carlyle's character data): the conversation's first box
               shows Carlyle's portrait (0x3C), so the chapter-0xff row of gNewBattleTalkList and its message are picked;
               Seth's reply shows his portrait alone.
@@ -155,7 +163,7 @@ What it checks:
 
 --quick runs every test but the other three districts. --jobs N runs N tests side by side (default: the CPU count),
 in separate emulator processes; the report keeps the same order. --only runs the named tests (boot, statscreen, promosms,
-a district's name, tokens, claim, prizes, unlocks, featured, life, worldmap, stubs, wmshops, wmsave, wmuses, postgame, savetitle, districtresume, snek, savelayout, suspend, gamesave, saveguard, tutorials, tutorialmap, tutorialguides, battle, battlequote, sethcarlyle, weapontraits, mindamage, pairtags, spellwindow,
+a district's name, tokens, claim, prizes, unlocks, featured, life, worldmap, stubs, wmshops, wmsave, wmuses, postgame, savetitle, districtresume, snek, savelayout, suspend, gamesave, saveguard, tutorials, tutorialmap, tutorialguides, battle, battlequote, sethcarlyle, hiddenreserves, towerofbabel, weapontraits, mindamage, pairtags, spellwindow,
 lvupanim, autopromo, t3promo, t3promoall, lvupfont, lvupbars, banim, frames, stealer, debugflag, biography, awards, results, bigunit, expbar, deeproots, mapcolors, ch1end, mapbox, threat). Screenshots of every step and a contact sheet (sheet.png) go to --out (default: a new temp folder),
 with report.txt. The exit status is the number of failed checks (0: all passed).
 
@@ -193,6 +201,7 @@ SPOTS = {"FISHING_SPOT": "fishing", "CROSSING_SPOT": "crossing", "TOWER_SPOT": "
 
 # FE8U RAM that does not move
 PLAYST = 0x0202BCF0
+CONFIG_ALLY_SLOTS = 41  # CONFIG_UNIT_AMT_ALLY (include/configs/configs.h): Hidden Reserves' bytes
 UNIT1 = 0x0202BE4C
 UNIT_GREEN = 0x0202DDCC
 BIOGRAPHIES = 38  # gCharacterBiographies (Data/MapMenus/CharacterBiographies.c); Caellach is the last
@@ -3169,6 +3178,107 @@ class Smoke:
                            len(vals) == 3 and vals[1] == 1 and vals[2] == vals[0] * (16 - height),
                            "lines %s, active %s, box %s rows shorter" % tuple(vals + ["?"] * (3 - len(vals))))
 
+    def test_towerofbabel(self, turn2_ss):
+        """Tower of Babel: Eirika (4, 5) gets the skill in her first skill slot; Seth moves from (4, 4) to (3, 4) and
+        waits, freeing the plains above her (her other free neighbours are mountains). Skills,
+        Tower of Babel, A on the tile: the monolith rises at (4, 4). The units within 3 tiles of it are berserk (status
+        index 4, the low 6 bits of unit+0x30): the soldiers at (5, 5) and (6, 5), and Seth; Eirika, its summoner, and
+        the enemy at (10, 8) are not. The monolith is a TRAP_MONOLITH (33) in sTrapPool."""
+        d = os.path.join(self.out, "towerofbabel")
+        os.makedirs(d, exist_ok=True)
+        sid, pool = self.skill_id("SID_TowerOfBabel"), self.sym.get("sTrapPool")
+        if sid is None or pool is None:
+            return self.check("towerofbabel: the skill and symbols", False, "SID %s" % sid)
+        seth = UNIT1 + 0x48
+        setup = ["w8 %#x %#x" % (UNIT1 + 0x32, sid & 0xFF), "w8 %#x %#x" % (UNIT1 + 0x33, sid >> 8),
+                 "w8 %#x 2" % (PLAYST + 0x42)]
+        # Seth (above Eirika) moves one tile left and waits (Item, Wait); the cursor goes back to Eirika
+        setup += ["wait 30", "press UP", "wait 20", "press A", "wait 30", "press LEFT", "wait 20", "press A",
+                  "wait 40", "press DOWN 4", "wait 40", "press A", "wait 60", "press RIGHT", "wait 20", "press DOWN",
+                  "wait 20"]
+        units = [UNIT1, seth, 0x0202CFBC, 0x0202CFBC + 0x48, 0x0202CFBC + 0x90]
+        lines = ["load " + turn2_ss] + setup + EIRIKA_MENU + ["press DOWN", "wait 10", "press A", "wait 40",
+                                                            "press A", "wait 60", "press A", "wait 300",
+                                                            "shot babel.png"]
+        lines += sum((["r8 %#x" % (u + 0x30), "r8 %#x" % (u + 0x10), "r8 %#x" % (u + 0x11)] for u in units), [])
+        lines += ["dump %#x 0x200 traps.bin" % pool]
+        vals = self.run(ROM, lines, d)
+        self.shot(os.path.join(d, "babel.png"), "Tower of Babel: the monolith")
+        if len(vals) != 15:
+            return self.check("towerofbabel: the summon runs", False, "values %s" % vals)
+        # Eirika, Seth, the enemy at (10, 8), the two soldiers beside Eirika
+        got = [vals[3 * k] & 0x3F for k in range(len(units))]
+        at = [(vals[3 * k + 1], vals[3 * k + 2]) for k in range(len(units))]
+        self.check("towerofbabel: within 3 tiles berserk (soldiers, Seth), not Eirika or the far enemy",
+                   got == [0, 4, 0, 4, 4], "statuses %s at %s" % (got, at))
+        data = open(os.path.join(d, "traps.bin"), "rb").read() if os.path.exists(os.path.join(d, "traps.bin")) else b""
+        traps = [tuple(data[k:k + 3]) for k in range(0, len(data), 8) if data[k + 2]]
+        self.check("towerofbabel: a monolith trap (33) at (4, 4)", (4, 4, 33) in traps, "traps %s" % traps)
+
+    def test_hiddenreserves(self, boot_ss):
+        """Hidden Reserves: damage taken is stored (gHiddenReserves, one byte per ally slot: Eirika is slot 1, byte 0),
+        Skills > Hidden Reserves attacks with Atk + the store and spends it, and the store survives a suspend and a
+        game save. Eirika gets the skill in her first skill slot (10 bits at unit+0x32) and 40 HP, Spd, Lck and Def 0;
+        she waits beside the soldiers (turn 2), and their enemy phase hurts her."""
+        d = os.path.join(self.out, "hiddenreserves")
+        os.makedirs(d, exist_ok=True)
+        sid, store = self.skill_id("SID_HiddenReserves"), self.sym.get("gHiddenReserves")
+        if sid is None or store is None:
+            return self.check("hiddenreserves: the skill and gHiddenReserves", False, "SID %s, RAM %s" % (sid, store))
+        hp, atk = UNIT1 + 0x13, BATTLE_ACTOR + 0x5A
+        setup = ["w8 %#x %#x" % (UNIT1 + 0x32, sid & 0xFF), "w8 %#x %#x" % (UNIT1 + 0x33, sid >> 8),
+                 "w8 %#x 40" % (UNIT1 + 0x12), "w8 %#x 40" % hp] + \
+                ["w8 %#x 0" % (UNIT1 + k) for k in (0x16, 0x17, 0x19)] + ["w8 %#x 2" % (PLAYST + 0x42)]
+        # turn 1 ends (as turn2_state), Eirika waits (Attack, Skills, Item, Trade, Wait), turn 2 ends
+        end_turn = ["press LEFT", "wait 10", "press A", "wait 40", "press UP", "wait 10", "press A", "wait 1500"]
+        stored_ss = os.path.join(d, "stored.ss")
+        lines = ["load " + boot_ss] + setup + end_turn + EIRIKA_MENU + ["press DOWN", "wait 10"] * 4 + \
+            ["press A", "wait 60"] + end_turn + ["shot stored.png", "r8 %#x" % hp, "r8 %#x" % store,
+                                                 "save " + stored_ss]
+        vals = self.run(ROM, lines, d)
+        self.shot(os.path.join(d, "stored.png"), "Hidden Reserves: hurt in the enemy phase")
+        if len(vals) != 2:
+            return self.check("hiddenreserves: the enemy phase runs", False, "values %s" % vals)
+        left, kept = vals
+        self.check("hiddenreserves: the damage taken is stored", 0 < kept == 40 - left,
+                   "HP 40 to %d, stored %d" % (left, kept))
+        # Attack's forecast, then Skills > Hidden Reserves' (the first weapon and target), the fight, the store
+        plain = self.run(ROM, ["load " + stored_ss] + EIRIKA_MENU + ["press A", "wait 40", "press A", "wait 40",
+                                                                    "r16 %#x" % atk], d)
+        # Skills, Hidden Reserves: the slider starts on the whole store; LEFT three times spends 3 less
+        spend = self.run(ROM, ["load " + stored_ss] + EIRIKA_MENU + ["press DOWN", "wait 10", "press A", "wait 40",
+                                                                    "shot skills.png", "press A", "wait 60",
+                                                                    "r8 %#x" % (store + CONFIG_ALLY_SLOTS),
+                                                                    "shot slider.png"] +
+                         ["press LEFT 4", "wait 30"] * 3 + ["shot slider3.png", "r8 %#x" % (store + CONFIG_ALLY_SLOTS),
+                                                            "press A", "wait 40", "press A", "wait 40",
+                                                            "shot forecast.png", "r16 %#x" % atk, "press A",
+                                                            "wait 400", "r8 %#x" % hp, "r8 %#x" % store], d)
+        self.shot(os.path.join(d, "skills.png"), "Hidden Reserves in the Skills menu")
+        self.shot(os.path.join(d, "slider3.png"), "Hidden Reserves' slider, 3 less than the store")
+        if len(plain) != 1 or len(spend) != 5:
+            return self.check("hiddenreserves: the forecasts open", False, "values %s, %s" % (plain, spend))
+        first, chosen, attack, after, kept_after = spend
+        self.check("hiddenreserves: the slider starts on the whole store, LEFT x3 takes 3 off",
+                   first == kept and chosen == kept - 3, "store %d, slider %d then %d" % (kept, first, chosen))
+        self.check("hiddenreserves: Hidden Reserves' Atk is Attack's plus the amount chosen",
+                   attack == plain[0] + chosen, "Attack %d, Hidden Reserves %d, chosen %d" % (plain[0], attack, chosen))
+        self.check("hiddenreserves: the fight spends only that amount (and stores what it took)",
+                   kept_after == kept - chosen + left - after,
+                   "stored %d, spent %d, HP %d to %d, stored after %d" % (kept, chosen, left, after, kept_after))
+        # the store through a suspend (Eirika's Wait writes it) and a game save, wiped before the reset
+        pattern = [(0, 77), (1, 5), (CONFIG_ALLY_SLOTS - 1, 200)]
+        writes = ["w8 %#x %d" % (store + k, v) for k, v in pattern]
+        wipe = ["w8 %#x 0" % (store + k) for k, _ in pattern]
+        reads = ["r8 %#x" % (store + k) for k, _ in pattern]
+        for name, save, restore in (
+                ("suspend", EIRIKA_MENU + ["press UP", "wait 10", "press A", "wait 90"],
+                 ["press A", "wait 200", "press A", "wait 200"]),
+                ("game save", DEBUG_SAVE, ["press A", "wait 200", "press A", "wait 300"])):
+            got = self.run(ROM, self.boot_lines() + writes + save + wipe + SOFT_RESET + restore + reads, d)
+            self.check("hiddenreserves: the store comes back from the %s" % name, got == [v for _, v in pattern],
+                       "values %s" % got)
+
     def test_sethcarlyle(self, boot_ss):
         """Seth's battle quote with Carlyle (MSG_BATTLE_QUOTE_SETH_CARLYLE, a row of gNewBattleTalkList with chapter 0xff,
         so any chapter). Carlyle takes the first enemy's slot (index 0, O'Neill's place), with Carlyle's CharacterData
@@ -4267,7 +4377,7 @@ def main():
                 t()
         return run
 
-    boot_tests = ("statscreen", "promosms", "growthradar", "battle", "battlequote", "sethcarlyle", "awards", "results", "frames", "stealer", "debugflag",
+    boot_tests = ("statscreen", "promosms", "growthradar", "battle", "battlequote", "sethcarlyle", "hiddenreserves", "towerofbabel", "awards", "results", "frames", "stealer", "debugflag",
                   "biography", "bigunit", "expbar", "deeproots", "mapcolors", "ch1end", "lvupanim", "autopromo",
                   "t3promo", "t3promoall", "lvupfont", "lvupbars", "banim", "dbgbanim", "mapbox", "gaidenexp", "formation", "threat", "weapontraits", "mindamage", "pairtags", "spellwindow")
     if on("boot") or any(on(t) for t in boot_tests):
@@ -4276,7 +4386,7 @@ def main():
             if not boot_ss:
                 return
             fights = ("battle", "bigunit", "expbar", "deeproots", "lvupanim", "autopromo", "t3promo", "t3promoall",
-                      "lvupfont", "lvupbars", "banim", "dbgbanim", "mapbox", "gaidenexp", "weapontraits", "mindamage", "pairtags", "spellwindow")
+                      "lvupfont", "lvupbars", "banim", "dbgbanim", "mapbox", "gaidenexp", "weapontraits", "mindamage", "pairtags", "spellwindow", "towerofbabel")
             turn2_ss = s.turn2_state(boot_ss) if any(on(t) for t in fights) else None
             # boot/ and battle/ are shared folders
             r.submit((0, 1), seq(*[lambda f=f: f(boot_ss) for t, f in (
@@ -4292,6 +4402,10 @@ def main():
                 r.submit((0, 3), s.test_awards, boot_ss)
             if on("results"):
                 r.submit((0, 25), s.test_results, boot_ss)
+            if on("hiddenreserves"):
+                r.submit((0, 26), s.test_hiddenreserves, boot_ss)
+            if on("towerofbabel") and turn2_ss:
+                r.submit((0, 27), s.test_towerofbabel, turn2_ss)
             if on("bigunit") and turn2_ss:
                 r.submit((0, 4), s.test_bigunit, turn2_ss)
             if on("expbar") and turn2_ss:
