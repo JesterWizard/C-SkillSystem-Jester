@@ -20,6 +20,7 @@ gPrePhaseFuncs:
     POIN PrePhase_TickSkillStaffTempState
 
     POIN PrePhaseFunc_AversaNight
+    POIN PrePhase_TowerOfBabel
     POIN PrePhaseFunc_HoneFortify
     POIN PrePhaseFunc_Chill
     POIN PrePhase_ControlWeatherSkill

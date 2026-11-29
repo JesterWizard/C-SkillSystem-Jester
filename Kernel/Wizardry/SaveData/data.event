@@ -156,6 +156,7 @@ ALIGN 4
 gNewSaveHooks:
     POIN NewGameSaveGenericHook StartMapEffects_ResetAll ClearKtutorialFlags ResetUnitLearnedSkillLists
     POIN NewGame_InitPlayStExpa
+    POIN HiddenReserves_NewGame
     POIN StatDeuff_OnNewGameInit
     POIN ResetStatDeuffBuf ResetSkillDbgList
     POIN WmStoryChapter_NewGame

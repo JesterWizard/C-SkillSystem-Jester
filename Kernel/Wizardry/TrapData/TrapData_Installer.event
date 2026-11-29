@@ -18,6 +18,10 @@ Gfx_Dragon_Vein_Tile:
 Gfx_Hellscape_Void_Tile:
 #incext Png2Dmp "images/Hellscape_Void_Tile.png" --lz77
 
+/* Monolith Tile (Tower of Babel) */
+Gfx_Monolith_Tile:
+#incext Png2Dmp "images/Monolith_Tile.png" --lz77
+
 /* Caltrops Tile (hidden caltrops, once revealed) */
 Gfx_Caltrops_Tile:
 #incext Png2Dmp "images/Caltrops_Tile.png" --lz77

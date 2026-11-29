@@ -392,6 +392,14 @@ void RefreshUnitSprites(void)
             smsHandle->config = UNIT_ICON_SIZE_16x16;
         }
 
+        if (trap->type == TRAP_MONOLITH)
+        {
+            smsHandle = AddTrapSprite(trap->xPos * 16, trap->yPos * 16);
+
+            smsHandle->oam2Base = GetTrapSpriteOam2(SMS_ID_MONOLITH, trap);
+            smsHandle->config = UNIT_ICON_SIZE_16x16;
+        }
+
         if (trap->type == TRAP_HELLSCAPE_VOID)
         {
             smsHandle = AddTrapSprite(trap->xPos * 16, trap->yPos * 16);

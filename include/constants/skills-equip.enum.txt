@@ -1008,3 +1008,5 @@ SID_AllMagicZenith
 SID_Knockback
 SID_Cover
 SID_MomentumShift
+SID_TowerOfBabel
+SID_HiddenReserves

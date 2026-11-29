@@ -5912,6 +5912,28 @@ const struct SkillInfo gSkillInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_TowerOfBabel) && COMMON_SKILL_VALID(SID_TowerOfBabel))
+    [SID_TowerOfBabel] = {
+        .name = MSG_SKILL_TowerOfBabel_NAME,
+        .desc = MSG_SKILL_TowerOfBabel_DESC,
+        .capacity = MSG_SKILL_TowerOfBabel_CAPACITY,
+        .price = MSG_SKILL_TowerOfBabel_PRICE,
+        .icon = GFX_SkillIcon_TowerOfBabel,
+        .iconPal = 0,
+    },
+#endif
+
+#if (defined(SID_HiddenReserves) && COMMON_SKILL_VALID(SID_HiddenReserves))
+    [SID_HiddenReserves] = {
+        .name = MSG_SKILL_HiddenReserves_NAME,
+        .desc = MSG_SKILL_HiddenReserves_DESC,
+        .capacity = MSG_SKILL_HiddenReserves_CAPACITY,
+        .price = MSG_SKILL_HiddenReserves_PRICE,
+        .icon = GFX_SkillIcon_HiddenReserves,
+        .iconPal = 0,
+    },
+#endif
+
 #if (defined(SID_AllMagicZenith) && COMMON_SKILL_VALID(SID_AllMagicZenith))
     [SID_AllMagicZenith] = {
         .name = MSG_SKILL_AllMagicZenith_NAME,

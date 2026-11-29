@@ -445,6 +445,13 @@ _kernel_malloc2 gEnemyPromoFx, 0x24
  */
 _kernel_malloc_demo gVoiceStream, 0xE60
 
+/*
+ * Hidden Reserves: the damage each ally slot has stored (include/kernel/hidden-reserves.h), one byte for each of the
+ * CONFIG_UNIT_AMT_ALLY (41) slots, padded to 0x2C. Kept in the save tail of the game and suspend saves (SaveTail.c).
+ * In the demo pool: the kernel_malloc2 region has 0x18 bytes left.
+ */
+_kernel_malloc_demo gHiddenReserves, 0x2C
+
 // _kernel_malloc_overlay0 _kernel_malloc_overlay0_align4_pad, 3
 
 /**

@@ -231,6 +231,15 @@ STATIC_DECLAR void PreGenerateMovementMap(int default_mov)
 			}
 		}
 
+	/* Tower of Babel's monolith stands in the way of every unit, fliers too */
+	for (trap = GetTrap(0); trap->type != TRAP_NONE; ++trap) {
+		if (trap->type != TRAP_MONOLITH || !IsPositionValid(trap->xPos, trap->yPos))
+			continue;
+
+		KernelExtMoveBarrierMap[trap->yPos][trap->xPos] = -1;
+		KernelMoveMapFlags |= FMOVSTRE_BARRIER;
+	}
+
 	if (!(UNIT_CATTRIBUTES(unit) & CA_FLYER)) {
 		for (trap = GetTrap(0); trap->type != TRAP_NONE; ++trap) {
 			if (trap->type == TRAP_BOULDER_TILE) {

@@ -13,6 +13,7 @@ gExternalBattleToUnitHook: // int (*)(struct BattleUnit *bu, struct Unit *unit);
     POIN BattleToUnit_ResetShieldInfo
     POIN Replicate_OnBattleToUnit
     POIN GaidenMagicUses_OnBattleToUnit
+    POIN HiddenReserves_OnBattleToUnit
 #ifdef CONFIG_DISTRICT_GUILD
     POIN ChapterAwards_OnBattleToUnit
 #endif

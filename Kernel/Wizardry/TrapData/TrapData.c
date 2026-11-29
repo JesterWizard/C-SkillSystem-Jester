@@ -572,6 +572,16 @@ void DecayTraps(void)
 
             break;
 
+        case TRAP_MONOLITH:
+            trap->data[TRAP_EXTDATA_MONOLITH_TURNSLEFT]--;
+            if (trap->data[TRAP_EXTDATA_MONOLITH_TURNSLEFT] <= 0)
+            {
+                RemoveTrap(trap);
+                trap--;
+            }
+
+            break;
+
         case TRAP_TOGGLE_TORCH:
             if (trap->extra > 0)
                 trap->extra--;

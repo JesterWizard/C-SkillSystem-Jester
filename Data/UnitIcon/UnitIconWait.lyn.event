@@ -42,4 +42,5 @@ WORD $20002
 POIN Gfx_SMS_Trueblade
 WORD $2
 POIN Gfx_SMS_Archsage
-WORD $0 $0
+WORD $2
+POIN Gfx_Monolith_Tile

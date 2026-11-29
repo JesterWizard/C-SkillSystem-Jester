@@ -9,6 +9,7 @@ PreBattleCalcFuncs:
     POIN PreBattleCalcDebuffs PreBattleCalcCombatArt PreBattleCalcAuraEffect
     POIN PreBattleCalcShieldBonus PreBattleCalc_WrankBonus
     POIN PreBattleCalcStatDebuffs PreBattleCalcLeadershipBonus
+    POIN PreBattleCalc_HiddenReserves
 
     POIN PreBattleCalcEnd
     POIN KernelPad1 KernelPad1 KernelPad1 KernelPad1

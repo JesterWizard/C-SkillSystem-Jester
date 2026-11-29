@@ -5,11 +5,12 @@
 #include "skill-codex.h"
 #include "recap.h"
 #include "chapter-intro-styles.h"
+#include "hidden-reserves.h"
 
 /*
  * The bytes after the save tables (gpMsa_Saver, gpMsa_Loader, gpMsu_Saver, gpMsu_Loader in Preload/Reloc.event): New
  * Game+'s, then the Bestiary's, then the Skill Codex's, then the recap's, then the chapter intro's, then the recap's
- * earlier chapter, in the game save and in the suspend save. These bytes are not a chunk, so using them changes
+ * earlier chapter, then Hidden Reserves' stored damage, in the game save and in the suspend save. These bytes are not a chunk, so using them changes
  * neither the save layout nor its signature; a save written before a feature took its share has no magic there, and
  * the feature reads nothing from it.
  *
@@ -28,6 +29,8 @@
 #define SUS_INTRO_AT      (SUS_RECAP_AT + sizeof(struct RecapData))
 #define SAV_HISTORY_AT    (SAV_INTRO_AT + sizeof(struct ChapterIntroExtra))
 #define SUS_HISTORY_AT    (SUS_INTRO_AT + sizeof(struct ChapterIntroExtra))
+#define SAV_RESERVES_AT   (SAV_HISTORY_AT + sizeof(struct RecapHistory))
+#define SUS_RESERVES_AT   (SUS_HISTORY_AT + sizeof(struct RecapHistory))
 
 typedef void (*SaveTailFunc)(u8 *buf, const u32 size);
 
@@ -80,6 +83,7 @@ void SaveTail_SaveSav(u8 *dst, const u32 size)
 	SaveTail_Save(Recap_SaveTail, dst, size, SAV_RECAP_AT);
 	SaveTail_Save(ChapterIntro_SaveTail, dst, size, SAV_INTRO_AT);
 	SaveTail_Save(Recap_SaveHistoryTail, dst, size, SAV_HISTORY_AT);
+	SaveTail_Save(HiddenReserves_SaveTail, dst, size, SAV_RESERVES_AT);
 }
 
 void SaveTail_LoadSav(u8 *src, const u32 size)
@@ -90,6 +94,7 @@ void SaveTail_LoadSav(u8 *src, const u32 size)
 	SaveTail_Load(Recap_LoadTail, src, size, SAV_RECAP_AT);
 	SaveTail_Load(ChapterIntro_LoadTail, src, size, SAV_INTRO_AT);
 	SaveTail_Load(Recap_LoadHistoryTail, src, size, SAV_HISTORY_AT);
+	SaveTail_Load(HiddenReserves_LoadTail, src, size, SAV_RESERVES_AT);
 }
 
 void SaveTail_SaveSus(u8 *dst, const u32 size)
@@ -100,6 +105,7 @@ void SaveTail_SaveSus(u8 *dst, const u32 size)
 	SaveTail_Save(Recap_SaveTail, dst, size, SUS_RECAP_AT);
 	SaveTail_Save(ChapterIntro_SaveTail, dst, size, SUS_INTRO_AT);
 	SaveTail_Save(Recap_SaveHistoryTail, dst, size, SUS_HISTORY_AT);
+	SaveTail_Save(HiddenReserves_SaveTail, dst, size, SUS_RESERVES_AT);
 }
 
 void SaveTail_LoadSus(u8 *src, const u32 size)
@@ -110,4 +116,5 @@ void SaveTail_LoadSus(u8 *src, const u32 size)
 	SaveTail_Load(Recap_LoadTail, src, size, SUS_RECAP_AT);
 	SaveTail_Load(ChapterIntro_LoadTail, src, size, SUS_INTRO_AT);
 	SaveTail_Load(Recap_LoadHistoryTail, src, size, SUS_HISTORY_AT);
+	SaveTail_Load(HiddenReserves_LoadTail, src, size, SUS_RESERVES_AT);
 }

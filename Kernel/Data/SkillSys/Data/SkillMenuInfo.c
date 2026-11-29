@@ -1115,6 +1115,21 @@ struct MenuItemDef const* const gSkillMenuInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_HiddenReserves) && COMMON_SKILL_VALID(SID_HiddenReserves))
+    [SID_HiddenReserves] = &(const struct MenuItemDef) {
+        .name = "　",
+        .nameMsgId = MSG_SKILL_HiddenReserves_NAME,
+        .helpMsgId = MSG_SKILL_HiddenReserves_DESC,
+        .color = TEXT_COLOR_SYSTEM_GOLD,
+        .isAvailable = HiddenReserves_Usability,
+        .onDraw = NULL,
+        .onSelected = HiddenReserves_OnSelected,
+        .onIdle = NULL,
+        .onSwitchIn = NULL,
+        .onSwitchOut = NULL,
+    },
+#endif
+
 #if (defined(SID_CoinFlip) && COMMON_SKILL_VALID(SID_CoinFlip))
     [SID_CoinFlip] = &(const struct MenuItemDef) {
         .name = "　",
@@ -1394,6 +1409,21 @@ struct MenuItemDef const* const gSkillMenuInfos[MAX_SKILL_NUM + 1] = {
         .isAvailable = SpatialShiftPlus_Usability,
         .onDraw = NULL,
         .onSelected = SpatialShiftPlus_OnSelected,
+        .onIdle = NULL,
+        .onSwitchIn = NULL,
+        .onSwitchOut = NULL,
+    },
+#endif
+
+#if (defined(SID_TowerOfBabel) && COMMON_SKILL_VALID(SID_TowerOfBabel))
+    [SID_TowerOfBabel] = &(const struct MenuItemDef) {
+        .name = "　",
+        .nameMsgId = MSG_SKILL_TowerOfBabel_NAME,
+        .helpMsgId = MSG_SKILL_TowerOfBabel_DESC,
+        .color = TEXT_COLOR_SYSTEM_GOLD,
+        .isAvailable = TowerOfBabel_Usability,
+        .onDraw = NULL,
+        .onSelected = TowerOfBabel_OnSelected,
         .onIdle = NULL,
         .onSwitchIn = NULL,
         .onSwitchOut = NULL,
