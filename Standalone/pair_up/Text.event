@@ -1,0 +1,33 @@
+// R-button help texts of the four commands, Huffman-compressed for clean FE8U's DecodeString.
+// To change one, encode the new text with encode_text.py and your ROM (README.md, "Text").
+
+ALIGN 4
+PairUpDescText:
+// Pair Up with an adjacent ally.[N]Gain 30 percent of their stats.[.][X]
+BYTE $DB $22 $AA $E0 $65 $40 $83 $6C $90 $9E $B7 $2E $4F $B3 $12 $84
+BYTE $D7 $76 $A3 $F0 $AE $6E $40 $2A $E6 $73 $3B $54 $99 $22 $5B $A3
+BYTE $72 $45 $15 $E5 $F0 $02
+setText(TEXT_PAIR_UP_DESC, PairUpDescText)
+
+ALIGN 4
+ShelterDescText:
+// Shelter in an adjacent ally.[N]It gains 30 percent of your stats.[.][X]
+BYTE $FF $26 $ED $AF $DD $81 $F4 $BC $75 $79 $9A $95 $20 $BC $B6 $CB
+BYTE $A6 $7F $AD $51 $EB $06 $A4 $62 $3E $B7 $43 $95 $29 $F8 $3F $2D
+BYTE $34 $D9 $43 $47 $88 $17
+setText(TEXT_SHELTER_DESC, ShelterDescText)
+
+ALIGN 4
+TransferDescText:
+// Swap pair-up companions with[N]an adjacent ally.[.][X]
+BYTE $EA $4D $D5 $CB $6B $E5 $FC $2A $10 $59 $8F $96 $7C $04 $C0 $20
+BYTE $FB $C6 $40 $67 $5B $51 $AA $1C $E2 $F7 $F0 $02
+setText(TEXT_TRANSFER_DESC, TransferDescText)
+
+ALIGN 4
+SwitchDescText:
+// Switch the active pair-up unit[N]with their companion.[.][X]
+BYTE $EA $CD $6A $80 $6C $0D $1A $49 $CE $49 $0B $2A $1D $79 $03 $32
+BYTE $BC $7A $07 $D9 $D9 $1A $55 $64 $3D $5A $F2 $11 $1C $5E
+setText(TEXT_SWITCH_DESC, SwitchDescText)
+

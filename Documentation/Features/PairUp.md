@@ -24,6 +24,8 @@ Pairing uses the existing FE8 rescue state fields internally:
 
 The initial ASM reference for this C port came from **CirclesEverywhere**. See [Circles' Compendium](https://feuniverse.us/t/circles-compendium/13510) for the original community ASM reference work.
 
+A standalone FEBuilder version (no kernel) with the battle animations and name tags is in [`Standalone/pair_up`](../../Standalone/pair_up/README.md).
+
 ---
 
 ## 🛠️ Plan

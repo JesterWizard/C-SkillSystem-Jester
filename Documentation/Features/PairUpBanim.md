@@ -30,6 +30,8 @@ unit is not drawn, as in vanilla. Promotions, arena and link-arena battles show 
 it, on either side, in every UI style. The tags show whenever the leader is paired, even with `pair_up_banim` off (the
 tag doesn't need the pose).
 
+A standalone FEBuilder version (no kernel) with the battle animations and name tags is in [`Standalone/pair_up`](../../Standalone/pair_up/README.md).
+
 ---
 
 ## 🛠️ How it works

@@ -1,0 +1,109 @@
+// Pair Up for clean FE8U (README.md).
+// Original Pair Up ASM by CirclesEverywhere; C port, Shelter / Transfer / Switch, the stat preview, map sprites,
+// battle animations and name tags by Jester.
+
+// ---------------------------------------------------------------------------
+// Settings (no recompiling needed)
+//
+// 0: Pair Up is on from the start. Otherwise an event flag: until it is set, the unit menu has vanilla's Rescue,
+// and a rescue is vanilla's. Set it in the event that gives the upgrade (ENUT flag). A permanent flag (0x65 and up)
+// keeps it on in later chapters.
+#ifndef PAIR_UP_UNLOCK_FLAG
+    #define PAIR_UP_UNLOCK_FLAG 0
+#endif
+
+// 1: in battle animations, a leader's support stands behind it in its standing pose. 0: off (the name tags stay).
+#ifndef PAIR_UP_BANIM
+    #define PAIR_UP_BANIM 1
+#endif
+
+// 4 bytes of free EWRAM the patch keeps its state in. Change it if another patch in your ROM uses this address.
+#ifndef PAIR_UP_RAM
+    #define PAIR_UP_RAM 0x0203DD00
+#endif
+
+// R-button help text IDs (unused vanilla dummy text slots). Change one if another patch uses it.
+#define TEXT_PAIR_UP_DESC  $419
+#define TEXT_SHELTER_DESC  $41A
+#define TEXT_TRANSFER_DESC $41B
+#define TEXT_SWITCH_DESC   $41C
+// ---------------------------------------------------------------------------
+
+#define TextTable $15D48C
+// Vanilla DecodeString has no anti-Huffman bit: the texts in Text.event are Huffman-compressed.
+#define setText(textID, offset) "PUSH; ORG TextTable + (4 * textID); POIN offset; PROTECT TextTable + (4 * textID) TextTable + (4 * textID) + 0x4; POP"
+
+#define FE8U_UnitActionMenuItemsPtr    $59D1F8 // gUnitActionMenuDef.menuItems
+#define FE8U_MapTask_PutUnitSpritesOam $59D934 // the map task's PROC_CALL(PutUnitSpritesOam)
+#define FE8U_StatScreenPage0Ptr        $205B24 // the stat screen's page table: DisplayPage0
+#define FE8U_StatScreenArrowsStep      $A009B4 // the stat screen proc's PROC_REPEAT(0x08088384): a rescuer's red arrows
+#define FE8U_GetUnitPower              $191B0
+#define FE8U_GetUnitSkill              $191D0
+#define FE8U_GetUnitSpeed              $19210
+#define FE8U_GetUnitDefense            $19250
+#define FE8U_GetUnitResistance         $19270
+#define FE8U_GetUnitLuck               $19298
+#define FE8U_GenerateUnitMovementMap   $1A38C
+#define FE8U_UnitBeginAction           $1865C
+#define FE8U_PlayerPhase_FinishAction  $1D344
+#define FE8U_ActionRescue              $32164
+#define FE8U_ekrDispUPMain             $51BB0
+#define FE8U_EfxPrepareScreenFx        $51F1C
+#define FE8U_ekrBattle_InitStep        $5B938C // gProc_ekrBattle: PROC_REPEAT(ekrBattle_Init)
+#define FE8U_KakudaiPrepareStep        $5B9CF0 // ProcScr_ekrUnitKakudai: PROC_REPEAT(UnitKakudaiPrepareAnimScript)
+#define FE8U_KakudaiMainStep           $5B9CF8 // ProcScr_ekrUnitKakudai: PROC_REPEAT(UnitKakudaiMain)
+#define FE8U_ekrBattleEndingStep       $5B9B40 // ProcScr_ekrBattleEnding: PROC_REPEAT(ekrBattleEnding_8056228)
+
+#define PairUpHook(at, func) "ORG at; jumpToHack(func); PROTECT at at + 0x8"
+#define PairUpPoin(at, func) "ORG at; POIN func; PROTECT at at + 0x4"
+
+PUSH
+    PairUpPoin(FE8U_UnitActionMenuItemsPtr, gUnitActionMenuItems_PairUp)
+    PairUpPoin(FE8U_MapTask_PutUnitSpritesOam, PairUp_PutUnitSpritesOam)
+    PairUpPoin(FE8U_StatScreenPage0Ptr, PairUp_DisplayPage0)
+    PairUpPoin(FE8U_StatScreenArrowsStep, PairUp_StatScreen_PutRescueArrows)
+
+    PairUpHook(FE8U_GetUnitPower, PairUp_GetUnitPower)
+    PairUpHook(FE8U_GetUnitSkill, PairUp_GetUnitSkill)
+    PairUpHook(FE8U_GetUnitSpeed, PairUp_GetUnitSpeed)
+    PairUpHook(FE8U_GetUnitDefense, PairUp_GetUnitDefense)
+    PairUpHook(FE8U_GetUnitResistance, PairUp_GetUnitResistance)
+    PairUpHook(FE8U_GetUnitLuck, PairUp_GetUnitLuck)
+    PairUpHook(FE8U_GenerateUnitMovementMap, PairUp_GenerateUnitMovementMap)
+    PairUpHook(FE8U_UnitBeginAction, PairUp_UnitBeginAction)
+    PairUpHook(FE8U_PlayerPhase_FinishAction, PairUp_PlayerPhase_FinishAction)
+    PairUpHook(FE8U_ActionRescue, PairUp_ActionRescue)
+
+    // Battle animations: the supports' name tags, then their poses
+    PairUpHook(FE8U_ekrDispUPMain, PairUp_ekrDispUPMain)
+    PairUpHook(FE8U_EfxPrepareScreenFx, PairUp_EfxPrepareScreenFx)
+    PairUpPoin(FE8U_ekrBattle_InitStep, PairUpBanim_ekrBattle_Init)
+    PairUpPoin(FE8U_KakudaiPrepareStep, PairUpBanim_KakudaiPrepare)
+    PairUpPoin(FE8U_KakudaiMainStep, PairUpBanim_KakudaiLoop)
+    PairUpPoin(FE8U_ekrBattleEndingStep, PairUpBanim_ekrBattleEnding)
+POP
+
+// Free space: the body goes on from where this file starts. FEBuilder's Insert EA
+// starts it in free space it finds in the ROM. With Event Assembler, ORG to free
+// space before including this file (see README.md).
+ASSERT CURRENTOFFSET - 1 // fails if nothing set free space: ORG to free space before including this file
+ALIGN 4
+StandaloneBody_pair_up:
+#include "Source/PairUp.lyn.event"
+ALIGN 4
+#include "Source/PairUpBanim.lyn.event"
+ALIGN 4
+#include "Source/PairUpTags.lyn.event"
+#include "Menu.event"
+#include "Text.event"
+
+ALIGN 4
+PairUpRam:
+WORD PAIR_UP_RAM
+PairUpUnlockFlag:
+SHORT PAIR_UP_UNLOCK_FLAG
+PairUpBanimEnabled:
+BYTE PAIR_UP_BANIM
+ALIGN 4
+
+PROTECT StandaloneBody_pair_up CURRENTOFFSET // Pair Up body + unit menu + text + settings
