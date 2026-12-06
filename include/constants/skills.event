@@ -950,5 +950,6 @@
 #define SID_Contagion 0x3B1
 #define SID_Airdrop 0x3B2
 #define SID_Placebo 0x3B3
+#define SID_TrapLedger 0x3B4
 
 #endif /* SKILLS_EVENT */

@@ -1568,3 +1568,10 @@ as statuses for other skills.[X]
 Placebo[X]
 ## MSG_DEBUFF_PLACEBO_DESC
 The status has no effect.[X]
+## MSG_SKILL_TrapLedger_NAME
+Trap Ledger[X]
+## MSG_SKILL_TrapLedger_DESC
+Trap Ledger:[N]
+At map start, reveal[N]
+every hidden trap's tile,[N]
+one at a time.[X]

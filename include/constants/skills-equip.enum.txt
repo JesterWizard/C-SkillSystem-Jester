@@ -1017,3 +1017,4 @@ SID_DeathRattle
 SID_Contagion
 SID_Airdrop
 SID_Placebo
+SID_TrapLedger
