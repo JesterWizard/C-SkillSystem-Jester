@@ -44,6 +44,7 @@ gClearUnitHooks: // void (*)(struct Unit *unit)
     WORD 0 0 0 0
 
 gKillUnitHooks: // void (*)(struct Unit *unit)
+    POIN DeathRattle_OnUnitKill
     POIN Replicate_OnUnitKill
     POIN BigUnit_OnUnitKill
     POIN FlushUnitSkillDbgList
