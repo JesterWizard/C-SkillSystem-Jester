@@ -978,3 +978,4 @@
 #define MSG_SKILL_MomentumShift_PRICE 1000
 #define MSG_SKILL_TowerOfBabel_PRICE 1000
 #define MSG_SKILL_HiddenReserves_PRICE 1000
+#define MSG_SKILL_BuffTheft_PRICE 1000

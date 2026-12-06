@@ -55,6 +55,7 @@ gPostActionFuncs:
     POIN PostAction_GaidenMagicLearnWindow
     POIN PostAction_Knockback
     POIN PostAction_MomentumShift
+    POIN PostAction_BuffTheft
     POIN PostAction_AutoPromotion
     POIN PostAction_EnemyPromoFx
 
