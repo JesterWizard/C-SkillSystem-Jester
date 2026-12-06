@@ -981,3 +981,4 @@
 #define MSG_SKILL_BuffTheft_PRICE 1000
 #define MSG_SKILL_DeathRattle_PRICE 1000
 #define MSG_SKILL_Contagion_PRICE 1000
+#define MSG_SKILL_Airdrop_PRICE 1000

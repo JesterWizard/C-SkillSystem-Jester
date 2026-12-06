@@ -1622,4 +1622,17 @@ struct MenuItemDef const* const gSkillMenuInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_Airdrop) && COMMON_SKILL_VALID(SID_Airdrop))
+    [SID_Airdrop] = &(const struct MenuItemDef) {
+        .name = "　",
+        .nameMsgId = MSG_SKILL_Airdrop_NAME,
+        .helpMsgId = MSG_SKILL_Airdrop_DESC,
+        .color = TEXT_COLOR_SYSTEM_GOLD,
+        .isAvailable = Airdrop_Usability,
+        .onDraw = NULL,
+        .onSelected = Airdrop_OnSelected,
+        .onIdle = NULL,
+    },
+#endif
+
 };

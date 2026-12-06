@@ -10781,4 +10781,15 @@ const struct SkillInfo gSkillInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_Airdrop) && COMMON_SKILL_VALID(SID_Airdrop))
+    [SID_Airdrop] = {
+        .name = MSG_SKILL_Airdrop_NAME,
+        .desc = MSG_SKILL_Airdrop_DESC,
+        .capacity = MSG_SKILL_Airdrop_CAPACITY,
+        .price = MSG_SKILL_Airdrop_PRICE,
+        .icon = GFX_SkillIcon_WIP,
+        .iconPal = 0,
+    },
+#endif
+
 };
