@@ -145,6 +145,7 @@
 #include "Misc/JesterFunctionsStructs.lyn.event"
 
 #include "ChapterInitSkills/Initiative.lyn.event"
+#include "ChapterInitSkills/TrapLedger.lyn.event"
 
 #include "PrePhaseSkills/LynJump.event"
 #include "PrePhaseSkills/PrePhaseMisc.lyn.event"

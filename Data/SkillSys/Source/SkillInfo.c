@@ -10803,4 +10803,15 @@ const struct SkillInfo gSkillInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_TrapLedger) && COMMON_SKILL_VALID(SID_TrapLedger))
+    [SID_TrapLedger] = {
+        .name = MSG_SKILL_TrapLedger_NAME,
+        .desc = MSG_SKILL_TrapLedger_DESC,
+        .capacity = MSG_SKILL_TrapLedger_CAPACITY,
+        .price = MSG_SKILL_TrapLedger_PRICE,
+        .icon = GFX_SkillIcon_TrapLedger,
+        .iconPal = 0,
+    },
+#endif
+
 };
