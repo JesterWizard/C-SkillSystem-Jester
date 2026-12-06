@@ -1010,3 +1010,5 @@ SID_Cover
 SID_MomentumShift
 SID_TowerOfBabel
 SID_HiddenReserves
+
+SID_BuffTheft

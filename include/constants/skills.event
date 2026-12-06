@@ -945,5 +945,6 @@
 #define SID_MomentumShift 0x3AC
 #define SID_TowerOfBabel 0x3AD
 #define SID_HiddenReserves 0x3AE
+#define SID_BuffTheft 0x3AF
 
 #endif /* SKILLS_EVENT */
