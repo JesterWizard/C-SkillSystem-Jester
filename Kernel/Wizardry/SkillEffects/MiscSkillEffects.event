@@ -37,6 +37,7 @@
 #include "PostActionSkills/MomentumShift.lyn.event"
 #include "BattleSkills/DeathRattle.lyn.event"
 #include "PostActionSkills/BuffTheft.lyn.event"
+#include "PostActionSkills/Contagion.lyn.event"
 
 #include "MenuSkills/LynJump.event"
 #include "MenuSkills/Dance.lyn.event"

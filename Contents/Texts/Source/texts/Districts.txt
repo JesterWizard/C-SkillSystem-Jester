@@ -1542,3 +1542,11 @@ Death Rattle:[N]
 When this unit dies, leave[N]
 a graveyard on its tile.[N]
 Nearby units lose HIT/AVO.[X]
+## MSG_SKILL_Contagion_NAME
+Contagion[X]
+## MSG_SKILL_Contagion_DESC
+Contagion:[N]
+Status this unit inflicts[N]
+also spreads to adjacent[N]
+enemies. Cures spread to[N]
+adjacent allies.[X]

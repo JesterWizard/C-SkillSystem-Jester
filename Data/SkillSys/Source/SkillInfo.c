@@ -10770,4 +10770,15 @@ const struct SkillInfo gSkillInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_Contagion) && COMMON_SKILL_VALID(SID_Contagion))
+    [SID_Contagion] = {
+        .name = MSG_SKILL_Contagion_NAME,
+        .desc = MSG_SKILL_Contagion_DESC,
+        .capacity = MSG_SKILL_Contagion_CAPACITY,
+        .price = MSG_SKILL_Contagion_PRICE,
+        .icon = GFX_SkillIcon_WIP,
+        .iconPal = 0,
+    },
+#endif
+
 };
