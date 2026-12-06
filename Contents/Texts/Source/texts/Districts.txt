@@ -1557,3 +1557,14 @@ Airdrop:[N]
 Once per map, send any[N]
 convoy item to an ally[N]
 anywhere on the map.[X]
+## MSG_SKILL_Placebo_NAME
+Placebo[X]
+## MSG_SKILL_Placebo_DESC
+Placebo:[N]
+Status effects on this unit[N]
+do nothing, but still count[N]
+as statuses for other skills.[X]
+## MSG_DEBUFF_PLACEBO_NAME
+Placebo[X]
+## MSG_DEBUFF_PLACEBO_DESC
+The status has no effect.[X]
