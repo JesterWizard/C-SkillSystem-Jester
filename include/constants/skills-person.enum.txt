@@ -970,3 +970,4 @@
 // SID_HiddenReserves
 // SID_BuffTheft
 // SID_DeathRattle
+// SID_Contagion

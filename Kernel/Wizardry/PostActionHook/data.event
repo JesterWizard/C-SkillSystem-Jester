@@ -56,6 +56,7 @@ gPostActionFuncs:
     POIN PostAction_Knockback
     POIN PostAction_MomentumShift
     POIN PostAction_BuffTheft
+    POIN PostAction_Contagion
     POIN PostAction_AutoPromotion
     POIN PostAction_EnemyPromoFx
 
