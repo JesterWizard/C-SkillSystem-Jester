@@ -948,5 +948,6 @@
 #define SID_BuffTheft 0x3AF
 #define SID_DeathRattle 0x3B0
 #define SID_Contagion 0x3B1
+#define SID_Airdrop 0x3B2
 
 #endif /* SKILLS_EVENT */

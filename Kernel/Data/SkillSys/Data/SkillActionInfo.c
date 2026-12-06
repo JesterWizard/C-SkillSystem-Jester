@@ -410,4 +410,8 @@ const SkillActionFunc_t gSkillActionFuncTable[MAX_SKILL_NUM + 1] = {
 #if (defined(SID_DeepRoots) && COMMON_SKILL_VALID(SID_DeepRoots))
     [SID_DeepRoots] = Action_DeepRoots,
 #endif
+#if (defined(SID_Airdrop) && COMMON_SKILL_VALID(SID_Airdrop))
+    [SID_Airdrop] = Action_Airdrop,
+#endif
+
 };

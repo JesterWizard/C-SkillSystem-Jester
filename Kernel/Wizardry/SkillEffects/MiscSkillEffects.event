@@ -45,6 +45,7 @@
 #include "MenuSkills/Steal.lyn.event"
 #include "MenuSkills/Summon.lyn.event"
 #include "MenuSkills/Supply.lyn.event"
+#include "MenuSkills/Airdrop.lyn.event"
 #include "MenuSkills/HealingFocus.lyn.event"
 #include "MenuSkills/LightRune.lyn.event"
 #include "MenuSkills/Mine.lyn.event"

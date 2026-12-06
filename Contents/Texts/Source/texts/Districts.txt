@@ -1550,3 +1550,10 @@ Status this unit inflicts[N]
 also spreads to adjacent[N]
 enemies. Cures spread to[N]
 adjacent allies.[X]
+## MSG_SKILL_Airdrop_NAME
+Airdrop[X]
+## MSG_SKILL_Airdrop_DESC
+Airdrop:[N]
+Once per map, send any[N]
+convoy item to an ally[N]
+anywhere on the map.[X]
