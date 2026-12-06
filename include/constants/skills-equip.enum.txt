@@ -1016,3 +1016,4 @@ SID_BuffTheft
 SID_DeathRattle
 SID_Contagion
 SID_Airdrop
+SID_Placebo

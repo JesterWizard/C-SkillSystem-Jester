@@ -12,6 +12,21 @@ bool UNIT_STONED(struct Unit *unit)
 	return (UNIT_STATUS_INDEX(unit) == UNIT_STATUS_PETRIFY || UNIT_STATUS_INDEX(unit) == UNIT_STATUS_13);
 }
 
+#if defined(SID_Placebo) && (COMMON_SKILL_VALID(SID_Placebo))
+STATIC_DECLAR int Placebo_ReplaceStatus(struct Unit *unit, int status)
+{
+	if (status == UNIT_STATUS_NONE || status == NEW_UNIT_STATUS_PLACEBO)
+		return status;
+
+	if (!SkillTester(unit, SID_Placebo))
+		return status;
+
+	return NEW_UNIT_STATUS_PLACEBO;
+}
+#else
+#define Placebo_ReplaceStatus(unit, status) (status)
+#endif
+
 LYN_REPLACE_CHECK(SetUnitStatus);
 void SetUnitStatus(struct Unit *unit, int status)
 {
@@ -51,6 +66,7 @@ void SetUnitStatus(struct Unit *unit, int status)
 
 		LTRACEF("[pid=0x%02X] sttaus=%d, dura=%d", status, duration);
 
+		status = Placebo_ReplaceStatus(unit, status);
 		SetUnitStatusIndex(unit, status);
 		SetUnitStatusDuration(unit, duration);
 	}
@@ -67,6 +83,7 @@ void SetUnitStatusExt(struct Unit *unit, int status, int duration)
 	if (duration == 0)
 		duration = 3;
 
+	status = Placebo_ReplaceStatus(unit, status);
 	SetUnitStatusIndex(unit, status);
 	SetUnitStatusDuration(unit, duration);
 }

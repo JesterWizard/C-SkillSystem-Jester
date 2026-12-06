@@ -416,4 +416,12 @@ const struct DebuffInfo gDebuffInfos[NEW_UNIT_STATUS_MAX] = {
         .img = GFX_DebuffMinibox_Lucky,
         .efx_config = {EFX_DEBUFF_NORMAL, 0x10, 0x10, 0},
 	},
+	[NEW_UNIT_STATUS_PLACEBO] = {
+		.name = MSG_DEBUFF_PLACEBO_NAME,
+		.desc = MSG_DEBUFF_PLACEBO_DESC,
+		.positive_type = STATUS_DEBUFF_NEGATIVE,
+		.tick_type = STATUS_DEBUFF_NO_TICK,
+		.duration = 0,
+	},
+
 };

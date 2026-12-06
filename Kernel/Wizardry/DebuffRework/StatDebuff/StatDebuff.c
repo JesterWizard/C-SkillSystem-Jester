@@ -250,6 +250,11 @@ void PreBattleCalcStatDebuffs(struct BattleUnit *bu, struct BattleUnit *defender
 	int i;
 	u32 *bitfile = GetUnitStatDebuffStatus(&bu->unit)->st.bitmask;
 
+#if defined(SID_Placebo) && (COMMON_SKILL_VALID(SID_Placebo))
+	if (SkillTester(&bu->unit, SID_Placebo))
+		return;
+#endif
+
 	for (i = UNIT_STAT_DEBUFF_IDX_START; i < UNIT_STAT_DEBUFF_MAX; i++) {
 		if (_BIT_CHK(bitfile, i)) {
 			const struct DebuffInfo *info = &gpStatDebuffInfos[i];
@@ -282,6 +287,11 @@ STATIC_DECLAR void GenerateStatDebuffMsgBufExt(struct Unit *unit, u32 *bitfile, 
 	buf->bitfile[3] = bitfile[3];
 
 	buf->uid = unit->index;
+
+#if defined(SID_Placebo) && (COMMON_SKILL_VALID(SID_Placebo))
+	if (SkillTester(unit, SID_Placebo))
+		return;
+#endif
 
 	LTRACEF("pid=%#x, bitfile [%p]=%#lx", UNIT_CHAR_ID(unit), bitfile, *bitfile);
 

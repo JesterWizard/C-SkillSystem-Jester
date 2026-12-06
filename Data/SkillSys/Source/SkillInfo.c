@@ -10792,4 +10792,15 @@ const struct SkillInfo gSkillInfos[MAX_SKILL_NUM + 1] = {
     },
 #endif
 
+#if (defined(SID_Placebo) && COMMON_SKILL_VALID(SID_Placebo))
+    [SID_Placebo] = {
+        .name = MSG_SKILL_Placebo_NAME,
+        .desc = MSG_SKILL_Placebo_DESC,
+        .capacity = MSG_SKILL_Placebo_CAPACITY,
+        .price = MSG_SKILL_Placebo_PRICE,
+        .icon = GFX_SkillIcon_WIP,
+        .iconPal = 0,
+    },
+#endif
+
 };
