@@ -1535,3 +1535,10 @@ Buff Theft:[N]
 If this unit has no buffs,[N]
 steal the enemy's buffs[N]
 after defeating them.[X]
+## MSG_SKILL_DeathRattle_NAME
+Death Rattle[X]
+## MSG_SKILL_DeathRattle_DESC
+Death Rattle:[N]
+When this unit dies, leave[N]
+a graveyard on its tile.[N]
+Nearby units lose HIT/AVO.[X]

@@ -42,6 +42,7 @@ enum
     TRAP_TOWER_SPOT = 31,
     TRAP_GUILD_BOARD = 32,
     TRAP_MONOLITH = 33, // Tower of Babel's monolith (Kernel/Wizardry/SkillEffects/MenuSkills/TowerOfBabel.c)
+    TRAP_GRAVEYARD = 34, // Death Rattle's graveyard
 };
 
 enum
@@ -214,6 +215,9 @@ int GetEffectiveTerrainAt(int x, int y);
 
 #define SPIN_TILE(x, y, direction) \
     TRAP_SPIN_TILE, (x), (y), (direction), 0, 0,
+
+#define GRAVEYARD(x, y) \
+    TRAP_GRAVEYARD, (x), (y), 0, 0, 0,
 
 #define HIDDEN_CALTROPS(x, y) \
     TRAP_HIDDEN_CALTROPS, (x), (y), 0, 0, 0,

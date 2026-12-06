@@ -483,6 +483,10 @@ void LoadTrapData(const struct TrapData * data)
             AddCollapsingFloor(data->xPos, data->yPos);
             break;
 
+        case TRAP_GRAVEYARD:
+            AddGraveyard(data->xPos, data->yPos);
+            break;
+
         case TRAP_DISTRICT_GATE:
             AddTrap(data->xPos, data->yPos, data->type, 0);
             break;
@@ -618,6 +622,20 @@ struct Trap *AddHealTile(int x, int y, int healAmount, int turnsLeft, int palett
     SetTrapMapSpritePalette(trap, palette);
 
     return trap;
+}
+
+struct Trap *AddGraveyard(int x, int y)
+{
+    struct Trap *trap;
+
+    if (!IsPositionValid(x, y))
+        return NULL;
+
+    trap = GetTypedTrapAt(x, y, TRAP_GRAVEYARD);
+    if (trap)
+        return trap;
+
+    return AddTrap(x, y, TRAP_GRAVEYARD, 0);
 }
 
 struct Trap *AddGrassTile(int x, int y, int turnsLeft)

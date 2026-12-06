@@ -13,6 +13,7 @@ struct Trap* AddTeleportTile(int x, int y, int destX, int destY, int palette);
 struct Trap* AddSpinTile(int x, int y, int direction);
 struct Trap *AddHiddenCaltrops(int x, int y);
 struct Trap *AddCollapsingFloor(int x, int y);
+struct Trap *AddGraveyard(int x, int y);
 void AddTeleportTilePair(int x1, int y1, int x2, int y2);
 struct Trap* AddGrassTile(int x, int y, int turnsLeft);
 struct Trap* AddBoulderTile(int x, int y);
