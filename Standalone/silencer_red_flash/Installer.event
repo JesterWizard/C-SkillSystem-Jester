@@ -1,0 +1,34 @@
+// Silencer Red Flash for FE8U: the Silencer (Lethality) flashes are red, as in
+// FE7, and the Assassin no longer blurs from side to side before the strike.
+// Three Thumb instructions, written in place. See README.md.
+
+/* Comment a line out to keep the vanilla effect. */
+#define SILENCER_RED_FLASH // red flashes instead of purple
+#define SILENCER_NO_BLUR   // no side-to-side blur before the strike
+
+#define FE8U_EfxChillEffectBGCOL_Recolor $6E182
+#define FE8U_BanimCmd2D_SilencerCheck    $59508
+#define FE8U_BanimCmd52_SilencerCheck    $5964C
+
+#ifdef SILENCER_RED_FLASH
+PUSH
+// The palette in the ROM is FE7's red one. FE8 takes 12 off its red and makes
+// blue from what is left before loading it: skip that loop.
+ORG FE8U_EfxChillEffectBGCOL_Recolor
+    SHORT 0xE024 // b 0x0806E1CE (was: movs r6, #0)
+    PROTECT FE8U_EfxChillEffectBGCOL_Recolor FE8U_EfxChillEffectBGCOL_Recolor + 0x2 // Silencer flash recolor
+POP
+#endif
+
+#ifdef SILENCER_NO_BLUR
+PUSH
+// Animation commands C2D and C52 wait 20 frames for the blur on a Silencer and
+// do nothing on a critical: always do nothing.
+ORG FE8U_BanimCmd2D_SilencerCheck
+    SHORT 0x46C0 // nop, on to b 0x08059686 (was: bne 0x0805950C)
+    PROTECT FE8U_BanimCmd2D_SilencerCheck FE8U_BanimCmd2D_SilencerCheck + 0x2 // Silencer blur, C2D
+ORG FE8U_BanimCmd52_SilencerCheck
+    SHORT 0xE01B // b 0x08059686 (was: beq 0x08059686)
+    PROTECT FE8U_BanimCmd52_SilencerCheck FE8U_BanimCmd52_SilencerCheck + 0x2 // Silencer blur, C52
+POP
+#endif

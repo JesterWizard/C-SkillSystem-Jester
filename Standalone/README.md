@@ -73,6 +73,7 @@ Self-contained Event Assembler patches extracted from the integrated C Skill Sys
 | [portrait_formats](portrait_formats/) | Half-body (FE9/10-style) and 32-colour portraits in vanilla dialogue, map menus, level-ups and the stat screen, recognised per portrait, with formatter tools and samples (uses 0xA0 bytes EWRAM; with text_engine, use its `TEXT_ENGINE_HALF_BODY_PORTRAITS` instead) |
 | [unlimited_prep_menu_options](unlimited_prep_menu_options/) | Preparations menu with unlimited scrolling rows from a ROM table, plus an extension-row interface for add-on prep rows (uses 20 bytes EWRAM) |
 | [pair_up](pair_up/) | Awakening-style Pair Up, Shelter, Transfer and Switch: the leader gains 30% of its support's stats, with a target stat preview, the support drawn behind its leader on the map and in battle animations (standing pose and a stacked name tag), and an optional unlock flag (uses 4 bytes EWRAM) |
+| [silencer_red_flash](silencer_red_flash/) | The Silencer (Lethality) flashes red, as in FE7, instead of purple, and the Assassin no longer blurs from side to side before the strike |
 
 ## Free space
 
