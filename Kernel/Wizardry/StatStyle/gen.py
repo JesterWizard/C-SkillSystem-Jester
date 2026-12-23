@@ -93,7 +93,7 @@ def glass(half=False):
         arch = im.crop((16, 0, 64, 160))
         for x in range(0, 240, 48):
             im.paste(arch, (x, 0))
-    for box in (((120, 0, 239, 159), (0, 128, 118, 159)) if half else ((96, 0, 239, 159), (1, 82, 94, 159))):
+    for box in (((120, 0, 239, 159), (0, 128, 118, 159)) if half else ((96, 0, 239, 159), (1, 80, 94, 159))):
         w = Image.new("RGBA", (240, 160))
         ImageDraw.Draw(w).rounded_rectangle(box, 3, fill=(24, 32, 72, 208), outline=EDGE + (255,))
         im.alpha_composite(w)

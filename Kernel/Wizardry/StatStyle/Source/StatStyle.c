@@ -144,6 +144,8 @@ static const struct HalfPiece sHalfPieces[] = {
 static void ShowArt(void)
 {
 	gLCDControlBuffer.bldcnt.target1_bg1_on = 0;
+	/* vanilla's window over x 96-97, its panel divider, shows only BG3 and sprites: it cut through the art */
+	gLCDControlBuffer.wincnt.win0_enableBg1 = 1;
 }
 
 static void DrawHalfBody(const struct FaceData *info)
