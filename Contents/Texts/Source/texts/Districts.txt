@@ -1589,3 +1589,19 @@ The usual stat screen.[X]
 Glass windows over a chapel.[X]
 ## MSG_STAT_STYLE_DESC_SLASH
 A colour for each army.[X]
+## MSG_STAT_STYLE_STONE
+Stone[X]
+## MSG_STAT_STYLE_MIRROR
+Mirror[X]
+## MSG_STAT_STYLE_ARCH
+Arch[X]
+## MSG_STAT_STYLE_MURAL
+Mural[X]
+## MSG_STAT_STYLE_DESC_STONE
+A lit panel and stone floor.[X]
+## MSG_STAT_STYLE_DESC_MIRROR
+The portrait on the right.[X]
+## MSG_STAT_STYLE_DESC_ARCH
+The portrait in an arch.[X]
+## MSG_STAT_STYLE_DESC_MURAL
+Windows on a green wall.[X]

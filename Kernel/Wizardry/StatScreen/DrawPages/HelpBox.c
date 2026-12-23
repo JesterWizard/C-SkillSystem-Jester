@@ -134,8 +134,8 @@ int TranslateStatPageId(int pageid)
 	return real;
 }
 
-LYN_REPLACE_CHECK(DisplayPage);
-void DisplayPage(int pageid)
+/* The page as vanilla places it, into gUiTmScratchA and C: returns its id, or -1 for none */
+int DrawStatPageRaw(int pageid)
 {
     typedef void (*func_type)(void);
     extern const func_type gStatScreenDrawPages[];
@@ -161,10 +161,19 @@ void DisplayPage(int pageid)
         GrowthRadar_RestoreVram();
 
     if (realPageId < 0 || realPageId > PAGE_GROWTH_RADAR || gStatScreenDrawPages[realPageId] == NULL)
-        return;
+        return -1;
 
     gStatScreenDrawPages[realPageId]();
-    StatStyle_NarrowPage(realPageId);
+    return realPageId;
+}
+
+LYN_REPLACE_CHECK(DisplayPage);
+void DisplayPage(int pageid)
+{
+    int realPageId = DrawStatPageRaw(pageid);
+
+    if (realPageId >= 0)
+        StatStyle_LayoutPage(realPageId);
 }
 
 LYN_REPLACE_CHECK(LoadHelpBoxGfx);

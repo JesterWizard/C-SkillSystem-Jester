@@ -34,7 +34,7 @@ STATIC_DECLAR void DisplayPrestigeStars(void)
     ApplyPalette(Pal_PresitgeStar, 1);
 
     for (int i = 0; i < starCount; i++) {
-        PutSprite(4, 45 + i * 16, 98, gObject_16x16, TILEREF(0x344, 0x0));
+        PutSprite(4, 45 + StatStyle_PanelShiftX() + i * 16, 98, gObject_16x16, TILEREF(0x344, 0x0));
     }
 }
 
@@ -50,13 +50,16 @@ void DisplayPageNameSprite(int pageid)
 		realPageId = PAGE_GROWTH_RADAR;
 
     /* Display the little arrows either side of the page name */
+	int left, right, num;
+	int shift = StatStyle_TitleShiftX(&left, &right, &num);
+
 	PutSprite(4,
-		111 + gStatScreen.xDispOff, 1 + gStatScreen.yDispOff,
+		111 + shift + gStatScreen.xDispOff, 1 + gStatScreen.yDispOff,
 		sSprite_PageNameBack, TILEREF(0x293, 4) + 0xC00);
 
     /* Display stat screen title */
 	PutSprite(4,
-		114 + gStatScreen.xDispOff, 0 + gStatScreen.yDispOff,
+		114 + shift + gStatScreen.xDispOff, 0 + gStatScreen.yDispOff,
 		gpSprites_PageNameRework[realPageId],
 		TILEREF(0x240 + gpPageNameChrOffsetLutRe[realPageId], 3) + 0xC00);
 
@@ -220,6 +223,55 @@ int GetStatPageCount(void)
 }
 
 
+/* Vanilla's, which puts BG0 and BG2 back every frame, keeping a style's sideways scroll */
+LYN_REPLACE_CHECK(BgOffCtrl_OnLoop);
+void BgOffCtrl_OnLoop(void)
+{
+    int yBg = 0xFF & -gStatScreen.yDispOff;
+    int xBg = 0x1FF & -StatStyle_PageShiftX();
+
+    BG_SetPosition(BG_0, xBg, yBg);
+    BG_SetPosition(BG_2, xBg, yBg);
+}
+
+/* Vanilla's, with the arrows moved along with a moved page name */
+LYN_REPLACE_CHECK(PageNumCtrl_UpdateArrows);
+void PageNumCtrl_UpdateArrows(struct StatScreenPageNameProc *proc)
+{
+    int baseref = TILEREF(0x240, STATSCREEN_OBJPAL_4) + OAM2_LAYER(1);
+    int left, right, num;
+
+    StatStyle_TitleShiftX(&left, &right, &num);
+
+    proc->animTimerLeft += proc->animSpeedLeft;
+    proc->animTimerRight += proc->animSpeedRight;
+
+    if (proc->animSpeedLeft > PAGENUM_ANIMSPEED)
+        proc->animSpeedLeft--;
+
+    if (proc->animSpeedRight > PAGENUM_ANIMSPEED)
+        proc->animSpeedRight--;
+
+    if ((GetGameClock() % 4) == 0)
+    {
+        if (proc->xLeftCursor < PAGENUM_LEFTARROW_X)
+            proc->xLeftCursor++;
+
+        if (proc->xRightCursor > PAGENUM_RIGHTARROW_X)
+            proc->xRightCursor--;
+    }
+
+    PutSprite(0,
+        gStatScreen.xDispOff + proc->xLeftCursor + left,
+        gStatScreen.yDispOff + PAGENUM_LEFTARROW_Y,
+        gObject_8x16, baseref + 0x5A + (proc->animTimerLeft >> 5) % 6);
+
+    PutSprite(0,
+        gStatScreen.xDispOff + proc->xRightCursor + right,
+        gStatScreen.yDispOff + PAGENUM_RIGHTARROW_Y,
+        gObject_8x16_HFlipped, baseref + 0x5A + (proc->animTimerRight >> 5) % 6);
+}
+
 LYN_REPLACE_CHECK(PageNumCtrl_UpdatePageNum);
 void PageNumCtrl_UpdatePageNum(struct StatScreenPageNameProc* proc)
 {
@@ -252,21 +304,25 @@ void PageNumCtrl_UpdatePageNum(struct StatScreenPageNameProc* proc)
     if (page > 5)
         pageNumShift = (page - 7) + 0x20;
 
+    int left, right, numShift;
+
+    StatStyle_TitleShiftX(&left, &right, &numShift);
+
     // page amt
     PutSprite(2,
-        gStatScreen.xDispOff + PAGENUM_DISPLAY_X + 13,
+        gStatScreen.xDispOff + numShift + PAGENUM_DISPLAY_X + 13,
         gStatScreen.yDispOff + PAGENUM_DISPLAY_Y,
         gObject_8x8, TILEREF(chr, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3) + pageAmtShift);
 
     // '/'
     PutSprite(2,
-        gStatScreen.xDispOff + PAGENUM_DISPLAY_X + 7,
+        gStatScreen.xDispOff + numShift + PAGENUM_DISPLAY_X + 7,
         gStatScreen.yDispOff + PAGENUM_DISPLAY_Y,
         gObject_8x8, TILEREF(chr, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3) - 1);
 
     // page num
     PutSprite(2,
-        gStatScreen.xDispOff + PAGENUM_DISPLAY_X,
+        gStatScreen.xDispOff + numShift + PAGENUM_DISPLAY_X,
         gStatScreen.yDispOff + PAGENUM_DISPLAY_Y,
         gObject_8x8, TILEREF(chr, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3) + pageNumShift);
 }
@@ -353,14 +409,15 @@ LYN_REPLACE_CHECK(PageNumCtrl_DisplayMuPlatform);
 void PageNumCtrl_DisplayMuPlatform(struct StatScreenPageNameProc *proc)
 {
     bool half = StatStyle_IsHalfBody();
+    int pageShift = StatStyle_PageShiftX();
 
-    if (half) {
-        /* no map sprite or stars beside a halfbody */
-        StatStyle_HoldPanel();
-    } else {
+    StatStyle_HoldPanel();
+
+    /* no map sprite or stars beside a halfbody or under a centred portrait */
+    if (!StatStyle_HidesPlatform()) {
         /* Display unit platform on left side of screen */
         PutSprite(11,
-            gStatScreen.xDispOff + 64,
+            gStatScreen.xDispOff + 64 + StatStyle_PanelShiftX(),
             gStatScreen.yDispOff + 131,
             gObject_32x16, TILEREF(0x28F, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3));
 
@@ -393,7 +450,14 @@ void PageNumCtrl_DisplayMuPlatform(struct StatScreenPageNameProc *proc)
             Decompress(capacityGfx[bucket], gGenericBuffer);
 
             Copy2dChr(gGenericBuffer, (void*)0x6013760, 4, 4);
-            PutSprite(4, half ? 172 : 164, 120, gObject_32x32, TILEREF(0x1BB, 0x0));
+            int x = 164, y = 120;
+
+            if (half)
+                x = 172 + pageShift;
+            else
+                StatStyle_MovePoint(&x, &y);
+
+            PutSprite(4, x, y, gObject_32x32, TILEREF(0x1BB, 0x0));
         }
     }
 
@@ -416,11 +480,11 @@ void PageNumCtrl_DisplayMuPlatform(struct StatScreenPageNameProc *proc)
                 if (promo_data->promotions[i].classId)
                 {
                     // Draw background sprite
-                    PutSprite(11, half ? 111 : 99, platform_y_positions[i], gObject_32x16, 
+                    PutSprite(11, (half ? 111 : 99) + pageShift, platform_y_positions[i], gObject_32x16, 
                             TILEREF(0x28F, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3));
                     
                     // Draw unit sprite for this class
-                    PutUnitSpriteForClassId(0, half ? 120 : 108, unit_sprite_y_positions[i], 0xc800, 
+                    PutUnitSpriteForClassId(0, (half ? 120 : 108) + pageShift, unit_sprite_y_positions[i], 0xc800, 
                                         promo_data->promotions[i].classId);
                 }
             }

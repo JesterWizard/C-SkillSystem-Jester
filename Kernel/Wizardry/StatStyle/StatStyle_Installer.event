@@ -21,15 +21,51 @@ Img_StatStyleGlass:
     #incext Png2Dmp "Gfx/Glass.png" --lz77
 
 ALIGN 4
-Img_StatStyleSlash:
-    #incext Png2Dmp "Gfx/Slash.png" --lz77
-
-ALIGN 4
 Img_StatStyleGlassHalf:
     #incext Png2Dmp "Gfx/GlassHalf.png" --lz77
 
 ALIGN 4
+Img_StatStyleSlash:
+    #incext Png2Dmp "Gfx/Slash.png" --lz77
+
+ALIGN 4
 Img_StatStyleSlashHalf:
     #incext Png2Dmp "Gfx/SlashHalf.png" --lz77
+
+ALIGN 4
+Img_StatStyleStone:
+    #incext Png2Dmp "Gfx/Stone.png" --lz77
+
+ALIGN 4
+Img_StatStyleStoneHalf:
+    #incext Png2Dmp "Gfx/StoneHalf.png" --lz77
+
+ALIGN 4
+Img_StatStyleMirror:
+    #incext Png2Dmp "Gfx/Mirror.png" --lz77
+
+ALIGN 4
+Img_StatStyleMirrorHalf:
+    #incext Png2Dmp "Gfx/MirrorHalf.png" --lz77
+
+ALIGN 4
+Img_StatStyleMural:
+    #incext Png2Dmp "Gfx/Mural.png" --lz77
+
+ALIGN 4
+Img_StatStyleMuralHalf:
+    #incext Png2Dmp "Gfx/MuralHalf.png" --lz77
+
+ALIGN 4
+Img_StatStyleArch:
+    #incext Png2Dmp "Gfx/Arch.png" --lz77
+
+ALIGN 4
+Img_StatStyleArchSide:
+    #incext Png2Dmp "Gfx/ArchSide.png" --lz77
+
+ALIGN 4
+Img_StatStyleArchSideHalf:
+    #incext Png2Dmp "Gfx/ArchSideHalf.png" --lz77
 
 #endif /* STAT_STYLE_INSTALLED */
