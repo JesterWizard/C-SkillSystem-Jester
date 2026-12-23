@@ -2,6 +2,7 @@
 ALIGN 4
 ChapterInitHooks:
     POIN InitRandC
+    POIN Turnwheel_ChapterInit
     POIN ResetUnitsExpaSus
     // POIN DemoUnitExpa_OnChapterInit
     POIN ResetStatDeuffBuf

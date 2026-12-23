@@ -1605,3 +1605,23 @@ The portrait on the right.[X]
 The portrait in an arch.[X]
 ## MSG_STAT_STYLE_DESC_MURAL
 Windows on a green wall.[X]
+## MSG_MAP_MENU_TURNWHEEL_TITLE
+Turnwheel[X]
+## MSG_MAP_MENU_TURNWHEEL_DESC
+Go back to before an action.[X]
+## MSG_TURNWHEEL_WAIT
+Wait[X]
+## MSG_TURNWHEEL_ATTACK
+Attack[X]
+## MSG_TURNWHEEL_STAFF
+Staff[X]
+## MSG_TURNWHEEL_ITEM
+Item[X]
+## MSG_TURNWHEEL_ACT
+Action[X]
+## MSG_TURNWHEEL_END_TURN
+End turn[X]
+## MSG_TURNWHEEL_OLDER
+Older[X]
+## MSG_TURNWHEEL_LEFT
+ left[X]

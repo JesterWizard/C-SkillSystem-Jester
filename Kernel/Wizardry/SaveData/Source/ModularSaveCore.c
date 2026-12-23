@@ -1,5 +1,6 @@
 #include "common-chax.h"
 #include "save-data.h"
+#include "turnwheel.h"
 #include "kernel-lib.h"
 #include "jester_headers/custom-structs.h"
 #include "jester_headers/Forging.h"
@@ -292,6 +293,7 @@ void WriteSuspendSave(int slot)
 
 	slot += GetNextSuspendSaveId();
 	dst = GetSaveWriteAddr(slot);
+	Turnwheel_BeginSave(slot);
 
 	for (cur = gEmsSusChunks; cur->_identifier_ != EMS_CHUNK_INVALID_OFFSET; cur++) {
 		if (offset > chunk_size) {
@@ -300,7 +302,7 @@ void WriteSuspendSave(int slot)
 
 			hang();
 		}
-		cur->save(dst + offset, cur->size);
+		Turnwheel_SaveChunk(cur, dst + offset, offset);
 		offset += cur->size;
 	}
 
@@ -310,6 +312,7 @@ void WriteSuspendSave(int slot)
 	chunk.magic32 = SAVEMAGIC32;
 	chunk.kind = SAVEBLOCK_KIND_SUSPEND;
 	WriteSaveBlockInfo(&chunk, slot);
+	Turnwheel_EndSave(slot);
 
 	gBmSt.just_resumed = false;
 	WriteSwappedSuspendSaveId();
