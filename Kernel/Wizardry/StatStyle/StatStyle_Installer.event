@@ -1,0 +1,35 @@
+#ifndef STAT_STYLE_INSTALLED
+#define STAT_STYLE_INSTALLED
+
+/**
+ * Stat screen styles (Documentation/Features/StatScreenStyles.md), picked on the Options screen's "Stat Screen"
+ * row. WIZARDRY_CUSTOM, so FreeSpaceDEMO.
+ */
+#include "Source/StatStyle.lyn.event"
+
+/* gProcScr_StatScreen's display init. StatScreenfx (off in configs.h) hooks the same step. */
+#ifndef CONFIG_INSTALL_STATSCREENFX
+PUSH
+    ORG 0x00A009F4
+    POIN StatStyle_InitDisplay
+POP
+#endif
+
+/* The backdrops, drawn by gen.py */
+ALIGN 4
+Img_StatStyleGlass:
+    #incext Png2Dmp "Gfx/Glass.png" --lz77
+
+ALIGN 4
+Img_StatStyleSlash:
+    #incext Png2Dmp "Gfx/Slash.png" --lz77
+
+ALIGN 4
+Img_StatStyleGlassHalf:
+    #incext Png2Dmp "Gfx/GlassHalf.png" --lz77
+
+ALIGN 4
+Img_StatStyleSlashHalf:
+    #incext Png2Dmp "Gfx/SlashHalf.png" --lz77
+
+#endif /* STAT_STYLE_INSTALLED */

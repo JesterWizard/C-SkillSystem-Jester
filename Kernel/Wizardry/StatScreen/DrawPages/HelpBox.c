@@ -1,3 +1,4 @@
+#include "stat-style.h"
 #include "common-chax.h"
 #include "stat-screen.h"
 #include "kernel-lib.h"
@@ -163,6 +164,7 @@ void DisplayPage(int pageid)
         return;
 
     gStatScreenDrawPages[realPageId]();
+    StatStyle_NarrowPage(realPageId);
 }
 
 LYN_REPLACE_CHECK(LoadHelpBoxGfx);

@@ -1,3 +1,4 @@
+#include "stat-style.h"
 #include "common-chax.h"
 #include "icon-rework.h"
 #include "stat-screen.h"
@@ -351,14 +352,21 @@ static const void* capacityGfx[9] = {
 LYN_REPLACE_CHECK(PageNumCtrl_DisplayMuPlatform);
 void PageNumCtrl_DisplayMuPlatform(struct StatScreenPageNameProc *proc)
 {
-    /* Display unit platform on left side of screen */
-	PutSprite(11,
-		gStatScreen.xDispOff + 64,
-		gStatScreen.yDispOff + 131,
-		gObject_32x16, TILEREF(0x28F, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3));
+    bool half = StatStyle_IsHalfBody();
 
-    // Display pretiget stars
-    DisplayPrestigeStars();
+    if (half) {
+        /* no map sprite or stars beside a halfbody */
+        StatStyle_HoldPanel();
+    } else {
+        /* Display unit platform on left side of screen */
+        PutSprite(11,
+            gStatScreen.xDispOff + 64,
+            gStatScreen.yDispOff + 131,
+            gObject_32x16, TILEREF(0x28F, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3));
+
+        // Display pretiget stars
+        DisplayPrestigeStars();
+    }
 
     if (gpKernelDesignerConfig->tellius_skill_capacity_system == true) // (gPlaySt.config.skill_capacity == 0)
     {
@@ -385,7 +393,7 @@ void PageNumCtrl_DisplayMuPlatform(struct StatScreenPageNameProc *proc)
             Decompress(capacityGfx[bucket], gGenericBuffer);
 
             Copy2dChr(gGenericBuffer, (void*)0x6013760, 4, 4);
-            PutSprite(4, 164, 120, gObject_32x32, TILEREF(0x1BB, 0x0));
+            PutSprite(4, half ? 172 : 164, 120, gObject_32x32, TILEREF(0x1BB, 0x0));
         }
     }
 
@@ -408,11 +416,11 @@ void PageNumCtrl_DisplayMuPlatform(struct StatScreenPageNameProc *proc)
                 if (promo_data->promotions[i].classId)
                 {
                     // Draw background sprite
-                    PutSprite(11, 99, platform_y_positions[i], gObject_32x16, 
+                    PutSprite(11, half ? 111 : 99, platform_y_positions[i], gObject_32x16, 
                             TILEREF(0x28F, STATSCREEN_OBJPAL_4) + OAM2_LAYER(3));
                     
                     // Draw unit sprite for this class
-                    PutUnitSpriteForClassId(0, 108, unit_sprite_y_positions[i], 0xc800, 
+                    PutUnitSpriteForClassId(0, half ? 120 : 108, unit_sprite_y_positions[i], 0xc800, 
                                         promo_data->promotions[i].classId);
                 }
             }

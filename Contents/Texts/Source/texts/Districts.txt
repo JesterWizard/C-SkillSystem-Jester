@@ -1575,3 +1575,17 @@ Trap Ledger:[N]
 At map start, reveal[N]
 every hidden trap's tile,[N]
 one at a time.[X]
+## MSG_MENU_OPTION_STAT_STYLE_TITLE
+Stat Screen[X]
+## MSG_STAT_STYLE_CLASSIC
+Classic[X]
+## MSG_STAT_STYLE_GLASS
+Glass[X]
+## MSG_STAT_STYLE_SLASH
+Slash[X]
+## MSG_STAT_STYLE_DESC_CLASSIC
+The usual stat screen.[X]
+## MSG_STAT_STYLE_DESC_GLASS
+Glass windows over a chapel.[X]
+## MSG_STAT_STYLE_DESC_SLASH
+A colour for each army.[X]
