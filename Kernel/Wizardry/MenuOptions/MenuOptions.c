@@ -1,3 +1,4 @@
+#include "stat-style.h"
 #include "common-chax.h"
 #include "kernel-lib.h"
 #include "constants/texts.h"
@@ -9,7 +10,7 @@ extern const struct GameOption gGameOptions_NEW[];
 extern u8 Img_ConfigUiIcons_NEW[];
 extern void SetAchievementsTo(int id);
 
-const u8 gGameOptionsUiOrder_NEW[41] = {
+const u8 gGameOptionsUiOrder_NEW[] = {
     GAME_OPTION_ANIMATION, 
     GAME_OPTION_GAME_SPEED, 
     GAME_OPTION_TEXT_SPEED, 
@@ -53,7 +54,15 @@ const u8 gGameOptionsUiOrder_NEW[41] = {
     GAME_OPTION_GROWTH_RADAR,
     GAME_OPTION_LVUP_STAT_BARS,
     GAME_OPTION_CHAPTER_RESULTS,
+    GAME_OPTION_STAT_STYLE,
 };
+
+/* Rows that show only their current value, a name, and left and right go through the values */
+static bool OptionShowsOneValue(int optionIdx)
+{
+    return optionIdx == GAME_OPTION_EXP_BAR || optionIdx == GAME_OPTION_CHAPTER_INTRO
+        || optionIdx == GAME_OPTION_STAT_STYLE;
+}
 
 static bool IsGameOptionUiVisible(u8 optionIdx)
 {
@@ -144,6 +153,9 @@ static int GetGameOptionRowCount(int optionIdx)
     if (optionIdx == GAME_OPTION_CHAPTER_INTRO)
         return ChapterIntro_StyleCount();
 
+    if (optionIdx == GAME_OPTION_STAT_STYLE)
+        return STAT_STYLE_COUNT;
+
     if (optionIdx >= GAME_OPTION_SKILL_CAPACITY)
         return 2;
 
@@ -171,6 +183,9 @@ static const char *GetGameOptionRowHelpText(int optionIdx, int value)
     if (optionIdx == GAME_OPTION_CHAPTER_INTRO)
         return ChapterIntro_StyleDesc(value);
 
+    if (optionIdx == GAME_OPTION_STAT_STYLE)
+        return StatStyle_Desc(value);
+
     if (optionIdx >= GAME_OPTION_SKILL_CAPACITY)
         return GetStringFromIndex(gGameOptions_NEW[optionIdx].selectors[value].helpTextId);
 
@@ -185,6 +200,9 @@ static const char *GetGameOptionRowValueText(int optionIdx, int value)
     if (optionIdx == GAME_OPTION_CHAPTER_INTRO)
         return ChapterIntro_StyleName(value);
 
+    if (optionIdx == GAME_OPTION_STAT_STYLE)
+        return StatStyle_Name(value);
+
     if (optionIdx == GAME_OPTION_REAL_TIME_INTERVAL || optionIdx == GAME_OPTION_MAP_COLORS)
         return GetStringFromIndex(gGameOptions_NEW[optionIdx].selectors[value].optionTextId);
 
@@ -196,7 +214,7 @@ static const char *GetGameOptionRowValueText(int optionIdx, int value)
 
 static int GetGameOptionRowX(int optionIdx)
 {
-    if (optionIdx == GAME_OPTION_CHAPTER_INTRO)
+    if (optionIdx == GAME_OPTION_CHAPTER_INTRO || optionIdx == GAME_OPTION_STAT_STYLE)
         return 112;
 
     if (optionIdx == GAME_OPTION_REAL_TIME_INTERVAL || optionIdx == GAME_OPTION_MAP_COLORS)
@@ -769,6 +787,21 @@ const struct GameOption gGameOptions_NEW[] =
         .func = GenericOptionChangeHandler,
     },
 
+    /* One value shown at a time, the style's name (Kernel/Wizardry/StatStyle) */
+    [GAME_OPTION_STAT_STYLE] =
+    {
+        .msgId = MSG_MENU_OPTION_STAT_STYLE_TITLE,
+        .selectors =
+        {
+            { MSG_000, MSG_000, 112, 2 },
+            { MSG_000, MSG_000, 190, 0 },
+            { MSG_000, MSG_000, 190, 0 },
+            { MSG_000, MSG_000, 189, 0 },
+        },
+        .icon = 0x4A, /* a paint brush */
+        .func = GenericOptionChangeHandler,
+    },
+
     [GAME_OPTION_CHAPTER_RESULTS] =
     {
         .msgId = MSG_MENU_OPTION_CHAPTER_RESULTS_TITLE,
@@ -890,6 +923,7 @@ void SetGameOption(u8 index, u8 newValue) {
         case GAME_OPTION_EXP_BAR:                        gPlaySt.config.exp_bar_style = newValue; break;
         case GAME_OPTION_MAP_COLORS:                     gPlaySt.config.map_colors = newValue; break;
         case GAME_OPTION_CHAPTER_INTRO:                  ChapterIntro_SetStyle(newValue); break;
+        case GAME_OPTION_STAT_STYLE:                     StatStyle_Set(newValue); break;
         case GAME_OPTION_SHOW_TRUE_2RN:
             if (gpKernelDesignerConfig->show_true_2rn != true) {
                 gPlaySt.config.show_true_2rn = 1; /* OFF */
@@ -969,6 +1003,7 @@ u8 GetGameOption(u8 index) {
         case GAME_OPTION_MAP_COLORS:
             return gPlaySt.config.map_colors < 3 ? gPlaySt.config.map_colors : 0;
         case GAME_OPTION_CHAPTER_INTRO:    return ChapterIntro_GetStyle();
+        case GAME_OPTION_STAT_STYLE:       return StatStyle_Get();
         case GAME_OPTION_SHOW_TRUE_2RN:
             if (gpKernelDesignerConfig->show_true_2rn != true)
                 return 1; /* OFF */
@@ -1176,7 +1211,7 @@ void DrawOptionValueTexts(int selectedIdx, int textIdx, int y)
 
     ClearText(&gConfigUiState->valueTexts[textIdx]);
 
-    if (optionIdx == GAME_OPTION_EXP_BAR || optionIdx == GAME_OPTION_CHAPTER_INTRO) {
+    if (OptionShowsOneValue(optionIdx)) {
         Text_InsertDrawString(&gConfigUiState->valueTexts[textIdx], 0, TEXT_COLOR_SYSTEM_BLUE,
                               GetGameOptionRowValueText(optionIdx, GetGameOption(optionIdx)));
         PutTextYWrapped(&gConfigUiState->valueTexts[textIdx], gBG1TilemapBuffer, x, y);
@@ -1212,7 +1247,7 @@ void DrawConfigUiSprites(void)
 
     DisplayFrozenUiHand(16, y);
 
-    if (optionIdx == GAME_OPTION_EXP_BAR || optionIdx == GAME_OPTION_CHAPTER_INTRO)
+    if (OptionShowsOneValue(optionIdx))
         DisplayUiHand(gGameOptions_NEW[optionIdx].selectors[0].xPos - 2, y);
     else
         DisplayUiHand(gGameOptions_NEW[optionIdx].selectors[GetGameOption(optionIdx)].xPos - 2, y);
