@@ -7,15 +7,25 @@
 #include "skill-system.h"
 #include "constants/skills.h"
 
-/* Row and label column of the panel's HP line: beside a halfbody it shares the bottom row with LV and E */
+/*
+ * Row and label column of the panel's HP line: beside a halfbody it shares the bottom row with LV and E, and
+ * under a centred portrait it ends the name bar
+ */
 static int HpRow(void)
 {
-	return StatStyle_IsHalfBody() ? 18 : 17;
+	return StatStyle_HidesPlatform() ? 18 : 17;
 }
 
 static int HpX(void)
 {
-	return StatStyle_IsHalfBody() ? 8 : 1;
+	if (StatStyle_IsCentred())
+		return 21;
+
+	if (!StatStyle_IsHalfBody())
+		return 1;
+
+	/* a panel moved to the right has no room past its last column: HP goes one tile left */
+	return StatStyle_PanelShiftX() ? 7 : 8;
 }
 
 STATIC_DECLAR void DisplayHpStr(void)
@@ -184,12 +194,18 @@ STATIC_DECLAR void DisplayHpBmValue(void)
 
 void ToggleUnitLeftPage(bool toggle)
 {
-	TileMap_FillRect(TILEMAP_LOCATED(gBG0TilemapBuffer, HpX() + 2, HpRow()), 5, 2, 0);
+	StatStyle_UnfinishPanel();
+	/* the fill takes a column and a row more than told: keep it to the HP field where a page is next to it */
+	bool tight = StatStyle_MovesPages();
+
+	TileMap_FillRect(TILEMAP_LOCATED(gBG0TilemapBuffer, HpX() + 2, HpRow()), tight ? 4 : 5, tight ? 1 : 2, 0);
 
 	if (toggle == false)
 		DisplayHpBmValue();
 	else
 		DisplayHpGrowthValue();
+
+	StatStyle_FinishPanel();
 }
 
 STATIC_DECLAR void DisplayLeftPanelHp(void)
@@ -245,35 +261,50 @@ void DisplayLeftPanel(void)
 		gStatScreen.unit,
 		GetUnitEquippedWeaponSlot(gStatScreen.unit));
 
-	/* beside a halfbody, the name and class share a row under the art, and LV and E the row below */
+	/*
+	 * Beside a halfbody, the name and class share a row under the art, and LV and E the row below. Under a
+	 * centred portrait, name, class, LV and HP share the bar at the bottom, with no room for E.
+	 */
 	bool half = StatStyle_IsHalfBody();
-	int lvX = half ? 0 : 1;
-	int lvY = half ? 18 : 15;
+	bool bar = StatStyle_IsCentred();
+	int lvX = bar ? 14 : half ? 0 : 1;
+	int lvY = bar || half ? 18 : 15;
+	int nameAt = TILEMAP_INDEX(3, 10), classAt = TILEMAP_INDEX(1, 13);
+
+	if (bar) {
+		nameAt = TILEMAP_INDEX(0, 18);
+		classAt = TILEMAP_INDEX(5, 18);
+	} else if (half) {
+		nameAt = TILEMAP_INDEX(0, 16);
+		classAt = TILEMAP_INDEX(7, 16);
+	}
 
 	// Display character name
 	PutDrawText(
 		&gStatScreen.text[STATSCREEN_TEXT_CHARANAME],
-		gBG0TilemapBuffer + (half ? TILEMAP_INDEX(0, 16) : TILEMAP_INDEX(3, 10)),
-		TEXT_COLOR_SYSTEM_WHITE, half ? 4 : namexoff, 0, namestr);
+		gBG0TilemapBuffer + nameAt,
+		TEXT_COLOR_SYSTEM_WHITE, bar || half ? 4 : namexoff, 0, namestr);
 
 	// Display class name
 	PutDrawText(
 		&gStatScreen.text[STATSCREEN_TEXT_CLASSNAME],
-		gBG0TilemapBuffer + (half ? TILEMAP_INDEX(7, 16) : TILEMAP_INDEX(1, 13)),
+		gBG0TilemapBuffer + classAt,
 		TEXT_COLOR_SYSTEM_WHITE, 0, 0,
 		GetStringFromIndex(gStatScreen.unit->pClassData->nameTextId));
 
 	// Display Lv/E labels
 	PutTwoSpecialChar(gBG0TilemapBuffer + TILEMAP_INDEX(lvX, lvY), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_LV_A, TEXT_SPECIAL_LV_B);
-	PutSpecialChar(gBG0TilemapBuffer + TILEMAP_INDEX(lvX + 4, lvY), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_E);
+	if (!bar)
+		PutSpecialChar(gBG0TilemapBuffer + TILEMAP_INDEX(lvX + 4, lvY), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_E);
 
 	// Display level
 	PutNumberOrBlank(gBG0TilemapBuffer + TILEMAP_INDEX(lvX + 3, lvY), TEXT_COLOR_SYSTEM_BLUE,
 		gStatScreen.unit->level);
 
 	// Display exp
-	PutNumberOrBlank(gBG0TilemapBuffer + TILEMAP_INDEX(lvX + 6, lvY), TEXT_COLOR_SYSTEM_BLUE,
-		gStatScreen.unit->exp);
+	if (!bar)
+		PutNumberOrBlank(gBG0TilemapBuffer + TILEMAP_INDEX(lvX + 6, lvY), TEXT_COLOR_SYSTEM_BLUE,
+			gStatScreen.unit->exp);
 
 #if CHAX
 	DisplayLeftPanelHp();
@@ -304,6 +335,5 @@ void DisplayLeftPanel(void)
 	}
 #endif
 
-	if (half)
-		StatStyle_KeepPanel();
+	StatStyle_FinishPanel();
 }

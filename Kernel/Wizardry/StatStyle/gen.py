@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Draws the stat screen style backdrops (240x160, 15 colours) and their palettes.
 
-Run from anywhere: it writes Gfx/*.png (tiles for Png2Dmp) and Source/StatStyleData.h (palettes).
-Palette index 0 is transparent on a BG, so no pixel uses it.
+Run from anywhere: it writes Gfx/*.png (tiles for Png2Dmp) and Source/StatStyleData.h (palettes and, for the
+halfbody backdrops, tile maps). Palette index 0 is transparent on a BG, so no pixel uses it.
 """
 import os
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "..")
+GFX = os.path.join(ROOT, "Contents/External/StatScreenfx/Gfx")
 GOLD = (240, 224, 160)
 EDGE = (216, 200, 128)
-# the colour wedge: blue, red and green units, then everyone else
+GLASS = (24, 32, 72)
+# blue, red and green units, then everyone else
 FACTIONS = [(40, 88, 160), (176, 48, 56), (32, 128, 104), (112, 64, 144)]
 
 
@@ -23,13 +25,78 @@ def mix(a, b, t):
     return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
 
 
-def slash(half=False):
-    """Style E: a colour wedge behind the portrait, cut by a gold diagonal, and a diamond crest under the
-    line. Returns indices and one palette per faction."""
+def snap(c):
+    return tuple(v & ~7 for v in c[:3])
+
+
+def canvas():
+    return Image.new("RGB", (240, 160))
+
+
+def bands(d, box, top, bottom, steps):
+    """A vertical gradient in flat steps, few enough colours for one palette."""
+    x0, y0, x1, y1 = box
+    h = y1 - y0 + 1
+    for i in range(steps):
+        a = y0 + h * i // steps
+        b = y0 + h * (i + 1) // steps - 1
+        d.rectangle((x0, a, x1, b), fill=snap(mix(top, bottom, i / max(steps - 1, 1))))
+
+
+def window(im, box, alpha=208):
+    w = Image.new("RGBA", (240, 160))
+    ImageDraw.Draw(w).rounded_rectangle(box, 3, fill=GLASS + (alpha,), outline=EDGE + (255,))
+    base = im.convert("RGBA")
+    base.alpha_composite(w)
+    return base.convert("RGB")
+
+
+def repeated(name, left, width):
+    """One strip of an image repeated: a halfbody's backdrop shares VRAM with its art, so it repeats tiles."""
+    src = Image.open(os.path.join(GFX, name)).convert("RGB").crop((8, 0, 248, 160))
+    strip = src.crop((left, 0, left + width, 160))
+    for x in range(0, 240, width):
+        src.paste(strip, (x, 0))
+    return src
+
+
+def backdrop(name):
+    return Image.open(os.path.join(GFX, name)).convert("RGB").crop((8, 0, 248, 160))
+
+
+def indexed(images):
+    """RGB renders of one picture in different colours -> one image of indices and a palette for each."""
+    images = [im.copy() for im in images]
+    if len(images) == 1:
+        images = [images[0].quantize(15, dither=Image.Dither.NONE).convert("RGB")]
+    keys = {}
+    out = Image.new("P", (240, 160))
+    data = list(zip(*[list(im.getdata()) for im in images]))
+    out.putdata([keys.setdefault(tuple(rgb15(c) for c in px), len(keys) + 1) for px in data])
+    assert len(keys) <= 15, len(keys)
+    pals = []
+    for n in range(len(images)):
+        words = [0] + [key[n] for key in keys]
+        pals.append(words + [0] * (16 - len(words)))
+    return out, pals
+
+
+# ---- Glass: the chapel with glass windows ----
+
+def glass(half):
+    im = repeated("Img_StatScreenBG.png", 16, 48) if half else backdrop("Img_StatScreenBG.png")
+    for box in (((120, 0, 239, 159), (0, 128, 118, 159)) if half else ((96, 0, 239, 159), (1, 80, 94, 159))):
+        im = window(im, box)
+    return indexed([im])
+
+
+# ---- Slash: a colour wedge cut by a diagonal ----
+
+def slash(half):
+    """A wedge behind the portrait, cut by a gold diagonal; a diamond crest under an ordinary portrait."""
     S = 4
     labels = Image.new("L", (240 * S, 160 * S), 0)
     d = ImageDraw.Draw(labels)
-
     # an ordinary portrait's wedge ends at y 80; a halfbody's art is 128 lines tall and wider
     top, bottom = (114, 128) if half else (98, 80)
 
@@ -44,6 +111,7 @@ def slash(half=False):
         cx, cy = 46 * S, 120 * S
         for r, label in ((38, 3), (32, 4), (22, 3), (18, 4), (7, 3)):
             d.polygon([(cx, cy - r * S), (cx + r * S, cy), (cx, cy + r * S), (cx - r * S, cy)], fill=label)
+
     keys = []
     out = Image.new("P", (240, 160))
     px = labels.load()
@@ -64,8 +132,7 @@ def slash(half=False):
                 b = a
             pair = tuple(sorted((a, b)))
             # the crest's soft edge always mixes with the middle step, to stay within 15 colours
-            crest = max(pair) > 2
-            key = (pair, 1 if crest and 0 in pair else band if 0 in pair else 0)
+            key = (pair, 1 if max(pair) > 2 and 0 in pair else band if 0 in pair else 0)
             if key not in keys:
                 keys.append(key)
             out.putpixel((x, y), keys.index(key) + 1)
@@ -74,35 +141,96 @@ def slash(half=False):
     pals = []
     dark = [(32, 40, 56), (24, 32, 48), (16, 16, 32)]
     for main in FACTIONS:
-        pal = [(0, 0, 0)]
         shade = dark[2]
         crest = [mix(FACTIONS[0], shade, 0.6), mix(FACTIONS[0], shade, 0.8)]  # player blue for every army
+        pal = [(0, 0, 0)]
         for pair, band in keys:
             cols = [dark[band], main, GOLD] + crest
             pal.append(mix(cols[pair[0]], cols[pair[1]], 0.5))
-        pals.append(pal + [(0, 0, 0)] * (16 - len(pal)))
+        pals.append([rgb15(c) for c in pal] + [0] * (16 - len(pal)))
     return out, pals
 
 
-def glass(half=False):
-    """Style C: the chapel with a glass window behind the page and one behind the name plate."""
-    base = Image.open(os.path.join(ROOT, "Contents/External/StatScreenfx/Gfx/Img_StatScreenBG.png"))
-    im = base.convert("RGBA").crop((8, 0, 248, 160))
-    if half:
-        # one arch repeated: the halfbody's backdrop shares VRAM with its art, so it has to repeat its tiles
-        arch = im.crop((16, 0, 64, 160))
-        for x in range(0, 240, 48):
-            im.paste(arch, (x, 0))
-    for box in (((120, 0, 239, 159), (0, 128, 118, 159)) if half else ((96, 0, 239, 159), (1, 82, 94, 159))):
-        w = Image.new("RGBA", (240, 160))
-        ImageDraw.Draw(w).rounded_rectangle(box, 3, fill=(24, 32, 72, 208), outline=EDGE + (255,))
-        im.alpha_composite(w)
-    q = im.convert("RGB").quantize(15, dither=Image.Dither.NONE)
-    pal = q.getpalette()[:45]
-    cols = [(0, 0, 0)] + [tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)]
-    cols += [(0, 0, 0)] * (16 - len(cols))
-    q.putdata([p + 1 for p in q.getdata()])
-    return q, [cols]
+# ---- Stone: a lit panel for the portrait, a flagged floor behind the pages ----
+
+def stone(half):
+    split = 120 if half else 96
+    plate = 128 if half else 80
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    bands(d, (split, 0, 239, 159), (80, 96, 96), (40, 48, 48), 5)
+    for k in range(-240, 480, 32):
+        for x0, x1 in ((k, k + 160), (k + 160, k)):
+            d.line((x0, 0, x1, 160), fill=(48, 56, 56))
+    bands(d, (0, 0, split - 2, plate - 1), (232, 232, 240), (168, 184, 200), 4)
+    d.rectangle((0, plate, split - 2, 159), fill=(48, 56, 80))
+    d.line((0, plate, split - 2, plate), fill=EDGE)
+    d.line((split - 1, 0, split - 1, 159), fill=EDGE)
+    return indexed([im])
+
+
+# ---- Mirror: pages on the left, the portrait on the right ----
+
+def mirror(half):
+    split = 119 if half else 143
+    plate = 128 if half else 80
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    bands(d, (0, 0, split - 1, 159), (88, 104, 112), (32, 40, 40), 6)
+    bands(d, (split + 1, 0, 239, plate - 1), (72, 72, 96), (56, 48, 80), 4)
+    d.rectangle((split + 1, plate, 239, 159), fill=(32, 40, 64))
+    d.line((split + 1, plate, 239, plate), fill=EDGE)
+    d.line((split, 0, split, 159), fill=EDGE)
+    return indexed([im])
+
+
+# ---- Mural: a window for the pages and one for the name, over the green wall; portrait on the right ----
+
+def mural(half):
+    im = repeated("Img_StatScreenBG3.png", 96, 48) if half else backdrop("Img_StatScreenBG3.png")
+    for box in (((0, 0, 119, 159), (121, 128, 238, 159)) if half else ((0, 0, 143, 159), (145, 80, 238, 159))):
+        im = window(im, box)
+    return indexed([im])
+
+
+# ---- Arch: the portrait in the middle (or, for wide pages, at the left), a bar with the name below ----
+
+def arch(side, half):
+    renders = []
+    centre = (60 if half else 48) if side else 120
+    bar = 128 if half else 143  # where the bar at the bottom starts: a halfbody's name is higher
+    for main in FACTIONS:
+        dark = (16, 24, 40)
+        im = canvas()
+        d = ImageDraw.Draw(im)
+        bands(d, (0, 0, 239, bar - 1), mix(main, dark, 0.55), dark, 4)
+        if half:
+            d.ellipse((centre - 60, 14, centre + 60, 134), outline=EDGE)
+            d.ellipse((centre - 56, 18, centre + 56, 130), outline=mix(EDGE, dark, 0.5))
+        else:
+            for grow, col in ((4, mix(EDGE, dark, 0.5)), (3, EDGE), (0, mix(main, dark, 0.25))):
+                r = 40 + grow
+                d.ellipse((centre - r, 44 - grow, centre + r, 44 - grow + 2 * r), fill=col)
+                d.rectangle((centre - r, 44 - grow + r, centre + r, bar - 1), fill=col)
+            # keystone
+            d.polygon([(centre, 31), (centre + 6, 39), (centre, 47), (centre - 6, 39)], fill=GOLD)
+            d.rectangle((centre - 50, bar - 4, centre + 50, bar - 1), fill=EDGE)
+        # beside a halfbody the page reaches the screen's bottom, so the bar stops at its window
+        floor = 159 if half else bar - 1
+        for box in (((119 if half else 96, 0, 239, floor),) if side else ((0, 16, 78, bar - 2), (161, 16, 239, bar - 2))):
+            im = window(im, box, 232)
+        d = ImageDraw.Draw(im)
+        right = 117 if half else 239
+        d.rectangle((0, bar, right, 159), fill=(16, 16, 32))
+        d.line((0, bar, right, bar), fill=EDGE)
+        renders.append(im)
+    # one palette holds 15 colours: cut all four renders down together
+    joined = Image.new("RGB", (240, 160 * len(renders)))
+    for i, im in enumerate(renders):
+        joined.paste(im, (0, 160 * i))
+    for i, im in enumerate(renders):
+        renders[i] = im.point(lambda v: v & ~7)
+    return indexed(renders)
 
 
 def dedupe(img):
@@ -124,33 +252,40 @@ def dedupe(img):
     return sheet, tilemap
 
 
-def save(name, img, pal):
-    flat = [v for c in pal for v in c]
-    img.putpalette(flat)
-    img.save(os.path.join(HERE, "Gfx", name + ".png"), bits=4)
-
-
 def main():
     lines = ["#pragma once", "", "/* Generated by ../gen.py */"]
-    for name, (img, pals) in (("Slash", slash()), ("Glass", glass()),
-                             ("SlashHalf", slash(True)), ("GlassHalf", glass(True))):
-        if name.endswith("Half"):
-            img, tilemap = dedupe(img)
+    pictures = [
+        ("Glass", glass), ("Slash", slash), ("Stone", stone), ("Mirror", mirror), ("Mural", mural),
+        ("Arch", lambda half: arch(False, half)), ("ArchSide", lambda half: arch(True, half)),
+    ]
+    for base, draw in pictures:
+        # a halfbody is too wide to stand between a page's two parts: it only takes the side arch
+        for half in (False,) if base == "Arch" else (False, True):
+            name = base + ("Half" if half else "")
+            img, pals = draw(half)
+            if half:
+                img, tilemap = dedupe(img)
+                lines.append("")
+                lines.append("static const u16 sStatStyleMap_%s[600] = {" % name)
+                for i in range(0, 600, 15):
+                    lines.append("\t" + ", ".join(str(t) for t in tilemap[i:i + 15]) + ",")
+                lines.append("};")
+
+            flat = []
+            for w in pals[0]:
+                flat += [(w & 31) << 3, ((w >> 5) & 31) << 3, ((w >> 10) & 31) << 3]
+            img.putpalette(flat)
+            img.save(os.path.join(HERE, "Gfx", name + ".png"), bits=4)
+
             lines.append("")
-            lines.append("static const u16 sStatStyleMap_%s[600] = {" % name)
-            for i in range(0, 600, 15):
-                lines.append("\t" + ", ".join(str(t) for t in tilemap[i:i + 15]) + ",")
+            lines.append("static const u16 sStatStylePal_%s[%d][16] = {" % (name, len(pals)))
+            for pal in pals:
+                words = ["0x%04X" % w for w in pal]
+                lines.append("\t{")
+                lines.append("\t\t" + ", ".join(words[:8]) + ",")
+                lines.append("\t\t" + ", ".join(words[8:]) + ",")
+                lines.append("\t},")
             lines.append("};")
-        save(name, img, pals[0])
-        lines.append("")
-        lines.append("static const u16 sStatStylePal_%s[%d][16] = {" % (name, len(pals)))
-        for pal in pals:
-            words = ["0x%04X" % rgb15(c) for c in pal]
-            lines.append("\t{")
-            lines.append("\t\t" + ", ".join(words[:8]) + ",")
-            lines.append("\t\t" + ", ".join(words[8:]) + ",")
-            lines.append("\t},")
-        lines.append("};")
     with open(os.path.join(HERE, "Source", "StatStyleData.h"), "w") as f:
         f.write("\n".join(lines) + "\n")
 

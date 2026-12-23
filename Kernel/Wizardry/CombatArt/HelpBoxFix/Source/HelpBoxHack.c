@@ -341,7 +341,7 @@ void HbMoveCtrl_OnIdle(struct HelpBoxProc *proc)
 	int x = sHbOrigin.x * 8 + proc->info->xDisplay;
 	int y = sHbOrigin.y * 8 + proc->info->yDisplay;
 
-	StatStyle_MoveHelpCursor(&x, &y);
+	StatStyle_MovePoint(&x, &y);
 	DisplayUiHand(x, y);
 
 	if (gKeyStatusPtr->repeatedKeys & DPAD_UP)

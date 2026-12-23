@@ -1,5 +1,6 @@
 #include "common-chax.h"
 #include "stat-screen.h"
+#include "stat-style.h"
 #include "lvup.h"
 #include "strmag.h"
 #include "kernel-lib.h"
@@ -204,14 +205,33 @@ STATIC_DECLAR void ToggleUnitPageBm(void)
 
 
 
+int DrawStatPageRaw(int pageid); /* HelpBox.c */
+
 STATIC_DECLAR void ToggleUnitPage(bool toggle)
 {
+	bool moved = StatStyle_MovesPages();
+
+	/* a stat screen style may have moved the page: redraw it where the columns below expect it */
+	if (moved) {
+		DrawStatPageRaw(gStatScreen.page);
+		TileMap_CopyRect(gUiTmScratchA, gBG0TilemapBuffer + TILEMAP_INDEX(12, 2), 18, 18);
+		TileMap_CopyRect(gUiTmScratchC, gBG2TilemapBuffer + TILEMAP_INDEX(12, 2), 18, 18);
+	}
+
 	TileMap_FillRect(TILEMAP_LOCATED(gBG0TilemapBuffer, 16, 3), 4, 13, 0);
 	if (toggle == false)
 		ToggleUnitPageBm();
 	else {
 		TileMap_FillRect(TILEMAP_LOCATED(gBG2TilemapBuffer, 15, 3), 6, 13, 0);
 		ToggleUnitPageGrowth();
+	}
+
+	if (moved) {
+		TileMap_CopyRect(gBG0TilemapBuffer + TILEMAP_INDEX(12, 2), gUiTmScratchA, 18, 18);
+		TileMap_CopyRect(gBG2TilemapBuffer + TILEMAP_INDEX(12, 2), gUiTmScratchC, 18, 18);
+		StatStyle_LayoutPage(TranslateStatPageId(gStatScreen.page));
+		TileMap_CopyRect(gUiTmScratchA, gBG0TilemapBuffer + TILEMAP_INDEX(12, 2), 18, 18);
+		TileMap_CopyRect(gUiTmScratchC, gBG2TilemapBuffer + TILEMAP_INDEX(12, 2), 18, 18);
 	}
 
 	ToggleUnitLeftPage(toggle);
@@ -240,14 +260,17 @@ void PageNumCtrl_DisplayBlinkIcons(struct StatScreenPageNameProc *proc)
             {
                 if (gStatScreenStExpa.talkee == 0)
                 {
+                    int x = 184, y = 94;
+
+                    StatStyle_MovePoint(&x, &y);
                     PutSprite(4,
-                              184, 94, gObject_8x8,
+                              x, y, gObject_8x8,
                               TILEREF(3, 0xF & palidLut[gStatScreen.unit->rescue >> 6]) + OAM2_LAYER(2));
                 }
                 else
                 {
                     PutSprite(4,
-                              28, 86, gObject_8x8,
+                              28 + StatStyle_PanelShiftX(), 86, gObject_8x8,
                               TILEREF(3, 0xF & palidLut[gStatScreen.unit->rescue >> 6]) + OAM2_LAYER(2));
                 }
             }
@@ -256,7 +279,7 @@ void PageNumCtrl_DisplayBlinkIcons(struct StatScreenPageNameProc *proc)
 
 	if ((gStatScreen.unit->state & US_RESCUED) && blinking)
 		PutSprite(4,
-			28, 86, gObject_8x8,
+			28 + StatStyle_PanelShiftX(), 86, gObject_8x8,
 			TILEREF(3, 0xF & palidLut[gStatScreen.unit->rescue>>6]) + OAM2_LAYER(2));
 
 	/**
