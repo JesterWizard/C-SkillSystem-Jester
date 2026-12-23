@@ -65,6 +65,7 @@ _kernel_malloc sSkillFastList, 0x100
  * The learned skills were here (51 * 0x20 bytes; now gLearnedSkills, below). Kept reserved: FreeMovement's iFRAM
  * (0x2028924, cFreeMU/src/_include/MokhaRAMSpace.s) is inside it, and freeing it moves every allocation after it
  * onto addresses that LimitedShopStock (0x202774C) and FreeMovement hardcode.
+ * The Turnwheel's journal is in it now, around FreeMovement's bytes (Kernel/Wizardry/Turnwheel).
  */
 _kernel_malloc sReservedOldLearnedSkills, 51 * 0x20
 _kernel_malloc sEfxSkillRoundData, 8 * 0x21
@@ -79,7 +80,7 @@ _kernel_malloc sKTutorialBits, 0xC
 _kernel_malloc sKTutorialBitsHistory, 0xC
 _kernel_malloc gBattleTargetPositionBackup, 0x4
 _kernel_malloc gActionDataExpa, 0x10
-_kernel_malloc sStatDebuffStatusAllyOldSlot, 40 * 16 // Unused: too small for 41 allies (the 41st overlapped gActionDataExpa); sStatDebuffStatusAlly is in the kernel_malloc2 region
+_kernel_malloc sStatDebuffStatusAllyOldSlot, 40 * 16 // Too small for 41 allies (the 41st overlapped gActionDataExpa); sStatDebuffStatusAlly is in the kernel_malloc2 region. Now part of the Turnwheel's journal
 _kernel_malloc sStatDebuffStatusEnemy, 51 * 16
 _kernel_malloc sStatDebuffStatusNpc, 8 * 16
 _kernel_malloc sStatDebuffStatusFourth, 10 * 16 // CONFIG_FOURTH_ALLEGIANCE
@@ -212,6 +213,11 @@ _kernel_malloc sTextEngineBigTextState, 4
 _kernel_malloc sTextEngineAutoAdvanceState, 4
 /* Class growth preview text for the promotion screen description box */
 _kernel_malloc sClassGrowthPreviewText, 0xA0
+
+/* Turnwheel (include/kernel/turnwheel.h): its state (0x10 bytes; 0x13 keeps it word-aligned) and the first piece of its
+   journal, which also uses sReservedOldLearnedSkills and sStatDebuffStatusAllyOldSlot above. RAM only. */
+_kernel_malloc gTurnwheel, 0x13
+_kernel_malloc gTurnwheelJournal, 0x180
 
 /* CONFIG */
 

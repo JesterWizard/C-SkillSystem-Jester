@@ -218,6 +218,7 @@ struct KernelDesigerConfig {
 	u8 stat_page_growth_radar; /* stat screen page "Potential": a radar chart of growths and stats against caps (GrowthRadar.md) */
 	u8 lvup_stat_bars; /* level-up screens: a bar under each stat against its cap, filling with each gain (LvupStatBars.md) */
 	u8 chapter_results_screen; /* after a cleared story chapter, a results screen: numbers, MVP and a rank (ChapterResults.md) */
+	u8 turnwheel_uses; /* rewinds per chapter from the map menu; 0 turns the Turnwheel off (Turnwheel.md) */
 };
 
 struct KernelBattleDesignerConfig {

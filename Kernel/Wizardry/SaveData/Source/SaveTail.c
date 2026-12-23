@@ -6,11 +6,13 @@
 #include "recap.h"
 #include "chapter-intro-styles.h"
 #include "hidden-reserves.h"
+#include "turnwheel.h"
 
 /*
  * The bytes after the save tables (gpMsa_Saver, gpMsa_Loader, gpMsu_Saver, gpMsu_Loader in Preload/Reloc.event): New
  * Game+'s, then the Bestiary's, then the Skill Codex's, then the recap's, then the chapter intro's, then the recap's
- * earlier chapter, then Hidden Reserves' stored damage, in the game save and in the suspend save. These bytes are not a chunk, so using them changes
+ * earlier chapter, then Hidden Reserves' stored damage, in the game save and in the suspend save, then (suspend save only)
+ * the Turnwheel's rewinds used. These bytes are not a chunk, so using them changes
  * neither the save layout nor its signature; a save written before a feature took its share has no magic there, and
  * the feature reads nothing from it.
  *
@@ -31,6 +33,8 @@
 #define SUS_HISTORY_AT    (SUS_INTRO_AT + sizeof(struct ChapterIntroExtra))
 #define SAV_RESERVES_AT   (SAV_HISTORY_AT + sizeof(struct RecapHistory))
 #define SUS_RESERVES_AT   (SUS_HISTORY_AT + sizeof(struct RecapHistory))
+/* Past Hidden Reserves' share: a magic halfword and one byte per slot, rounded up */
+#define SUS_TURNWHEEL_AT  (SUS_RESERVES_AT + ((2 + HIDDEN_RESERVES_SLOTS + 3) & ~3))
 
 typedef void (*SaveTailFunc)(u8 *buf, const u32 size);
 
@@ -53,6 +57,11 @@ static u32 SaveTail_BlockOffset(bool suspend)
 u32 SaveTail_BestiaryOffset(bool suspend)
 {
 	return SaveTail_BlockOffset(suspend) + (suspend ? SUS_BESTIARY_AT : SAV_BESTIARY_AT);
+}
+
+u32 SaveTail_TurnwheelOffset(void)
+{
+	return SaveTail_BlockOffset(true) + SUS_TURNWHEEL_AT;
 }
 
 u32 SaveTail_SkillCodexOffset(bool suspend)
@@ -106,6 +115,7 @@ void SaveTail_SaveSus(u8 *dst, const u32 size)
 	SaveTail_Save(ChapterIntro_SaveTail, dst, size, SUS_INTRO_AT);
 	SaveTail_Save(Recap_SaveHistoryTail, dst, size, SUS_HISTORY_AT);
 	SaveTail_Save(HiddenReserves_SaveTail, dst, size, SUS_RESERVES_AT);
+	SaveTail_Save(Turnwheel_SaveTail, dst, size, SUS_TURNWHEEL_AT);
 }
 
 void SaveTail_LoadSus(u8 *src, const u32 size)
@@ -117,4 +127,5 @@ void SaveTail_LoadSus(u8 *src, const u32 size)
 	SaveTail_Load(ChapterIntro_LoadTail, src, size, SUS_INTRO_AT);
 	SaveTail_Load(Recap_LoadHistoryTail, src, size, SUS_HISTORY_AT);
 	SaveTail_Load(HiddenReserves_LoadTail, src, size, SUS_RESERVES_AT);
+	SaveTail_Load(Turnwheel_LoadTail, src, size, SUS_TURNWHEEL_AT);
 }
