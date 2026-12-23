@@ -1,3 +1,4 @@
+#include "stat-style.h"
 #include "common-chax.h"
 #include "help-box.h"
 #include "combat-art.h"
@@ -337,9 +338,11 @@ void HbMoveCtrl_OnIdle(struct HelpBoxProc *proc)
 {
 	u8 boxMoved = FALSE;
 
-	DisplayUiHand(
-		sHbOrigin.x*8 + proc->info->xDisplay,
-		sHbOrigin.y*8 + proc->info->yDisplay);
+	int x = sHbOrigin.x * 8 + proc->info->xDisplay;
+	int y = sHbOrigin.y * 8 + proc->info->yDisplay;
+
+	StatStyle_MoveHelpCursor(&x, &y);
+	DisplayUiHand(x, y);
 
 	if (gKeyStatusPtr->repeatedKeys & DPAD_UP)
 		boxMoved |= TryRelocateHbUp(proc);

@@ -18,5 +18,10 @@ const char *StatStyle_Desc(int style);
 
 /* The style the stat screen is drawn in: Classic when the chosen one can't be */
 int StatStyle_Current(void);
-void StatStyle_LoadBackdrop(void);
+bool StatStyle_IsHalfBody(void);
+void StatStyle_DrawUnit(void);
+void StatStyle_KeepPanel(void);
+void StatStyle_HoldPanel(void);
+void StatStyle_MoveHelpCursor(int *x, int *y);
+void StatStyle_NarrowPage(int page);
 void StatStyle_ApplyPalette(struct Unit *unit);

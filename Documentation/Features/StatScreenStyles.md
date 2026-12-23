@@ -4,17 +4,28 @@ Options screen, "Stat Screen" row: **Classic** (the usual screen), **Glass** (se
 or **Slash** (a diagonal divider and a diamond crest, coloured by army). Stored in `gPlaySt.config2.stat_style`; the save layout does
 not change.
 
-Glass and Slash are drawn for ordinary portraits only. With `half_body_portraits` on, the screen stays Classic
-(`StatStyle_Current`).
+Glass and Slash each have two layouts, picked by the unit on screen (`StatStyle_IsHalfBody`): a half body face,
+with `half_body_portraits` on, gets the large art and narrowed pages, and any other face gets the usual layout.
+Classic is unchanged.
 
 ## How it works
 
 `Kernel/Wizardry/StatStyle/`:
 
-- `gen.py` (`python3 -I gen.py`) draws `Gfx/Glass.png`, `Gfx/Slash.png` and `Source/StatStyleData.h`.
+- `gen.py` (`python3 -I gen.py`) draws the backdrops in `Gfx/` and `Source/StatStyleData.h` (palettes, and the
+  tile maps of the half body backdrops).
 - `StatStyle_InitDisplay` replaces `StatScreen_InitDisplay` in `gProcScr_StatScreen`. For a custom style it ends
-  the scrolling background, clears BG1 (the panel chrome) and puts the still backdrop on BG3.
-- `DisplayLeftPanel` calls `StatStyle_ApplyPalette`, so Slash changes colour when you switch units.
+  the scrolling background and clears BG1 (the panel chrome).
+- `DisplayLeftPanel` calls `StatStyle_DrawUnit`, so the backdrop and art follow the unit as you switch.
+
+For a half body:
+
+- The art is BG tiles on BG1 (`sHalfPieces`, the pieces of `RightMugOAM`) at `0x600B000`, and the backdrop's
+  tiles follow at `0x600D000`. A half body backdrop may use 384 different tiles at most.
+- Pages have 15 tiles instead of 18. `DisplayPage` calls `StatStyle_NarrowPage`, which takes three tile columns
+  out of each drawn page (the `sNarrow*` tables). A new or re-laid-out page needs its columns checked.
+- `StatStyle_MoveHelpCursor` moves the help cursor with them.
+- The map sprite, its platform and the prestige stars are not shown.
 
 The installer leaves the hook out when `CONFIG_INSTALL_STATSCREENFX` is on, which hooks the same step.
 

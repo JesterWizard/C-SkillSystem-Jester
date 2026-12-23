@@ -24,4 +24,12 @@ ALIGN 4
 Img_StatStyleSlash:
     #incext Png2Dmp "Gfx/Slash.png" --lz77
 
+ALIGN 4
+Img_StatStyleGlassHalf:
+    #incext Png2Dmp "Gfx/GlassHalf.png" --lz77
+
+ALIGN 4
+Img_StatStyleSlashHalf:
+    #incext Png2Dmp "Gfx/SlashHalf.png" --lz77
+
 #endif /* STAT_STYLE_INSTALLED */
