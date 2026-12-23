@@ -1,7 +1,7 @@
 # Stat screen styles
 
 Options screen, "Stat Screen" row: **Classic** (the usual screen), **Glass** (see-through windows over a chapel)
-or **Slash** (a diagonal divider, coloured by army). Stored in `gPlaySt.config2.stat_style`; the save layout does
+or **Slash** (a diagonal divider and a diamond crest, coloured by army). Stored in `gPlaySt.config2.stat_style`; the save layout does
 not change.
 
 Glass and Slash are drawn for ordinary portraits only. With `half_body_portraits` on, the screen stays Classic
