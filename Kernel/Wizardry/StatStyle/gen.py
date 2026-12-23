@@ -19,9 +19,13 @@ def rgb15(c):
     return (c[0] >> 3) | ((c[1] >> 3) << 5) | ((c[2] >> 3) << 10)
 
 
+def mix(a, b, t):
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+
 def slash():
-    """Style E: a colour wedge behind the portrait, cut by a gold diagonal. Returns indices and one
-    palette per faction."""
+    """Style E: a colour wedge behind the portrait, cut by a gold diagonal that carries on under the line as
+    slanted stripes. Returns indices and one palette per faction."""
     S = 4
     labels = Image.new("L", (240 * S, 160 * S), 0)
     d = ImageDraw.Draw(labels)
@@ -32,6 +36,10 @@ def slash():
     d.polygon([(0, 0), edge(0, 0), edge(80, 0), (0, 80 * S)], fill=1)
     d.polygon([edge(0, 0), edge(0, 5), edge(80, 5), edge(80, 0)], fill=2)
     d.rectangle((0, 80 * S, 93 * S - 1, 81 * S - 1), fill=2)
+    # the stripes, at the diagonal's slant: (left edge at the top, width, label)
+    for x, w, label in ((88, 5, 3), (76, 10, 4), (62, 10, 5)):
+        d.polygon([(x * S, 81 * S), ((x + w) * S, 81 * S), ((x + w - 10) * S, 160 * S), ((x - 10) * S, 160 * S)],
+                  fill=label)
 
     keys = []
     out = Image.new("P", (240, 160))
@@ -39,17 +47,22 @@ def slash():
     for y in range(160):
         band = min(y * 3 // 160, 2)  # the dark side fades in three steps
         for x in range(240):
-            n = [0, 0, 0]
+            n = [0] * 6
             for j in range(S):
                 for i in range(S):
                     n[px[x * S + i, y * S + j]] += 1
-            # edges are softened with one half step
-            half = tuple((v + S * S // 4) // (S * S // 2) for v in n)
-            while sum(half) > 2:
-                half = tuple(v - (1 if i == half.index(max(half)) else 0) for i, v in enumerate(half))
-            if sum(half) < 2:
-                half = tuple(v + (1 if i == n.index(max(n)) else 0) for i, v in enumerate(half))
-            key = (half, band if half[0] else 0)
+            # edges are softened with one half step: the two labels that cover most of the pixel
+            a, b = sorted(range(6), key=lambda i: -n[i])[:2]
+            if n[b] * 4 < n[a] + n[b]:
+                b = a
+            elif n[a] * 4 < (n[a] + n[b]) * 3:
+                a, b = sorted((a, b))
+            else:
+                b = a
+            pair = tuple(sorted((a, b)))
+            # a stripe's soft edge always mixes with the middle step, to stay within 15 colours
+            stripe = max(pair) > 2
+            key = (pair, 1 if stripe and 0 in pair else band if 0 in pair else 0)
             if key not in keys:
                 keys.append(key)
             out.putpixel((x, y), keys.index(key) + 1)
@@ -59,9 +72,11 @@ def slash():
     dark = [(32, 40, 56), (24, 32, 48), (16, 16, 32)]
     for main in FACTIONS:
         pal = [(0, 0, 0)]
-        for half, band in keys:
-            cols = [dark[band], main, GOLD]
-            pal.append(tuple(sum(half[i] * cols[i][k] for i in range(3)) // 2 for k in range(3)))
+        shade = dark[2]
+        stripes = [mix(EDGE, shade, 0.45), mix(main, shade, 0.55), mix(main, shade, 0.75)]
+        for pair, band in keys:
+            cols = [dark[band], main, GOLD] + stripes
+            pal.append(mix(cols[pair[0]], cols[pair[1]], 0.5))
         pals.append(pal + [(0, 0, 0)] * (16 - len(pal)))
     return out, pals
 
