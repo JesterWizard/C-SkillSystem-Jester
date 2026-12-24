@@ -7,13 +7,20 @@ timing is unchanged.
 
 *The prologue, during O'Neill's battle quote with battle animations on.*
 
+<p align="center"><img src="../Gifs/Idle_Battle_Anims_Great_Lord.gif" alt="Eirika idling as a Great Lord" width="480"/></p>
+
+*The same scene with her promoted (class set in RAM for the recording).*
+
 ## Which units idle
 
 | Animation | Motion |
 |---|---|
 | Eirika Lord, sword (vanilla `0x03`, `lorf_sw1`) | Breathing, a shallow crouch and a blink, the sword and cape following a moment behind the body |
+| Eirika Great Lord, sword (class `CLASS_EIRIKA_MASTER_LORD`, custom anim `0xD2`, unmounted) | Her whole body and sword rise and sink together over planted feet, with a blink |
 
-Every other animation keeps its still pose, including Eirika's unarmed and Great Lord ones.
+Every other animation keeps its still pose, including Eirika's unarmed ones. The Great Lord idle belongs to the custom
+animation, so it needs `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's `custom_character_animations`; with
+either off she uses vanilla's mounted sprite, which has no idle.
 
 An idle shows any time the animation holds its standing frame in battle: during a battle quote, and while the unit
 waits for the other side to act.
@@ -35,8 +42,8 @@ does not change and older saves load with it ON.
 
 | File | What it does |
 |---|---|
-| `Tools/banim/eirika_idle.py` | Makes Eirika's drawings from vanilla's standing frame and writes her data |
-| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: two sprite sheets, the OBJ lists of ten drawings, the table of 12 beats |
+| `Tools/banim/eirika_idle.py` | Makes each idle's drawings from its standing frame and writes the data |
+| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's two sprite sheets, ten OBJ lists and 12 beats, and `gIdleBattleAnims`, the list of idles |
 | `Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c` | Puts the current drawing on screen |
 | `Kernel/Wizardry/BanimSync/Source/BanimMainHook.c` | Calls it while a unit waits on C01 |
 
@@ -46,14 +53,17 @@ battle hangs after a dodge. Instead, the frame command runs again every other ga
 `IdleBattleAnims_Tick` points it (in the RAM copy of the script) at the current drawing. It only does so when the
 command draws a standing frame it has an idle for, or one of that idle's drawings, so no other animation is touched.
 
-A loop is up to 12 beats of 6 game frames (1.2 seconds). Eirika's uses 10 different drawings and about 4.2 KB of ROM.
+A loop is 12 beats of 6 game frames (1.2 seconds). The Lord's uses 10 different drawings (about 4.2 KB of ROM), the Great Lord's 4 (about 2.1 KB).
 
-## Changing Eirika's motion
+## Changing the motion
 
-The drawings are vanilla's standing frame cut into parts (body, sword, cape, shadow and feet) and moved by one pixel.
-`CHEST` in `Tools/banim/eirika_idle.py` is the chest's height on each beat. Two rules keep it looking right:
+The drawings are the standing frame cut into parts and moved by one pixel (`part_of` and `lord_beats` for the Lord,
+`master_lord_beats` for the Great Lord). `CHEST` in `Tools/banim/eirika_idle.py` is the chest's height on each beat. Two rules keep it looking right:
 
 - The head moves with the chest. Offsetting them stretches her neck.
+- On a sprite whose sword and shield overlap the body, like the Great Lord's, move the whole body and sword as one
+  piece: parts moving against each other open gaps.
+- Keep the shadow still.
 - No new colours, and no half-pixel blending: the outline flickers.
 
 After a change, run `python3 Tools/banim/eirika_idle.py` (it needs a clean `fe8.gba`), then build. If the number of
@@ -61,10 +71,8 @@ beats changes, change `IDLE_ANIM_BEATS` in `include/constants/idle-battle-anims.
 
 ## Adding another unit
 
-`IdleBattleAnims.c` holds one idle. A second one needs:
+1. In `Tools/banim/eirika_idle.py`, add a source (the standing frame and its sheet's event line) and a beats function,
+   and list them in `IDLES`. A drawing must fit 40x40 pixels, from 20 left of and 22 above the unit's origin.
+2. Run the generator and build. `IdleBattleAnims.c` reads the list, so no C changes.
 
-1. Its drawings and beat table, made the way `Tools/banim/eirika_idle.py` makes Eirika's.
-2. A table in `IdleBattleAnims.c` of each idle's standing sheet and beats, searched in `IsStandingCommand` and
-   `IdleBattleAnims_Tick` in place of the two `gEirikaIdle*` symbols.
-
-The standing frame must be at OBJ list offset 0, which the generator asserts.
+The standing frame must be at OBJ list offset 0, and the standing mode must be one frame command then `C01`.
