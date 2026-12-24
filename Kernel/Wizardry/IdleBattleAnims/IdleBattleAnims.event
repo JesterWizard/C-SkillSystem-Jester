@@ -1,3 +1,2 @@
 // Idle battle animations (Documentation/Features/IdleBattleAnims.md). Called from BanimSync's main hook
 #include "Source/IdleBattleAnims.lyn.event"
-#include "Data/IdleBattleAnimData.event"
