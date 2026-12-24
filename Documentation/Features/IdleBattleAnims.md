@@ -97,12 +97,12 @@ idle takes about 2 KB of ROM for a foot unit; the big mounts and monsters take m
 ## Acted-out idles
 
 L'Arachel as a Troubadour does more than breathe: she reaches out and brushes the top of her horse's head with her
-hand, and later the horse dips its head and lifts it again, about every 7 seconds. `larachel()` in
+hand, and later the horse dips its head and lifts it again, about every 10 seconds. `larachel()` in
 `Tools/banim/idle_anims.py` is that loop: a list of beats, each naming a drawing. She uses her right arm, on the far
 side of the horse, which reaches over the horse's head from a shoulder cap; the arm that hung to the reins is
 painted out (`LARACHEL_BARE`). The arm and the small flat hand are drawn there as small pictures of colours
 (`LARACHEL_ARM`); the head tilts and the neck bends. The bob-style rules below about moving everything as one piece
-do not apply to it. Her horse blinks (`HORSE_SHUT`) and flicks its ears (`HORSE_EAR_UP`), standing, under her hand
+do not apply to it. Her horse blinks (`HORSE_SHUT`) and flaps both ears, one after the other (`horse_ears`), standing, under her hand
 and with its head down.
 
 ## Painting the drawings

@@ -321,9 +321,11 @@ LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 
 
 
 # The horse blinks and flicks both ears, as (x, y): colour; None clears a pixel
-HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10,
-              (-12, -13): 10}
-# The horse flaps the ear it shows at rest, the point at the far left: its tip lifts through a halfway step. A row is
+# The horse's eye is the dark upright stroke above the bridle; shut, it is a short lid line at its foot
+HORSE_SHUT = {(-12, -12): 10, (-12, -11): 10, (-13, -10): 3, (-12, -10): 3}
+# Its left ear is the pale spot with a dark rim (its right one is the point at the far left)
+HORSE_LEFT_EAR = ((-13, -15), (-12, -15), (-14, -14), (-13, -14), (-12, -14), (-13, -13), (-12, -13))
+# The tip of the right ear lifts through a halfway step, and the left ear rises by as much, a moment later. A row is
 # (y, first x, colours), '.' leaves the pixel.
 def pixels(*rows):
     return {(x, y): int(c, 16) for y, x0, colours in rows for x, c in enumerate(colours, x0) if c != '.'}
@@ -336,6 +338,16 @@ HORSE_EAR_UP = {**pixels((-17, -18, '33'), (-16, -19, '377'), (-15, -18, '37'), 
 def patched(base, patch):
     out = {**base, **patch}
     return {spot: v for spot, v in out.items() if v is not None}
+
+
+def horse_ears(face, right, left):
+    """face with each ear at rest (0), halfway (1) or up (2)"""
+    out = patched(face, (None, HORSE_EAR_HALF, HORSE_EAR_UP)[right] or {})
+    if left:
+        ear = {spot: face[spot] for spot in HORSE_LEFT_EAR}
+        out.update({spot: 10 for spot in ear})
+        out.update({(x, y - left): v for (x, y), v in ear.items()})
+    return out
 
 
 def larachel(stand):
@@ -386,23 +398,24 @@ def larachel(stand):
     wink += wink[:1]
     shut_eye = patched(stand, HORSE_SHUT)
 
-    def flap(rest, half, up):
-        return [half, up, half, rest, half, up, half]
+    def flap(draw, face=stand):
+        # both ears twice, the left one two beats after the right
+        return [draw(horse_ears(face, right, left))
+                for right, left in zip((1, 2, 1, 0, 1, 2, 1, 0, 0), (0, 0, 1, 2, 1, 0, 1, 2, 1))]
 
-    flick = flap(stand, patched(stand, HORSE_EAR_HALF), patched(stand, HORSE_EAR_UP))
+    flick = flap(lambda face: face)
     reach = [arm('lift'), arm('reach')]
     left, mid, right = arm('left'), arm('mid'), arm('right')
     # the horse closes its eye as she brushes it, and twitches its ear on the last stroke
     closed = {pose: arm(pose, shut_eye) for pose in ('left', 'mid', 'right')}
     stroke = [left] * 2 + [mid] + [right] * 2 + [mid]
     eased = [closed['left']] * 2 + [closed['mid']] + [closed['right']] * 2 + [closed['mid']]
-    twitch = [left] * 2 + [mid] + flap(right, arm('right', patched(stand, HORSE_EAR_HALF)),
-                                       arm('right', patched(stand, HORSE_EAR_UP))) + [mid]
+    twitch = [left] * 2 + [mid] + flap(lambda face: arm('right', face)) + [mid]
     pat = reach + [mid] + stroke + eased + twitch + reach[::-1]
     # with its head down it blinks and flaps the ear twice
     low, low_shut = dip(3), dip(3, shut_eye)
-    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + flap(low, dip(3, patched(stand, HORSE_EAR_HALF)), dip(3, patched(stand, HORSE_EAR_UP))) + [low] * 2 + [dip(2), dip(1)]
-    return ([stand] * 3 + flick + [stand] * 2 + wink + [stand] * 2 + [shut_eye] + [stand] * 1 + pat
+    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + flap(lambda face: dip(3, face)) + [low] * 2 + [dip(2), dip(1)]
+    return ([stand] * 3 + flick + [stand] * 2 + wink + [stand] * 2 + [shut_eye] * 2 + [stand] * 1 + pat
             + [stand] * 8 + bow + [stand] * 3 + flick + wink + [stand] * 4)
 
 
