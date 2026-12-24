@@ -323,17 +323,26 @@ LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 
 # The horse blinks and flicks both ears, as (x, y): colour; None clears a pixel
 HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10,
               (-12, -13): 10}
-HORSE_EAR_UP = {(-19, -14): None,
-                (-19, -18): 3, (-18, -18): 3, (-19, -17): 3, (-18, -17): 7, (-17, -17): 3, (-16, -17): 3,
-                (-19, -16): 3, (-18, -16): 7, (-17, -16): 7, (-16, -16): 10,
-                (-18, -15): 3, (-17, -15): 7, (-16, -15): 10, (-18, -14): 3, (-17, -14): 10}
-# its left ear lies just above the eyes: raise the tip
-HORSE_EAR_UP.update({(-13, -21): 3,
-                     (-14, -20): 3, (-13, -20): 7, (-12, -20): 3,
-                     (-15, -19): 3, (-14, -19): 7, (-13, -19): 11, (-12, -19): 3,
-                     (-15, -18): 3, (-14, -18): 7, (-13, -18): 11, (-12, -18): 3,
-                     (-15, -17): 3, (-14, -17): 10, (-13, -17): 6, (-12, -17): 3,
-                     (-14, -16): 3, (-13, -16): 10, (-12, -16): 3})
+# Both ears flap together, through a halfway step. The far one swings up from the spur at the far left; the near one,
+# which lies flat above the eyes at rest, rises as a leaf shape. A row is (y, first x, colours), '.' leaves the pixel.
+def pixels(*rows):
+    return {(x, y): int(c, 16) for y, x0, colours in rows for x, c in enumerate(colours, x0) if c != '.'}
+
+
+HORSE_EAR_HALF = {
+    **pixels((-16, -20, '33'), (-15, -20, '3773'), (-14, -18, '37')),
+    (-19, -14): None,
+    **pixels((-21, -14, '3'), (-20, -15, '373'), (-19, -15, '3773'), (-18, -15, '37a73'), (-17, -15, '7aa3')),
+    **pixels((-16, -17, '3'), (-15, -17, '7')),
+}
+HORSE_EAR_UP = {
+    **pixels((-19, -20, '3'), (-18, -20, '373'), (-17, -20, '3773'), (-16, -19, '37a3'), (-15, -18, '37a'),
+             (-14, -17, '7')),
+    (-19, -14): None,
+    **pixels((-14, -18, '37'),
+             (-23, -14, '3'), (-22, -15, '373'), (-21, -15, '373'), (-20, -16, '37a73'), (-19, -16, '37a73'),
+             (-18, -16, '37aa73'), (-17, -15, '7aa3')),
+}
 
 
 def patched(base, patch):
@@ -343,6 +352,11 @@ def patched(base, patch):
 
 def larachel(stand):
     """L'Arachel's loop: still, a hand brushing the horse's head, still, the horse's head down and up again"""
+    # a dark stroke on the horse's neck read as a second eye
+    stand = {**stand, (-9, -12): 10, (-9, -11): 10}
+    # the tip of the near ear shows at rest too, so that it does not appear from nowhere when it flaps
+    stand.update(pixels((-20, -13, '3'), (-19, -14, '37'), (-18, -14, '77')))
+
     def arm(pose, face=stand):
         out = dict(face)
         x0, y0 = LARACHEL_AT
@@ -378,21 +392,30 @@ def larachel(stand):
         return out
 
     blink = {**stand, **shut(3, -24, line=3, skin=6)}
-    shut_eye, ear_up = patched(stand, HORSE_SHUT), patched(stand, HORSE_EAR_UP)
-    flick = [ear_up, stand, ear_up]
+    # her eyelid comes halfway down over the white before and after it shuts
+    half, blink = ({**stand, **pixels((-24, 2, '66'), (-23, 2, '32'))}, {**blink, (2, -22): 11})
+    wink = [half, blink]
+    wink += wink[:1]
+    shut_eye = patched(stand, HORSE_SHUT)
+
+    def flap(rest, half, up):
+        return [half, up, half, rest, half, up, half]
+
+    flick = flap(stand, patched(stand, HORSE_EAR_HALF), patched(stand, HORSE_EAR_UP))
     reach = [arm('lift'), arm('reach')]
     left, mid, right = arm('left'), arm('mid'), arm('right')
     # the horse closes its eye as she brushes it, and twitches its ear on the last stroke
     closed = {pose: arm(pose, shut_eye) for pose in ('left', 'mid', 'right')}
     stroke = [left] * 2 + [mid] + [right] * 2 + [mid]
     eased = [closed['left']] * 2 + [closed['mid']] + [closed['right']] * 2 + [closed['mid']]
-    twitch = [left] * 2 + [mid, arm('right', ear_up), right, arm('right', ear_up)] + [mid]
+    twitch = [left] * 2 + [mid] + flap(right, arm('right', patched(stand, HORSE_EAR_HALF)),
+                                       arm('right', patched(stand, HORSE_EAR_UP))) + [mid]
     pat = reach + [mid] + stroke + eased + twitch + reach[::-1]
     # with its head down it blinks and flaps the ear twice
-    low, low_shut, low_up = dip(3), dip(3, shut_eye), dip(3, ear_up)
-    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + [low_up, low, low_up] + [low] * 3 + [dip(2), dip(1)]
-    return ([stand] * 3 + flick + [stand] * 2 + [blink] + [stand] * 2 + [shut_eye] + [stand] * 1 + pat
-            + [stand] * 8 + bow + [stand] * 3 + flick + [blink] + [stand] * 4)
+    low, low_shut = dip(3), dip(3, shut_eye)
+    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + flap(low, dip(3, patched(stand, HORSE_EAR_HALF)), dip(3, patched(stand, HORSE_EAR_UP))) + [low] * 2 + [dip(2), dip(1)]
+    return ([stand] * 3 + flick + [stand] * 2 + wink + [stand] * 2 + [shut_eye] + [stand] * 1 + pat
+            + [stand] * 8 + bow + [stand] * 3 + flick + wink + [stand] * 4)
 
 
 # name, source, motion, the symbol its data needs in the build
