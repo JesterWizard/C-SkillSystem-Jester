@@ -1,6 +1,6 @@
 #include "common-chax.h"
 #include "kernel-lib.h"
-#include "constants/eirika-idle.h"
+#include "constants/idle-battle-anims.h"
 
 #include "ekrbattle.h"
 
@@ -10,7 +10,7 @@
  * script) at the loop's current drawing. The interpreter then draws it and the battle uploads its sheet as for any
  * frame, and the battle's timing is vanilla's.
  *
- * Data: Kernel/Wizardry/EirikaIdle/Data (Tools/banim/eirika_idle.py). Documentation/Features/EirikaIdle.md.
+ * Data: Kernel/Wizardry/IdleBattleAnims/Data (Tools/banim/eirika_idle.py). Documentation/Features/IdleBattleAnims.md.
  */
 
 struct EirikaIdleBeat {
@@ -19,7 +19,7 @@ struct EirikaIdleBeat {
 	const void *oam_r;
 };
 
-/* Kernel/Wizardry/EirikaIdle/Data/EirikaIdleData.event */
+/* Kernel/Wizardry/IdleBattleAnims/Data/EirikaIdleData.event */
 extern const void *const gpEirikaIdleStandSheet[];
 extern const struct EirikaIdleBeat gEirikaIdleBeats[];
 
@@ -42,7 +42,7 @@ static bool IsStandingCommand(const struct BanimFrameCommand *frame, const u8 *p
 	if (frame->sheet == gpEirikaIdleStandSheet[0] && frame->oam_offset == 0)
 		return true;
 
-	for (i = 0; i < EIRIKA_IDLE_BEATS; i++)
+	for (i = 0; i < IDLE_ANIM_BEATS; i++)
 		if (oam == (left ? gEirikaIdleBeats[i].oam_l : gEirikaIdleBeats[i].oam_r))
 			return true;
 
@@ -50,20 +50,20 @@ static bool IsStandingCommand(const struct BanimFrameCommand *frame, const u8 *p
 }
 
 /* Called while a unit's front anim waits on C01 (BanimSwitch_HookOnMain) */
-void EirikaIdle_Tick(struct Anim *anim)
+void IdleBattleAnims_Tick(struct Anim *anim)
 {
 	struct BanimFrameCommand *frame = (struct BanimFrameCommand *)anim->pScrStart;
 	const struct EirikaIdleBeat *beat;
 	const u8 *pool = anim->pSpriteDataPool;
 	bool left = GetAnimPosition(anim) == EKR_POS_L;
 
-	if (!gpKernelDesignerConfig->eirika_idle_anim || gPlaySt.config2.eirika_idle_off)
+	if (!gpKernelDesignerConfig->idle_battle_anims || gPlaySt.config2.idle_battle_anims_off)
 		return;
 
 	if (!IsStandingCommand(frame, pool, left))
 		return;
 
-	beat = &gEirikaIdleBeats[DivRem(Div(GetGameClock(), EIRIKA_IDLE_BEAT_TICKS), EIRIKA_IDLE_BEATS)];
+	beat = &gEirikaIdleBeats[DivRem(Div(GetGameClock(), IDLE_ANIM_BEAT_TICKS), IDLE_ANIM_BEATS)];
 	frame->sheet = beat->sheet;
 	/* The interpreter adds the pool's address back, so the offset may wrap to reach ROM */
 	frame->oam_offset = (const u8 *)(left ? beat->oam_l : beat->oam_r) - pool;

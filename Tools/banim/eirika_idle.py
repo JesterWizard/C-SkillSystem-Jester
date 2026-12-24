@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Make the data of Eirika's Lord idle battle animation (Documentation/Features/EirikaIdle.md).
+"""Make the data of Eirika's Lord idle battle animation (Documentation/Features/IdleBattleAnims.md).
 
 Usage:
   python3 Tools/banim/eirika_idle.py [ROM] [OUT_DIR]
 
-ROM is a clean FE8U ROM (default fe8.gba); OUT_DIR defaults to Kernel/Wizardry/EirikaIdle/Data.
+ROM is a clean FE8U ROM (default fe8.gba); OUT_DIR defaults to Kernel/Wizardry/IdleBattleAnims/Data.
 
 The idle's drawings are made here from the standing frame of vanilla's Eirika Lord sword animation (ID 0x03,
 lorf_sw1) by moving its parts one pixel: no new colours are drawn (the blink paints the eye in the face's skin colour).
 The output is the drawings' sprite sheets, their OBJ lists for both sides, and the table of the loop's beats that
-Kernel/Wizardry/EirikaIdle/Source/EirikaIdle.c reads while she stands in battle.
+Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c reads while she stands in battle.
 """
 import os
 import struct
@@ -115,7 +115,7 @@ def idle_beats(stand):
 
 def main():
     rom_path = sys.argv[1] if len(sys.argv) > 1 else 'fe8.gba'
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('Kernel', 'Wizardry', 'EirikaIdle', 'Data')
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
     with open(rom_path, 'rb') as f:
         rom = f.read()
 
@@ -126,7 +126,7 @@ def main():
     first = struct.unpack_from('<I', rom, modes_p - R.ROM_BASE + 4 * STAND_MODE)[0] // 4
     assert words[first] >> 24 == 0x86
     stand_sheet, stand_oam = words[first + 1], words[first + 2]
-    assert stand_oam == 0  # EirikaIdle.c tells the standing frame by it
+    assert stand_oam == 0  # IdleBattleAnims.c tells the standing frame by it
     stand = frame(R.read_sheet(rom, stand_sheet), oam, stand_oam)
 
     beats = idle_beats(stand)

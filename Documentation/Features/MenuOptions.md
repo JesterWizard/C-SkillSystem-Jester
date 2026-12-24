@@ -89,9 +89,9 @@ ON/OFF row (ON 112, OFF 135, icon 0x56: a results sheet with an orange seal) bac
 `gPlaySt.config2.chapter_results_off` (bit 1 of `PLAYST + 0x21`; 0 = ON). It is hidden when the designer
 config's `chapter_results_screen` is off or `CONFIG_DISTRICT_GUILD` is undefined. `InitPlayConfig` sets it to 0.
 
-The Eirika Idle row (`GAME_OPTION_EIRIKA_IDLE`, [Eirika Idle](./EirikaIdle.md#toggles)) is a plain ON/OFF row (icon
-0x58: a small figure with a sword) backed by `gPlaySt.config2.eirika_idle_off` (bit 5 of `PLAYST + 0x21`; 0 = ON), the
-last row. It is hidden when the designer config's `eirika_idle_anim` is off. `InitPlayConfig` sets it to 0.
+The Idle Anims row (`GAME_OPTION_IDLE_BATTLE_ANIMS`, [Idle Battle Animations](./IdleBattleAnims.md#toggles)) is a plain ON/OFF row (icon
+0x58: a small figure with a sword) backed by `gPlaySt.config2.idle_battle_anims_off` (bit 5 of `PLAYST + 0x21`; 0 = ON), the
+last row. It is hidden when the designer config's `idle_battle_anims` is off. `InitPlayConfig` sets it to 0.
 
 ### config2: more Options bits
 
@@ -108,7 +108,7 @@ other offset (`_Static_assert`s in `Kernel/Wizardry/LvupStatBars/Source/LvupStat
 | `0x21` | 0 | `lvup_stat_bars_off` | Level-Up Bars (0 = ON) |
 | `0x21` | 1 | `chapter_results_off` | Chapter Results (0 = ON) |
 | `0x21` | 2-4 | `stat_style` | Stat Screen |
-| `0x21` | 5 | `eirika_idle_off` | Eirika Idle (0 = ON) |
+| `0x21` | 5 | `idle_battle_anims_off` | Idle Anims (0 = ON) |
 | `0x21` | 6-7 | `unused_21_6` | free |
 | `0x22`-`0x2A` | all | `unused_22[9]` | free (72 bits) |
 

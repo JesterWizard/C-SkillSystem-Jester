@@ -3,8 +3,8 @@
 
 int  AnimInterpret(struct Anim *anim);
 
-/* Kernel/Wizardry/EirikaIdle */
-void EirikaIdle_Tick(struct Anim *anim);
+/* Kernel/Wizardry/IdleBattleAnims */
+void IdleBattleAnims_Tick(struct Anim *anim);
 
 STATIC_DECLAR void Local_AnimScrAdvance(struct Anim * anim)
 {
@@ -24,7 +24,7 @@ void BanimSwitch_HookOnMain(struct Anim *anim)
 
 	/* Waiting on C01 between rounds: the unit may idle */
 	if (!(anim->state3 & (ANIM_BIT3_NEXT_ROUND_START | ANIM_BIT3_NEW_ROUND_START)) && GetAISLayerId(anim) == 0)
-		EirikaIdle_Tick(anim);
+		IdleBattleAnims_Tick(anim);
 
 	if (anim->state3 & ANIM_BIT3_NEXT_ROUND_START) {
 		type = GetAnimNextRoundType(anim);

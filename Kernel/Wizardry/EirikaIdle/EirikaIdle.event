@@ -1,3 +1,0 @@
-// Eirika's Lord idle battle animation (Documentation/Features/EirikaIdle.md). Called from BanimSync's main hook
-#include "Source/EirikaIdle.lyn.event"
-#include "Data/EirikaIdleData.event"

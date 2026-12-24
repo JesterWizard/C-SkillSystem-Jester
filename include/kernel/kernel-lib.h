@@ -219,7 +219,7 @@ struct KernelDesigerConfig {
 	u8 lvup_stat_bars; /* level-up screens: a bar under each stat against its cap, filling with each gain (LvupStatBars.md) */
 	u8 chapter_results_screen; /* after a cleared story chapter, a results screen: numbers, MVP and a rank (ChapterResults.md) */
 	u8 turnwheel_uses; /* rewinds per chapter from the map menu; 0 turns the Turnwheel off (Turnwheel.md) */
-	u8 eirika_idle_anim; /* Eirika as a Lord idles in battle: breathing, a crouch and a blink (EirikaIdle.md) */
+	u8 idle_battle_anims; /* Eirika as a Lord idles in battle: breathing, a crouch and a blink (IdleBattleAnims.md) */
 };
 
 struct KernelBattleDesignerConfig {
