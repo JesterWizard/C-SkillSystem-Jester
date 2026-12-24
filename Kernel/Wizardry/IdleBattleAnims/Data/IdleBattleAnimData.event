@@ -87,9 +87,6 @@ ALIGN 4
 EirikaMasterLordIdle_Sheet1:
 #incbin "master_lord_sheet_1.lz"
 ALIGN 4
-EirikaMasterLordIdle_Sheet2:
-#incbin "master_lord_sheet_2.lz"
-ALIGN 4
 EirikaMasterLordIdle_Oam0L:
 #incbin "master_lord_oam_0_l.bin"
 ALIGN 4
@@ -107,63 +104,21 @@ EirikaMasterLordIdle_Oam2L:
 ALIGN 4
 EirikaMasterLordIdle_Oam2R:
 #incbin "master_lord_oam_2_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam3L:
-#incbin "master_lord_oam_3_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam3R:
-#incbin "master_lord_oam_3_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam4L:
-#incbin "master_lord_oam_4_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam4R:
-#incbin "master_lord_oam_4_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam5L:
-#incbin "master_lord_oam_5_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam5R:
-#incbin "master_lord_oam_5_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam6L:
-#incbin "master_lord_oam_6_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam6R:
-#incbin "master_lord_oam_6_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam7L:
-#incbin "master_lord_oam_7_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam7R:
-#incbin "master_lord_oam_7_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam8L:
-#incbin "master_lord_oam_8_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam8R:
-#incbin "master_lord_oam_8_r.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam9L:
-#incbin "master_lord_oam_9_l.bin"
-ALIGN 4
-EirikaMasterLordIdle_Oam9R:
-#incbin "master_lord_oam_9_r.bin"
 // struct IdleBeat: sheet, left OBJs, right OBJs
 ALIGN 4
 EirikaMasterLordIdle_Beats:
 POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam0L EirikaMasterLordIdle_Oam0R
 POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam1L EirikaMasterLordIdle_Oam1R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam1L EirikaMasterLordIdle_Oam1R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam1L EirikaMasterLordIdle_Oam1R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam1L EirikaMasterLordIdle_Oam1R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam0L EirikaMasterLordIdle_Oam0R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam0L EirikaMasterLordIdle_Oam0R
 POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam2L EirikaMasterLordIdle_Oam2R
-POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam3L EirikaMasterLordIdle_Oam3R
-POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam3L EirikaMasterLordIdle_Oam3R
-POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam4L EirikaMasterLordIdle_Oam4R
-POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam5L EirikaMasterLordIdle_Oam5R
-POIN EirikaMasterLordIdle_Sheet2 EirikaMasterLordIdle_Oam6L EirikaMasterLordIdle_Oam6R
-POIN EirikaMasterLordIdle_Sheet2 EirikaMasterLordIdle_Oam7L EirikaMasterLordIdle_Oam7R
-POIN EirikaMasterLordIdle_Sheet2 EirikaMasterLordIdle_Oam8L EirikaMasterLordIdle_Oam8R
-POIN EirikaMasterLordIdle_Sheet2 EirikaMasterLordIdle_Oam8L EirikaMasterLordIdle_Oam8R
-POIN EirikaMasterLordIdle_Sheet2 EirikaMasterLordIdle_Oam9L EirikaMasterLordIdle_Oam9R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam2L EirikaMasterLordIdle_Oam2R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam2L EirikaMasterLordIdle_Oam2R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam2L EirikaMasterLordIdle_Oam2R
+POIN EirikaMasterLordIdle_Sheet1 EirikaMasterLordIdle_Oam0L EirikaMasterLordIdle_Oam0R
 #endif
 
 // struct IdleBattleAnim: the standing sheet the idle replaces, its beats. A null sheet ends the list

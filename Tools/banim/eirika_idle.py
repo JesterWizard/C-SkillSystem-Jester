@@ -30,6 +30,8 @@ STAND_MODE = 8
 # neck), the sword follows one beat later and the cape two; the hips and knees only move down, with the chest.
 CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
 BLINK_BEAT = 5
+ANKLE = 10  # the Great Lord's first row that stays planted
+SHADOW = 8  # the colour of her shadow and outline
 EYE = ((2, -14), (3, -14))
 SKIN = 3
 OUTLINE_AND_EYE = (15, 5)
@@ -116,36 +118,24 @@ def lord_beats(stand):
     return out
 
 
-def master_lord_part(x, y):
-    """The blade crosses her whole body, so it stays put, with everything below it: moving a long diagonal line a pixel
-    makes it crawl. What is above the blade breathes."""
-    if x <= -12 or y >= 5 or y - (-5 + (x + 16) * 16 / 31) > -1.8:  # the line from the hilt to the blade's tip
-        return 'still'
-    if y <= -6:
-        return 'head'
-    return 'shield' if x >= 3 else 'arm'
-
-
 def master_lord_beats(stand):
-    """Head and shoulders lead, the shield follows a beat later and the arm two, so only a small part of her moves on
-    any beat. Where a part moves away from what is under it, the edge row repeats. No blink: the sprite has no drawn
-    eyes."""
-    n = len(CHEST)
-    parts = {name: {} for name in ('still', 'arm', 'shield', 'head')}
+    """Her whole body, sword included, rises and sinks as one piece over planted feet, so nothing inside her moves
+    against anything else and no gap can open. At the ankles the row above the feet repeats when she rises. No blink:
+    the sprite has no drawn eyes."""
+    feet, body = {}, {}
     for (x, y), v in stand.items():
-        parts[master_lord_part(x, y)][(x, y)] = v
+        # The boots and the shadow stay. The blade's tip reaches down beside them and moves with the sword
+        planted = y >= ANKLE and not (x >= 8 and v != SHADOW)
+        (feet if planted else body)[(x, y)] = v
 
     out = []
-    for k in range(n):
-        offsets = {'arm': CHEST[(k - 2) % n], 'shield': CHEST[(k - 1) % n], 'head': CHEST[k]}
-        drawing = dict(parts['still'])
-        for name, offset in offsets.items():  # the upper parts are drawn over the lower ones, all behind the blade
-            for (x, y), v in parts[name].items():
-                if (x, y + offset) not in parts['still']:
-                    drawing[(x, y + offset)] = v
-        for (x, y), v in stand.items():
-            if (x, y) not in drawing and (x, y - 1) in stand and (x, y + 1) in stand:
-                drawing[(x, y)] = drawing.get((x, y + 1), drawing.get((x, y - 1), v))
+    for offset in CHEST:
+        drawing = dict(feet)
+        drawing.update({(x, y + offset): v for (x, y), v in body.items()})
+        if offset < 0:
+            for (x, y), v in body.items():
+                if y == ANKLE - 1 and (x, ANKLE) in feet:
+                    drawing.setdefault((x, y), v)
         out.append(drawing)
     return out
 
