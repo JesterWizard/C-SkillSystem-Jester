@@ -312,6 +312,21 @@ $(GALLERY_THUMBS): $(GAMEDATA_DIR)/Gallery/Gallery.c $(GALLERY_BG_DIR)/BG.event 
 
 CLEAN_FILES += $(GALLERY_THUMBS)
 
+# =====================
+# = Idle battle anims =
+# =====================
+# Made from the clean ROM, and from the hand-painted frames in Tools/banim/idle_frames where an idle has them
+# (Documentation/Features/IdleBattleAnims.md). The output is committed. The folders are listed too, so that removing
+# a PNG rebuilds it.
+IDLE_DATA := $(WIZARDRY_DIR)/Wizardry/IdleBattleAnims/Data/IdleBattleAnimData.event
+IDLE_FRAMES := $(wildcard $(TOOL_DIR)/banim/idle_frames $(TOOL_DIR)/banim/idle_frames/* $(TOOL_DIR)/banim/idle_frames/*/*)
+
+$(IDLE_DATA): $(TOOL_DIR)/banim/idle_anims.py $(IDLE_FRAMES) | $(FE8_GBA)
+	@echo "[GEN]	$@"
+	@python3 $(TOOL_DIR)/banim/idle_anims.py $(FE8_GBA)
+
+PRE_BUILD += $(IDLE_DATA)
+
 # ============
 # = Spritans =
 # ============

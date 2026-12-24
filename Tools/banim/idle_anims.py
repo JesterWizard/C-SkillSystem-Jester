@@ -2,7 +2,10 @@
 """Make the data of the idle battle animations (Documentation/Features/IdleBattleAnims.md).
 
 Usage:
-  python3 Tools/banim/idle_anims.py [ROM] [OUT_DIR]
+  python3 Tools/banim/idle_anims.py [ROM] [OUT_DIR] [--export NAME...]
+
+--export writes the drawings of the named idles (names as in IDLES) as PNGs to paint in Tools/banim/idle_frames/NAME.
+An idle with a folder there is built from its PNGs. The build runs this script when one changes.
 
 ROM is a clean FE8U ROM (default fe8.gba); OUT_DIR defaults to Kernel/Wizardry/IdleBattleAnims/Data.
 
@@ -15,6 +18,7 @@ The output is the drawings' sprite sheets, their OBJ lists for both sides, the b
 that Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c reads while a unit stands in battle.
 """
 import collections
+import hashlib
 import os
 import re
 import struct
@@ -27,6 +31,8 @@ import rom_extract as R  # noqa: E402
 from banimpack import huff_unpack, lz77_compress_optimal  # noqa: E402
 
 ANIMS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Contents', 'BattleAnims')
+FRAMES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'idle_frames')
+MARGIN = 8  # room to paint around an exported idle
 STAND_MODES = (8, 9, 10)  # standing, and standing when the foe is further away
 # The body's height on each beat of the loop (negative is up)
 CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
@@ -155,6 +161,7 @@ def vanilla(anim_id):
             out[mode] = ('WORD 0x%08X' % sheet, off, frame(R.read_sheet(rom, sheet), oam, off), list_key(oam, off))
         return out
 
+    source.palette = lambda rom: R.lz77_decompress(rom, R.read_entry(rom, anim_id)[4] - R.ROM_BASE)
     return source
 
 
@@ -192,6 +199,11 @@ def custom(folder, prefix):
             out[mode] = ('POIN %s_Sheet%d' % (prefix, number), off, frame(sheet, oam, off), list_key(oam, off))
         return out
 
+    def palette(_rom):
+        with open(os.path.join(ANIMS_DIR, folder, prefix + '_pal.lz'), 'rb') as f:
+            return R.lz77_decompress(f.read(), 0)
+
+    source.palette = palette
     return source
 
 
@@ -201,6 +213,7 @@ def rest(source):
         modes = source(rom)
         return {mode: modes[9] for mode in STAND_MODES}
 
+    last.palette = source.palette
     return last
 
 
@@ -550,6 +563,7 @@ def far(anim_id):
     def source(rom):
         return {STAND_MODES[0]: vanilla(anim_id)(rom)[STAND_MODES[-1]]}
 
+    source.palette = vanilla(anim_id).palette
     return source
 
 
@@ -560,15 +574,96 @@ IDLES += (
 )
 
 
-def build_idle(name, beats, files, ea):
-    """Adds an idle's sheets, OBJ lists and beat table to files and ea; returns (drawings, sheets)."""
-    prefix = '%sIdle' % name
-    low = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
+def unique(beats):
+    """The loop's drawings, in the order they first appear"""
     drawings = []
     for drawing in beats:
         if drawing not in drawings:
             drawings.append(drawing)
+    return drawings
 
+
+def colours(pal):
+    """The player palette (the first 16 colours) as 8-bit RGB"""
+    return [tuple((v >> s & 31) * 255 // 31 for s in (0, 5, 10)) for v in struct.unpack_from('<16H', pal)]
+
+
+def stamp(drawings):
+    """Changes when the generated drawings do, so that painted PNGs are not laid over different frames"""
+    return hashlib.sha1(repr([sorted(d.items()) for d in drawings]).encode()).hexdigest()[:12]
+
+
+def export(name, beats, rgb):
+    """Writes the idle's drawings as indexed PNGs, all on one canvas, and frames.txt (where the canvas lies)"""
+    from PIL import Image
+
+    drawings = unique(beats)
+    x0 = min(x for d in drawings for x, _ in d) - MARGIN
+    y0 = min(y for d in drawings for _, y in d) - MARGIN
+    size = (max(x for d in drawings for x, _ in d) + MARGIN + 1 - x0,
+            max(y for d in drawings for _, y in d) + MARGIN + 1 - y0)
+    folder = os.path.join(FRAMES_DIR, name)
+    if os.path.exists(folder):
+        sys.exit('%s exists: move it away first, so that painted frames are not lost' % folder)
+    os.makedirs(folder)
+    for i, drawing in enumerate(drawings):
+        image = Image.new('P', size, 0)
+        image.putpalette([v for colour in rgb for v in colour])
+        for (x, y), colour in drawing.items():
+            image.putpixel((x - x0, y - y0), colour)
+        image.save(os.path.join(folder, '%02d.png' % i), transparency=0)
+    with open(os.path.join(folder, 'frames.txt'), 'w') as f:
+        f.write('# canvas left, canvas top, generated drawings (do not edit)\n%d %d %s\n' % (x0, y0, stamp(drawings)))
+
+
+def read_png(path, x0, y0, rgb):
+    """A painted frame as {(x, y): colour}; colour 0 and transparent pixels are empty"""
+    from PIL import Image
+
+    image = Image.open(path)
+    # An untouched palette keeps its indices (two of its entries may hold the same colour)
+    indexed = image.mode == 'P' and image.getpalette()[:48] == [v for colour in rgb for v in colour]
+    if not indexed:
+        image = image.convert('RGBA')
+    pixels = {}
+    for y in range(image.height):
+        for x in range(image.width):
+            value = image.getpixel((x, y))
+            if not indexed:
+                if value[3] < 128 or value[:3] == rgb[0]:
+                    value = 0
+                elif value[:3] in rgb:
+                    value = rgb.index(value[:3], 1)
+                else:
+                    sys.exit('%s: the colour %s at %d,%d is not one of the sprite\'s 16' % (path, value[:3], x, y))
+            if value >= 16:
+                sys.exit('%s: the colour at %d,%d is not one of the sprite\'s 16' % (path, x, y))
+            if value:
+                pixels[(x0 + x, y0 + y)] = value
+    return pixels
+
+
+def painted(name, beats, rgb):
+    """The beats with the drawings of Tools/banim/idle_frames/NAME, if there is such a folder"""
+    folder = os.path.join(FRAMES_DIR, name)
+    if not os.path.isdir(folder):
+        return beats
+    drawings = unique(beats)
+    with open(os.path.join(folder, 'frames.txt')) as f:
+        x0, y0, made_from = f.read().split('\n')[1].split()
+    if made_from != stamp(drawings):
+        sys.exit('%s: the script now draws %s differently. Move the folder away, --export %s again and repeat the edits'
+                 % (folder, name, name))
+    painted_drawings = [read_png(os.path.join(folder, '%02d.png' % i), int(x0), int(y0), rgb)
+                        for i in range(len(drawings))]
+    return [painted_drawings[drawings.index(drawing)] for drawing in beats]
+
+
+def build_idle(name, beats, files, ea):
+    """Adds an idle's sheets, OBJ lists and beat table to files and ea; returns (drawings, sheets)."""
+    prefix = '%sIdle' % name
+    low = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
+    drawings = unique(beats)
     origin_x = min(x for d in drawings for x, _ in d)
     origin_y = min(y for d in drawings for _, y in d)
     objs = cover({((x - origin_x) // 8, (y - origin_y) // 8) for d in drawings for x, y in d})
@@ -616,8 +711,14 @@ def build_idle(name, beats, files, ea):
 
 
 def main():
-    rom_path = sys.argv[1] if len(sys.argv) > 1 else 'fe8.gba'
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
+    args, exports = sys.argv[1:], []
+    if '--export' in args:
+        args, exports = args[:args.index('--export')], args[args.index('--export') + 1:]
+        unknown = set(exports) - {row[0] for row in IDLES}
+        if unknown or not exports:
+            sys.exit('--export takes names from IDLES; unknown: %s' % ', '.join(sorted(unknown)))
+    rom_path = args[0] if args else 'fe8.gba'
+    out_dir = args[1] if len(args) > 1 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
     with open(rom_path, 'rb') as f:
         rom = f.read()
 
@@ -655,6 +756,10 @@ def main():
         part = []
         before = sum(len(d) for d in files.values())
         beats = motion(stand)
+        rgb = colours(source.palette(rom))
+        if name in exports:
+            export(name, beats, rgb)
+        beats = painted(name, beats, rgb)
         drawings, sheets = build_idle(name, beats, files, part)
         for symbol in ((needs,) if needs else ()) + ((THIRD_TIER,) if name in THIRD_TIER_IDLES else ()):
             part = ['#ifdef %s' % symbol] + part + ['#endif']
