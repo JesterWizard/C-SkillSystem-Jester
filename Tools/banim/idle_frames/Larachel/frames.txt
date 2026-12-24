@@ -1,0 +1,2 @@
+# canvas left, canvas top, generated drawings (do not edit)
+-27 -37 ee5271c8e27a

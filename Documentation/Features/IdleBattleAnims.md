@@ -71,7 +71,7 @@ does not change and older saves load with it ON.
 
 | File | What it does |
 |---|---|
-| `Tools/banim/idle_anims.py` | Makes each idle's drawings from its standing frame and writes the data |
+| `Tools/banim/idle_anims.py` | Makes each idle's drawings from its standing frame, or reads the painted PNGs, and writes the data |
 | `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's sprite sheets, OBJ lists and beats, and `gIdleBattleAnims`, the list of idles (about 320 KB of drawings, outside the kernel region) |
 | `Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c` | Puts the current drawing on screen |
 | `Kernel/Wizardry/BanimSync/Source/BanimMainHook.c` | Calls it while a unit waits on C01 |
@@ -97,13 +97,32 @@ idle takes about 2 KB of ROM for a foot unit; the big mounts and monsters take m
 ## Acted-out idles
 
 L'Arachel as a Troubadour does more than breathe: she reaches out and brushes the top of her horse's head with her
-hand, and later the horse dips its head and lifts it again, about every 7 seconds. `larachel()` in
+hand, and later the horse dips its head and lifts it again, about every 10 seconds. `larachel()` in
 `Tools/banim/idle_anims.py` is that loop: a list of beats, each naming a drawing. She uses her right arm, on the far
 side of the horse, which reaches over the horse's head from a shoulder cap; the arm that hung to the reins is
 painted out (`LARACHEL_BARE`). The arm and the small flat hand are drawn there as small pictures of colours
 (`LARACHEL_ARM`); the head tilts and the neck bends. The bob-style rules below about moving everything as one piece
-do not apply to it. Her horse blinks (`HORSE_SHUT`) and flicks its ears (`HORSE_EAR_UP`), standing, under her hand
+do not apply to it. Her horse blinks (`HORSE_SHUT`) and flaps both ears, one after the other (`horse_ears`), standing, under her hand
 and with its head down.
+
+## Painting the drawings
+
+An idle with a folder in `Tools/banim/idle_frames/` is built from the PNGs in it. L'Arachel's is there:
+`Tools/banim/idle_frames/Larachel/00.png` to `17.png`, one for each different drawing of the loop, in the order they
+first appear (`00.png` is the standing frame).
+
+- Paint them and build. The build runs `idle_anims.py` when a PNG changes, which updates the files in
+  `Kernel/Wizardry/IdleBattleAnims/Data/`; commit those with the PNGs. It needs Python's Pillow.
+- Use the 16 colours of the file's palette. The first one, and transparent pixels, are see-through. A colour that is
+  not in the palette stops the build and names the pixel.
+- Keep the canvas size. All frames share it, so a pixel is at the same place on screen in each. It has 8 spare pixels
+  around the drawings.
+- The PNGs face left, as a unit on the right of the screen does; the game mirrors them for the left side.
+- The order and timing of the beats stay in the script.
+
+For another idle, run `python3 Tools/banim/idle_anims.py --export NAME` (a name from `IDLES`, such as `EirikaLord`).
+Export does not overwrite a folder. If the script's own drawings of a painted idle change later, the build stops and
+says so, because the frame numbers may no longer fit: move the folder away, export again and repeat the edits.
 
 ## Changing the motion
 
@@ -118,7 +137,7 @@ outline, and the pixels painted for the blink. The rules that keep it looking ri
 - A blink needs a dark lid line, not only skin over the eye.
 - No new colours, and no half-pixel blending: the outline flickers.
 
-After a change, run `python3 Tools/banim/idle_anims.py` (it needs a clean `fe8.gba`), then build. Each loop stores its own
+After a change, build: the build runs `idle_anims.py` (it needs a clean `fe8.gba`). Each loop stores its own
 beat count, so a motion may return any number of drawings.
 
 ## Adding another unit

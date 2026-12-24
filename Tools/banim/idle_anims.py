@@ -2,7 +2,10 @@
 """Make the data of the idle battle animations (Documentation/Features/IdleBattleAnims.md).
 
 Usage:
-  python3 Tools/banim/idle_anims.py [ROM] [OUT_DIR]
+  python3 Tools/banim/idle_anims.py [ROM] [OUT_DIR] [--export NAME...]
+
+--export writes the drawings of the named idles (names as in IDLES) as PNGs to paint in Tools/banim/idle_frames/NAME.
+An idle with a folder there is built from its PNGs. The build runs this script when one changes.
 
 ROM is a clean FE8U ROM (default fe8.gba); OUT_DIR defaults to Kernel/Wizardry/IdleBattleAnims/Data.
 
@@ -15,6 +18,7 @@ The output is the drawings' sprite sheets, their OBJ lists for both sides, the b
 that Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c reads while a unit stands in battle.
 """
 import collections
+import hashlib
 import os
 import re
 import struct
@@ -27,6 +31,8 @@ import rom_extract as R  # noqa: E402
 from banimpack import huff_unpack, lz77_compress_optimal  # noqa: E402
 
 ANIMS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Contents', 'BattleAnims')
+FRAMES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'idle_frames')
+MARGIN = 8  # room to paint around an exported idle
 STAND_MODES = (8, 9, 10)  # standing, and standing when the foe is further away
 # The body's height on each beat of the loop (negative is up)
 CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
@@ -155,6 +161,7 @@ def vanilla(anim_id):
             out[mode] = ('WORD 0x%08X' % sheet, off, frame(R.read_sheet(rom, sheet), oam, off), list_key(oam, off))
         return out
 
+    source.palette = lambda rom: R.lz77_decompress(rom, R.read_entry(rom, anim_id)[4] - R.ROM_BASE)
     return source
 
 
@@ -192,6 +199,11 @@ def custom(folder, prefix):
             out[mode] = ('POIN %s_Sheet%d' % (prefix, number), off, frame(sheet, oam, off), list_key(oam, off))
         return out
 
+    def palette(_rom):
+        with open(os.path.join(ANIMS_DIR, folder, prefix + '_pal.lz'), 'rb') as f:
+            return R.lz77_decompress(f.read(), 0)
+
+    source.palette = palette
     return source
 
 
@@ -201,6 +213,7 @@ def rest(source):
         modes = source(rom)
         return {mode: modes[9] for mode in STAND_MODES}
 
+    last.palette = source.palette
     return last
 
 
@@ -308,19 +321,18 @@ LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 
 
 
 # The horse blinks and flicks both ears, as (x, y): colour; None clears a pixel
-HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10,
-              (-12, -13): 10}
-HORSE_EAR_UP = {(-19, -14): None,
-                (-19, -18): 3, (-18, -18): 3, (-19, -17): 3, (-18, -17): 7, (-17, -17): 3, (-16, -17): 3,
-                (-19, -16): 3, (-18, -16): 7, (-17, -16): 7, (-16, -16): 10,
-                (-18, -15): 3, (-17, -15): 7, (-16, -15): 10, (-18, -14): 3, (-17, -14): 10}
-# its left ear lies just above the eyes: raise the tip
-HORSE_EAR_UP.update({(-13, -21): 3,
-                     (-14, -20): 3, (-13, -20): 7, (-12, -20): 3,
-                     (-15, -19): 3, (-14, -19): 7, (-13, -19): 11, (-12, -19): 3,
-                     (-15, -18): 3, (-14, -18): 7, (-13, -18): 11, (-12, -18): 3,
-                     (-15, -17): 3, (-14, -17): 10, (-13, -17): 6, (-12, -17): 3,
-                     (-14, -16): 3, (-13, -16): 10, (-12, -16): 3})
+# The horse's eye is the dark upright stroke above the bridle; shut, it is a short lid line at its foot
+HORSE_SHUT = {(-12, -12): 10, (-12, -11): 10, (-13, -10): 3, (-12, -10): 3}
+# Its left ear is the pale spot with a dark rim (its right one is the point at the far left)
+HORSE_LEFT_EAR = ((-13, -15), (-12, -15), (-14, -14), (-13, -14), (-12, -14), (-13, -13), (-12, -13))
+# The tip of the right ear lifts through a halfway step, and the left ear rises by as much, a moment later. A row is
+# (y, first x, colours), '.' leaves the pixel.
+def pixels(*rows):
+    return {(x, y): int(c, 16) for y, x0, colours in rows for x, c in enumerate(colours, x0) if c != '.'}
+
+
+HORSE_EAR_HALF = {**pixels((-16, -18, '33'), (-15, -19, '377'), (-14, -18, '37')), (-19, -14): None}
+HORSE_EAR_UP = {**pixels((-17, -18, '33'), (-16, -19, '377'), (-15, -18, '37'), (-14, -18, '37')), (-19, -14): None}
 
 
 def patched(base, patch):
@@ -328,8 +340,21 @@ def patched(base, patch):
     return {spot: v for spot, v in out.items() if v is not None}
 
 
+def horse_ears(face, right, left):
+    """face with each ear at rest (0), halfway (1) or up (2)"""
+    out = patched(face, (None, HORSE_EAR_HALF, HORSE_EAR_UP)[right] or {})
+    if left:
+        ear = {spot: face[spot] for spot in HORSE_LEFT_EAR}
+        out.update({spot: 10 for spot in ear})
+        out.update({(x, y - left): v for (x, y), v in ear.items()})
+    return out
+
+
 def larachel(stand):
     """L'Arachel's loop: still, a hand brushing the horse's head, still, the horse's head down and up again"""
+    # a dark stroke on the horse's neck read as a second eye
+    stand = {**stand, (-9, -12): 10, (-9, -11): 10}
+
     def arm(pose, face=stand):
         out = dict(face)
         x0, y0 = LARACHEL_AT
@@ -361,25 +386,37 @@ def larachel(stand):
         if depth:
             # the crest drops away beside the neck: trim the corner that would be left standing on its own
             out[(-4, -17)] = 3
+            out[(-5, -17)] = 3  # and close the outline up to it
+            out[(-5, -16)] = 10
             out.pop((-4, -18), None)
         return out
 
     blink = {**stand, **shut(3, -24, line=3, skin=6)}
-    shut_eye, ear_up = patched(stand, HORSE_SHUT), patched(stand, HORSE_EAR_UP)
-    flick = [ear_up, stand, ear_up]
+    # her eyelid comes halfway down over the white before and after it shuts
+    half, blink = ({**stand, **pixels((-24, 2, '66'), (-23, 2, '32'))}, {**blink, (2, -22): 11})
+    wink = [half, blink]
+    wink += wink[:1]
+    shut_eye = patched(stand, HORSE_SHUT)
+
+    def flap(draw, face=stand):
+        # both ears twice, the left one two beats after the right
+        return [draw(horse_ears(face, right, left))
+                for right, left in zip((1, 2, 1, 0, 1, 2, 1, 0, 0), (0, 0, 1, 2, 1, 0, 1, 2, 1))]
+
+    flick = flap(lambda face: face)
     reach = [arm('lift'), arm('reach')]
     left, mid, right = arm('left'), arm('mid'), arm('right')
     # the horse closes its eye as she brushes it, and twitches its ear on the last stroke
     closed = {pose: arm(pose, shut_eye) for pose in ('left', 'mid', 'right')}
     stroke = [left] * 2 + [mid] + [right] * 2 + [mid]
     eased = [closed['left']] * 2 + [closed['mid']] + [closed['right']] * 2 + [closed['mid']]
-    twitch = [left] * 2 + [mid, arm('right', ear_up), right, arm('right', ear_up)] + [mid]
+    twitch = [left] * 2 + [mid] + flap(lambda face: arm('right', face)) + [mid]
     pat = reach + [mid] + stroke + eased + twitch + reach[::-1]
     # with its head down it blinks and flaps the ear twice
-    low, low_shut, low_up = dip(3), dip(3, shut_eye), dip(3, ear_up)
-    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + [low_up, low, low_up] + [low] * 3 + [dip(2), dip(1)]
-    return ([stand] * 3 + flick + [stand] * 2 + [blink] + [stand] * 2 + [shut_eye] + [stand] * 1 + pat
-            + [stand] * 8 + bow + [stand] * 3 + flick + [blink] + [stand] * 4)
+    low, low_shut = dip(3), dip(3, shut_eye)
+    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + flap(lambda face: dip(3, face)) + [low] * 2 + [dip(2), dip(1)]
+    return ([stand] * 3 + flick + [stand] * 2 + wink + [stand] * 2 + [shut_eye] * 2 + [stand] * 1 + pat
+            + [stand] * 8 + bow + [stand] * 3 + flick + wink + [stand] * 4)
 
 
 # name, source, motion, the symbol its data needs in the build
@@ -550,6 +587,7 @@ def far(anim_id):
     def source(rom):
         return {STAND_MODES[0]: vanilla(anim_id)(rom)[STAND_MODES[-1]]}
 
+    source.palette = vanilla(anim_id).palette
     return source
 
 
@@ -560,15 +598,96 @@ IDLES += (
 )
 
 
-def build_idle(name, beats, files, ea):
-    """Adds an idle's sheets, OBJ lists and beat table to files and ea; returns (drawings, sheets)."""
-    prefix = '%sIdle' % name
-    low = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
+def unique(beats):
+    """The loop's drawings, in the order they first appear"""
     drawings = []
     for drawing in beats:
         if drawing not in drawings:
             drawings.append(drawing)
+    return drawings
 
+
+def colours(pal):
+    """The player palette (the first 16 colours) as 8-bit RGB"""
+    return [tuple((v >> s & 31) * 255 // 31 for s in (0, 5, 10)) for v in struct.unpack_from('<16H', pal)]
+
+
+def stamp(drawings):
+    """Changes when the generated drawings do, so that painted PNGs are not laid over different frames"""
+    return hashlib.sha1(repr([sorted(d.items()) for d in drawings]).encode()).hexdigest()[:12]
+
+
+def export(name, beats, rgb):
+    """Writes the idle's drawings as indexed PNGs, all on one canvas, and frames.txt (where the canvas lies)"""
+    from PIL import Image
+
+    drawings = unique(beats)
+    x0 = min(x for d in drawings for x, _ in d) - MARGIN
+    y0 = min(y for d in drawings for _, y in d) - MARGIN
+    size = (max(x for d in drawings for x, _ in d) + MARGIN + 1 - x0,
+            max(y for d in drawings for _, y in d) + MARGIN + 1 - y0)
+    folder = os.path.join(FRAMES_DIR, name)
+    if os.path.exists(folder):
+        sys.exit('%s exists: move it away first, so that painted frames are not lost' % folder)
+    os.makedirs(folder)
+    for i, drawing in enumerate(drawings):
+        image = Image.new('P', size, 0)
+        image.putpalette([v for colour in rgb for v in colour])
+        for (x, y), colour in drawing.items():
+            image.putpixel((x - x0, y - y0), colour)
+        image.save(os.path.join(folder, '%02d.png' % i), transparency=0)
+    with open(os.path.join(folder, 'frames.txt'), 'w') as f:
+        f.write('# canvas left, canvas top, generated drawings (do not edit)\n%d %d %s\n' % (x0, y0, stamp(drawings)))
+
+
+def read_png(path, x0, y0, rgb):
+    """A painted frame as {(x, y): colour}; colour 0 and transparent pixels are empty"""
+    from PIL import Image
+
+    image = Image.open(path)
+    # An untouched palette keeps its indices (two of its entries may hold the same colour)
+    indexed = image.mode == 'P' and image.getpalette()[:48] == [v for colour in rgb for v in colour]
+    if not indexed:
+        image = image.convert('RGBA')
+    pixels = {}
+    for y in range(image.height):
+        for x in range(image.width):
+            value = image.getpixel((x, y))
+            if not indexed:
+                if value[3] < 128 or value[:3] == rgb[0]:
+                    value = 0
+                elif value[:3] in rgb:
+                    value = rgb.index(value[:3], 1)
+                else:
+                    sys.exit('%s: the colour %s at %d,%d is not one of the sprite\'s 16' % (path, value[:3], x, y))
+            if value >= 16:
+                sys.exit('%s: the colour at %d,%d is not one of the sprite\'s 16' % (path, x, y))
+            if value:
+                pixels[(x0 + x, y0 + y)] = value
+    return pixels
+
+
+def painted(name, beats, rgb):
+    """The beats with the drawings of Tools/banim/idle_frames/NAME, if there is such a folder"""
+    folder = os.path.join(FRAMES_DIR, name)
+    if not os.path.isdir(folder):
+        return beats
+    drawings = unique(beats)
+    with open(os.path.join(folder, 'frames.txt')) as f:
+        x0, y0, made_from = f.read().split('\n')[1].split()
+    if made_from != stamp(drawings):
+        sys.exit('%s: the script now draws %s differently. Move the folder away, --export %s again and repeat the edits'
+                 % (folder, name, name))
+    painted_drawings = [read_png(os.path.join(folder, '%02d.png' % i), int(x0), int(y0), rgb)
+                        for i in range(len(drawings))]
+    return [painted_drawings[drawings.index(drawing)] for drawing in beats]
+
+
+def build_idle(name, beats, files, ea):
+    """Adds an idle's sheets, OBJ lists and beat table to files and ea; returns (drawings, sheets)."""
+    prefix = '%sIdle' % name
+    low = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
+    drawings = unique(beats)
     origin_x = min(x for d in drawings for x, _ in d)
     origin_y = min(y for d in drawings for _, y in d)
     objs = cover({((x - origin_x) // 8, (y - origin_y) // 8) for d in drawings for x, y in d})
@@ -616,8 +735,14 @@ def build_idle(name, beats, files, ea):
 
 
 def main():
-    rom_path = sys.argv[1] if len(sys.argv) > 1 else 'fe8.gba'
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
+    args, exports = sys.argv[1:], []
+    if '--export' in args:
+        args, exports = args[:args.index('--export')], args[args.index('--export') + 1:]
+        unknown = set(exports) - {row[0] for row in IDLES}
+        if unknown or not exports:
+            sys.exit('--export takes names from IDLES; unknown: %s' % ', '.join(sorted(unknown)))
+    rom_path = args[0] if args else 'fe8.gba'
+    out_dir = args[1] if len(args) > 1 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
     with open(rom_path, 'rb') as f:
         rom = f.read()
 
@@ -655,6 +780,10 @@ def main():
         part = []
         before = sum(len(d) for d in files.values())
         beats = motion(stand)
+        rgb = colours(source.palette(rom))
+        if name in exports:
+            export(name, beats, rgb)
+        beats = painted(name, beats, rgb)
         drawings, sheets = build_idle(name, beats, files, part)
         for symbol in ((needs,) if needs else ()) + ((THIRD_TIER,) if name in THIRD_TIER_IDLES else ()):
             part = ['#ifdef %s' % symbol] + part + ['#endif']
