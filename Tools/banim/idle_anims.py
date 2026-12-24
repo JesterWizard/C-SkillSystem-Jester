@@ -307,12 +307,16 @@ LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 
                  (-12, -1, 'aa31'), (-11, 0, '83119')]
 
 
-# The horse blinks and flicks the ear that shows on its near side, as (x, y): colour; None clears a pixel
+# The horse blinks and flicks both ears, as (x, y): colour; None clears a pixel
 HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10, (-12, -13): 10}
 HORSE_EAR_UP = {(-19, -14): None,
                 (-19, -18): 3, (-18, -18): 3, (-19, -17): 3, (-18, -17): 7, (-17, -17): 3, (-16, -17): 3,
                 (-19, -16): 3, (-18, -16): 7, (-17, -16): 7, (-16, -16): 10,
                 (-18, -15): 3, (-17, -15): 7, (-16, -15): 10, (-18, -14): 3, (-17, -14): 10}
+# the far ear is the bump on top of the head
+HORSE_EAR_UP.update({(-10, -22): 3,
+                     (-11, -21): 3, (-10, -21): 7, (-9, -21): 3,
+                     (-12, -20): 3, (-11, -20): 7, (-10, -20): 10, (-9, -20): 7, (-8, -20): 3})
 
 
 def patched(base, patch):
@@ -350,6 +354,10 @@ def larachel(stand):
                 out[(x, y + 1)] = 5 if out[(x, y + 1)] in (5, 8, 15) else 3     # a softer edge on the drape
             if v not in (0, 3) and not out.get((x, y - 1)):
                 out[(x, y - 1)] = 3
+        if depth > 1:
+            # the crest drops away beside the neck: trim the corner that would be left standing on its own
+            out[(-4, -17)] = 3
+            out.pop((-4, -18), None)
         return out
 
     blink = {**stand, **shut(3, -24, line=3, skin=6)}
@@ -361,7 +369,7 @@ def larachel(stand):
     closed = {pose: arm(pose, shut_eye) for pose in ('left', 'mid', 'right')}
     stroke = [left] * 2 + [mid] + [right] * 2 + [mid]
     eased = [closed['left']] * 2 + [closed['mid']] + [closed['right']] * 2 + [closed['mid']]
-    twitch = [arm('left', ear_up), left, arm('mid', ear_up)] + [right] * 2 + [mid]
+    twitch = [left] * 2 + [mid, arm('right', ear_up), right, arm('right', ear_up)] + [mid]
     pat = reach + [mid] + stroke + eased + twitch + reach[::-1]
     # with its head down it blinks and flaps the ear twice
     low, low_shut, low_up = dip(3), dip(3, shut_eye), dip(3, ear_up)
