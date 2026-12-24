@@ -307,10 +307,23 @@ LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 
                  (-12, -1, 'aa31'), (-11, 0, '83119')]
 
 
+# The horse blinks and flicks the ear that shows on its near side, as (x, y): colour; None clears a pixel
+HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10, (-12, -13): 10}
+HORSE_EAR_UP = {(-19, -14): None,
+                (-19, -18): 3, (-18, -18): 3, (-19, -17): 3, (-18, -17): 7, (-17, -17): 3, (-16, -17): 3,
+                (-19, -16): 3, (-18, -16): 7, (-17, -16): 7, (-16, -16): 10,
+                (-18, -15): 3, (-17, -15): 7, (-16, -15): 10, (-18, -14): 3, (-17, -14): 10}
+
+
+def patched(base, patch):
+    out = {**base, **patch}
+    return {spot: v for spot, v in out.items() if v is not None}
+
+
 def larachel(stand):
     """L'Arachel's loop: still, a hand brushing the horse's head, still, the horse's head down and up again"""
-    def arm(pose):
-        out = dict(stand)
+    def arm(pose, face=stand):
+        out = dict(face)
         x0, y0 = LARACHEL_AT
         rows = [(y, x, colours) for y, x, colours in LARACHEL_BARE]
         rows += [(y, x0, colours) for y, colours in enumerate(LARACHEL_ARM[pose], y0)]
@@ -325,10 +338,10 @@ def larachel(stand):
                     out[(x, y)] = 3
         return out
 
-    def dip(depth):
+    def dip(depth, face=stand):
         # the neck pivots by the rider, so the muzzle drops furthest
-        head = {(x, y): v for (x, y), v in stand.items() if v and (x <= -1 and y <= -6) or (x <= -12 and y <= -4)}
-        out = {spot: v for spot, v in stand.items() if spot not in head}
+        head = {(x, y): v for (x, y), v in face.items() if v and (x <= -1 and y <= -6) or (x <= -12 and y <= -4)}
+        out = {spot: v for spot, v in face.items() if spot not in head}
         moved = {(x, y + (depth if x <= -9 else (depth * 2 + 1) // 3 if x <= -5 else 0)): v
                  for (x, y), v in head.items()}
         out.update(moved)
@@ -340,11 +353,21 @@ def larachel(stand):
         return out
 
     blink = {**stand, **shut(3, -24, line=3, skin=6)}
+    shut_eye, ear_up = patched(stand, HORSE_SHUT), patched(stand, HORSE_EAR_UP)
+    flick = [ear_up, stand, ear_up]
     reach = [arm('lift'), arm('reach')]
-    stroke = [arm('left')] * 2 + [arm('mid')] + [arm('right')] * 2 + [arm('mid')]
-    pat = reach + [arm('mid')] + stroke * 3 + reach[::-1]
-    bow = [dip(1), dip(2)] + [dip(3)] * 14 + [dip(2), dip(1)]
-    return [stand] * 8 + [blink] + [stand] * 4 + pat + [stand] * 8 + bow + [stand] * 6 + [blink] + [stand] * 4
+    left, mid, right = arm('left'), arm('mid'), arm('right')
+    # the horse closes its eye as she brushes it, and twitches its ear on the last stroke
+    closed = {pose: arm(pose, shut_eye) for pose in ('left', 'mid', 'right')}
+    stroke = [left] * 2 + [mid] + [right] * 2 + [mid]
+    eased = [closed['left']] * 2 + [closed['mid']] + [closed['right']] * 2 + [closed['mid']]
+    twitch = [arm('left', ear_up), left, arm('mid', ear_up)] + [right] * 2 + [mid]
+    pat = reach + [mid] + stroke + eased + twitch + reach[::-1]
+    # with its head down it blinks and flaps the ear twice
+    low, low_shut, low_up = dip(3), dip(3, shut_eye), dip(3, ear_up)
+    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + [low_up, low, low_up] + [low] * 3 + [dip(2), dip(1)]
+    return ([stand] * 3 + flick + [stand] * 2 + [blink] + [stand] * 2 + [shut_eye] + [stand] * 1 + pat
+            + [stand] * 8 + bow + [stand] * 3 + flick + [blink] + [stand] * 4)
 
 
 # name, source, motion, the symbol its data needs in the build

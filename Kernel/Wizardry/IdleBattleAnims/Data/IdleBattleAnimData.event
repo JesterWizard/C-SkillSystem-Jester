@@ -858,6 +858,12 @@ ALIGN 4
 LarachelIdle_Sheet2:
 #incbin "larachel_sheet_2.lz"
 ALIGN 4
+LarachelIdle_Sheet3:
+#incbin "larachel_sheet_3.lz"
+ALIGN 4
+LarachelIdle_Sheet4:
+#incbin "larachel_sheet_4.lz"
+ALIGN 4
 POIN LarachelIdle_Beats
 LarachelIdle_Oam0L:
 #incbin "larachel_oam_0_l.bin"
@@ -937,79 +943,149 @@ ALIGN 4
 POIN LarachelIdle_Beats
 LarachelIdle_Oam9R:
 #incbin "larachel_oam_9_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam10L:
+#incbin "larachel_oam_10_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam10R:
+#incbin "larachel_oam_10_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam11L:
+#incbin "larachel_oam_11_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam11R:
+#incbin "larachel_oam_11_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam12L:
+#incbin "larachel_oam_12_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam12R:
+#incbin "larachel_oam_12_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam13L:
+#incbin "larachel_oam_13_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam13R:
+#incbin "larachel_oam_13_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam14L:
+#incbin "larachel_oam_14_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam14R:
+#incbin "larachel_oam_14_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam15L:
+#incbin "larachel_oam_15_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam15R:
+#incbin "larachel_oam_15_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam16L:
+#incbin "larachel_oam_16_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam16R:
+#incbin "larachel_oam_16_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam17L:
+#incbin "larachel_oam_17_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam17R:
+#incbin "larachel_oam_17_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam18L:
+#incbin "larachel_oam_18_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam18R:
+#incbin "larachel_oam_18_r.bin"
 // struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 LarachelIdle_Beats:
-WORD 73
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+WORD 71
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam2L LarachelIdle_Oam2R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
 POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
 POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam2L LarachelIdle_Oam2R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam8L LarachelIdle_Oam8R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
-POIN LarachelIdle_Sheet2 LarachelIdle_Oam8L LarachelIdle_Oam8R
 POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam8L LarachelIdle_Oam8R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam8L LarachelIdle_Oam8R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam9L LarachelIdle_Oam9R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam10L LarachelIdle_Oam10R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam11L LarachelIdle_Oam11R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam11L LarachelIdle_Oam11R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam10L LarachelIdle_Oam10R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam12L LarachelIdle_Oam12R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam13L LarachelIdle_Oam13R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam8L LarachelIdle_Oam8R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam8L LarachelIdle_Oam8R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam14L LarachelIdle_Oam14R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam15L LarachelIdle_Oam15R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam17L LarachelIdle_Oam17R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam17L LarachelIdle_Oam17R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam18L LarachelIdle_Oam18R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam18L LarachelIdle_Oam18R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam16L LarachelIdle_Oam16R
+POIN LarachelIdle_Sheet4 LarachelIdle_Oam15L LarachelIdle_Oam15R
+POIN LarachelIdle_Sheet3 LarachelIdle_Oam14L LarachelIdle_Oam14R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam2L LarachelIdle_Oam2R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R

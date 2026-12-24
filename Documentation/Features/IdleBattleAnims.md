@@ -102,7 +102,8 @@ hand, and later the horse dips its head and lifts it again, about every 7 second
 side of the horse, which reaches over the horse's head from a shoulder cap; the arm that hung to the reins is
 painted out (`LARACHEL_BARE`). The arm and the small flat hand are drawn there as small pictures of colours
 (`LARACHEL_ARM`); the head tilts and the neck bends. The bob-style rules below about moving everything as one piece
-do not apply to it.
+do not apply to it. Her horse blinks (`HORSE_SHUT`) and flicks its ear (`HORSE_EAR_UP`), standing, under her hand
+and with its head down.
 
 ## Changing the motion
 
