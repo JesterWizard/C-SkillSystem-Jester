@@ -211,15 +211,17 @@ THIRD_TIER_IDLES = ('AnimDF', 'AnimE2', 'AnimE3', 'Archsage')
 # Vanilla leaves the right edge of Eirika's cape in blue: the idle closes it with the dark outline
 EIRIKA_CAPE_EDGE = ((15, -1), (15, 0), (16, 1), (16, 2), (16, 3), (16, 4), (16, 5))
 
-# L'Arachel pats her horse, and later it dips its head. Her free arm, drawn reaching for the mane: rows of
-# (y, first x, colours in hex) painted over the standing frame
+# L'Arachel pats her horse, and later it dips its head. Her right arm, drawn lifting from the shoulder with the elbow
+# out: rows of (y, first x, colours in hex, '.' leaves the pixel) painted over the standing frame. Each pose also
+# takes away the hand that rests on the reins.
+LARACHEL_REINS = [(-11, 3, 'c9c')]
 LARACHEL_ARM = {
-    'mid': [(-19, -5, '333'), (-18, -6, '366b3'), (-17, -6, '3766de3'), (-16, -5, '333d1de'), (-15, -2, '311d'),
-            (-14, -1, '33')],
-    'down': [(-21, -8, '333'), (-20, -9, '366b3333'), (-19, -9, '3766dede33'), (-18, -8, '3331dddede'),
-             (-17, -5, '3311dde'), (-16, -2, '3311')],
-    'up': [(-23, -8, '333'), (-22, -9, '366b3'), (-21, -9, '3766d33'), (-20, -8, '333dede33'), (-19, -5, '31dddde3'),
-           (-18, -3, '311dde'), (-17, -1, '3311'), (-16, 0, '33')],
+    'mid': [(-17, -5, '333'), (-16, -6, '366b3ed'), (-15, -6, '3763de3de'), (-14, -5, '33dee13'), (-13, -4, '3dd13'),
+            (-12, -3, '333')],
+    'down': [(-20, -8, '333'), (-19, -9, '36b63'), (-18, -9, '37663'), (-17, -8, '3de3..ed'), (-16, -7, '3de33de3'),
+             (-15, -6, '3deed13'), (-14, -5, '3dd13'), (-13, -4, '333')],
+    'up': [(-22, -8, '333'), (-21, -9, '36b63'), (-20, -9, '37663'), (-19, -8, '3de3'), (-18, -7, '3de3'),
+           (-17, -7, '3de3..ed'), (-16, -6, '3de33de3'), (-15, -6, '3deed13'), (-14, -5, '3dd13'), (-13, -4, '333')],
 }
 
 
@@ -227,8 +229,8 @@ def larachel(stand):
     """L'Arachel's loop: still, a pat on the horse's neck, still, the horse's head down and up again"""
     def arm(pose):
         out = dict(stand)
-        for y, x0, colours in LARACHEL_ARM[pose]:
-            out.update({(x0 + i, y): int(c, 16) for i, c in enumerate(colours)})
+        for y, x0, colours in LARACHEL_REINS + LARACHEL_ARM[pose]:
+            out.update({(x0 + i, y): int(c, 16) for i, c in enumerate(colours) if c != '.'})
         return out
 
     def dip(depth):
