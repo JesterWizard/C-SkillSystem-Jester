@@ -13,8 +13,12 @@ timing is unchanged.
 
 ## Which units idle
 
-An idle belongs to a battle animation, so any unit drawn with that animation has it (a generic Necromancer moves like
-Lyon).
+Every battle animation that a unit can use idles, except unarmed ones, the Gorgon egg (vanilla `0xDE`, left still)
+and Nuramon's Archsage (custom `0xE1`, whose own standing pose already animates). That covers the classes, monsters,
+third-tier classes and custom character animations. An idle belongs to a battle animation, so any unit drawn with that
+animation has it (a generic Necromancer moves like Lyon).
+
+The first ones were tuned one by one:
 
 | Idle | Animation |
 |---|---|
@@ -37,15 +41,16 @@ Lyon).
 | L'Arachel (Troubadour) | custom `0xD8`, staff |
 
 Everything above the feet (weapon, cape and mount included) rises and sinks as one piece; flyers rise and sink over
-their shadow, and Lyon's robe hem moves with him. All of them blink except the Wyvern Knight, whose face is under the
-helmet. Eirika's Lord idle also closes the right edge of her cape with a dark outline, which vanilla draws in blue.
+their shadow, and robes and hems move down to the floor. Units with a visible eye blink; helmets, hoods and most
+monsters do not. Eirika's Lord idle also closes the right edge of her cape with a dark outline, which vanilla draws in
+blue. The others are the rows of `MORE` in `Tools/banim/idle_anims.py`.
 
-Every other animation keeps its still pose, including a unit's other weapons and unarmed. The custom animations' idles
-need `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's `custom_character_animations`.
+The custom animations' idles need `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's
+`custom_character_animations`.
 
 An idle shows any time the animation holds its standing frame in battle: during a battle quote, and while the unit
-waits for the other side to act. Where an animation stands differently when the foe is further away (Ephraim Lord's
-lance), that pose is still.
+waits for the other side to act. Vanilla `0x01`, `0x05` and `0x4F` (lances) stand differently when the foe is further
+away, and that pose has an idle of its own.
 
 ## Toggles
 
@@ -65,7 +70,7 @@ does not change and older saves load with it ON.
 | File | What it does |
 |---|---|
 | `Tools/banim/idle_anims.py` | Makes each idle's drawings from its standing frame and writes the data |
-| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's sprite sheets, OBJ lists and 12 beats, and `gIdleBattleAnims`, the list of idles (about 50 KB in all, outside the kernel region) |
+| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's sprite sheets, OBJ lists and 12 beats, and `gIdleBattleAnims`, the list of idles (about 320 KB of drawings, outside the kernel region) |
 | `Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c` | Puts the current drawing on screen |
 | `Kernel/Wizardry/BanimSync/Source/BanimMainHook.c` | Calls it while a unit waits on C01 |
 
@@ -75,8 +80,12 @@ battle hangs after a dodge. Instead, the frame command runs again every other ga
 `IdleBattleAnims_Tick` points it (in the RAM copy of the script) at the current drawing. It only does so when the
 command draws a standing frame it has an idle for, or one of that idle's drawings, so no other animation is touched.
 
+A standing frame is matched by its sheet, the offset of its OBJ list and a key of the list's contents, because some
+animations share a sheet and offset but draw different things. Each drawing's OBJ list has a pointer to its idle's
+beats in the word before it, so only the first tick of a wait searches the list of idles.
+
 A loop is 12 beats of 6 game frames (1.2 seconds), made of 3 or 4 different drawings. An
-idle takes about 1.7 to 2.4 KB of ROM; the big mounts more (the Wyvern Knight about 8.6 KB).
+idle takes about 2 KB of ROM for a foot unit; the big mounts and monsters take more (the Wyvern Knight about 8.6 KB).
 
 ## Changing the motion
 
@@ -96,8 +105,10 @@ beats changes, change `IDLE_ANIM_BEATS` in `include/constants/idle-battle-anims.
 
 ## Adding another unit
 
-1. In `Tools/banim/idle_anims.py`, add a line to `IDLES`: the source (`vanilla(id)` or `custom(folder, prefix)`) and
-   the motion, usually `bob(plant_row, blink=shut(x, y))`. Coordinates are from the unit's origin.
+1. In `Tools/banim/idle_anims.py`, add a row to `MORE`: the animation's ID, the first row that stays on the ground,
+   the columns where something reaches below it and still moves, and the eye (or `None`). Coordinates are from the
+   unit's origin. For a motion that needs more than that, add it to `IDLES` instead: the source (`vanilla(id)` or
+   `custom(folder, prefix)`) and usually `bob(plant_row, blink=shut(x, y))`.
 2. Run the generator and build. `IdleBattleAnims.c` reads the list, so no C changes.
 
 The standing mode must be one frame command then `C01`.

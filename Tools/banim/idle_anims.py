@@ -60,8 +60,20 @@ def frame(sheet, oam, off):
     return pixels
 
 
+def list_key(oam, off):
+    """A number for an OBJ list that both sides' lists share (they differ in x and flips): tells apart two animations
+    whose standing frames are at the same offset of the same sheet (IdleBattleAnims.c works it out the same way)"""
+    key = 0
+    while oam[off:off + 4] != b'\x01\0\0\0':
+        attr0, _attr1, attr2, _x, y = struct.unpack_from('<HHHHH', oam, off)
+        for value in (attr0, attr2, y):
+            key = (key * 31 + value) & 0xFFFFFFFF
+        off += 12
+    return key
+
+
 def bob(plant, moving=(), shadow_top=12, outline_moves=True, feet=(), backfill=False,
-        outline=(), blink=None):
+        outline=(), still=None, blink=None):
     """Motion: everything moves up and sinks as one piece over planted feet, so nothing moves against anything else and
     no gap can open.
 
@@ -71,6 +83,7 @@ def bob(plant, moving=(), shadow_top=12, outline_moves=True, feet=(), backfill=F
     outline_moves  whether those dark pixels also move (they are the thing's outline as well)
     feet        (first x, last x, first y) areas inside those columns that stay on the ground all the same, in front
     backfill    where something lifts off the rows from shadow_top down, the shadow shows
+    still       (first x, last x) columns that don't move at all (a ballista beside its archer)
     outline     bare places beside the sprite that get the dark outline colour, where its frame lacks one
     blink       {(x, y): colour} painted over the standing frame for the blink
     """
@@ -81,7 +94,9 @@ def bob(plant, moving=(), shadow_top=12, outline_moves=True, feet=(), backfill=F
         shadow = collections.Counter(v for (x, y), v in stand.items() if y >= low - 2).most_common(1)[0][0]
         ground, body = {}, {}
         for (x, y), v in stand.items():
-            if y < plant:
+            if still and still[0] <= x <= still[1]:
+                ground[(x, y)] = v
+            elif y < plant:
                 body[(x, y)] = v
             elif not any(first <= x <= last for first, last in moving) or any(
                     first <= x <= last and y >= top for first, last, top in feet):
@@ -130,12 +145,14 @@ def vanilla(anim_id):
         raw = R.lz77_decompress(rom, script_p - R.ROM_BASE)
         words = struct.unpack('<%dI' % (len(raw) // 4), raw)
         oam = R.lz77_decompress(rom, oam_r_p - R.ROM_BASE)
+        left = R.lz77_decompress(rom, R.read_entry(rom, anim_id)[3] - R.ROM_BASE)
         out = {}
         for mode in STAND_MODES:
             first = struct.unpack_from('<I', rom, modes_p - R.ROM_BASE + 4 * mode)[0] // 4
             assert words[first] >> 24 == 0x86
             sheet, off = words[first + 1], words[first + 2]
-            out[mode] = ('WORD 0x%08X' % sheet, off, frame(R.read_sheet(rom, sheet), oam, off))
+            assert list_key(oam, off) == list_key(left, off), (anim_id, mode)
+            out[mode] = ('WORD 0x%08X' % sheet, off, frame(R.read_sheet(rom, sheet), oam, off), list_key(oam, off))
         return out
 
     return source
@@ -172,7 +189,7 @@ def custom(folder, prefix):
             assert words[first] >> 24 == 0x86
             number, off = words[first + 1], words[first + 2]
             sheet = huff_unpack(load('trees.bin'), load('sheet_%d.huff' % number))
-            out[mode] = ('POIN %s_Sheet%d' % (prefix, number), off, frame(sheet, oam, off))
+            out[mode] = ('POIN %s_Sheet%d' % (prefix, number), off, frame(sheet, oam, off), list_key(oam, off))
         return out
 
     return source
@@ -250,6 +267,114 @@ def place(used, objs):
     return spots
 
 
+# The other sprites' motions. Each row: animation ID, the first planted row, the columns where something reaches
+# below it and still moves, and the eye: (x, y) of the upper pixel of its dark column, (x, y, 1) for an eye one pixel
+# tall, or None where no eye shows (helmets, hoods, monsters).
+FOOT, HORSE, WYVERN = 10, 8, 9
+ALL = ((-99, 99),)
+L, R_ = -99, 99
+MORE = (
+    (0x05, HORSE, (), (7, -29)), (0x0B, FOOT, (), (-4, -14, 1)), (0x0D, FOOT, (), (2, -16, 1)),
+    (0x0E, FOOT, (), (5, -13)), (0x11, FOOT, ((13, R_),), (1, -12)), (0x13, FOOT, ((13, R_),), (1, -10)),
+    (0x15, FOOT, ((9, R_),), (2, -14)), (0x17, FOOT, ((9, R_),), (2, -12)), (0x19, FOOT, (), (-1, -14, 1)),
+    (0x1A, FOOT, (), (0, -14, 1)), (0x1C, FOOT, ((-10, 13),), (1, -17)), (0x1D, FOOT, ((-10, 0),), (1, -17)),
+    (0x1E, FOOT, ((6, R_),), (2, -17)), (0x20, FOOT, ((L, -7),), (2, -12)), (0x21, FOOT, (), (1, -14, 1)),
+    (0x23, FOOT, (), None), (0x24, FOOT, (), None), (0x26, FOOT, (), (1, -13)), (0x28, FOOT, (), (2, -10)),
+    (0x2A, FOOT, ((L, -7),), (-1, -14)), (0x2C, FOOT, ((L, -7),), (-1, -13)), (0x2E, HORSE, (), (7, -28)),
+    (0x2F, HORSE, (), (2, -27)), (0x31, HORSE, (), (7, -28)), (0x32, HORSE, (), (2, -27)),
+    (0x34, HORSE, (), (5, -27)), (0x35, HORSE, (), (5, -27)), (0x37, HORSE, (), (4, -25, 1)),
+    (0x38, HORSE, (), (4, -25, 1)), (0x3A, HORSE, (), None), (0x3B, HORSE, (), None), (0x3D, HORSE, (), None),
+    (0x3E, HORSE, (), None), (0x40, FOOT, ((L, -10),), None), (0x44, FOOT, (), None),
+    (0x45, FOOT, ((L, -14),), None), (0x46, FOOT, (), None), (0x47, FOOT, (), None), (0x4E, HORSE, (), None),
+    (0x4F, HORSE, (), None), (0x50, HORSE, (), None), (0x51, HORSE, (), None), (0x58, WYVERN, (), None),
+    (0x5C, WYVERN, (), None), (0x5D, WYVERN, (), None), (0x66, WYVERN, (), (-7, -20, 1)),
+    (0x68, WYVERN, (), (-4, -20, 1)), (0x6B, FOOT, (), (-1, -13)), (0x6C, FOOT, (), (-2, -11)),
+    (0x6D, FOOT, (), (-1, -15)), (0x6E, FOOT, (), (-1, -15)), (0x6F, FOOT, (), (-1, -13)),
+    (0x70, FOOT, (), (-1, -13)), (0x71, HORSE, (), (-1, -26)), (0x72, HORSE, (), (0, -26)),
+    (0x73, HORSE, (), (-1, -26)), (0x74, HORSE, (), (0, -26)), (0x75, FOOT, (), None),
+    (0x76, FOOT, (), (-2, -11, 1)), (0x77, FOOT, ALL, None), (0x78, FOOT, ALL, None), (0x79, FOOT, ALL, None),
+    (0x7A, FOOT, ALL, None), (0x7B, FOOT, ALL, None), (0x7C, FOOT, ALL, None), (0x7D, FOOT, (), (0, -14)),
+    (0x7F, FOOT, ALL, (0, -14)), (0x80, FOOT, ALL, (2, -10)), (0x82, FOOT, ALL, (-2, -15)),
+    (0x83, FOOT, ALL, (2, -12, 1)), (0x86, HORSE, (), (-1, -24, 1)), (0x87, HORSE, (), (-1, -24, 1)),
+    (0x88, HORSE, (), (0, -25, 1)), (0x89, FOOT, (), (0, -14)), (0x8B, FOOT, (), (2, -13, 1)),
+    (0x8F, FOOT, (), (3, -13)), (0x93, FOOT, (), (4, -13)), (0x96, FOOT, ((L, -6),), (3, -13)),
+    (0x98, FOOT, ((L, -5),), (5, -13)), (0x9A, FOOT, ((10, R_),), (-3, -11)), (0x9B, FOOT, (), (0, -15, 1)),
+    (0x9E, FOOT, ALL, (1, -14, 1)), (0x9F, FOOT, (), (20, -13)),
+    (0xA0, FOOT, (), None), (0xA2, FOOT, ((L, -9),), None), (0xA3, FOOT, (), None), (0xA5, FOOT, (), None),
+    (0xAC, HORSE, (), None), (0xAE, FOOT, (), None), (0xAF, FOOT, (), None), (0xB1, FOOT, (), None),
+    (0xB2, FOOT, (), None), (0xB3, HORSE, (), None), (0xB4, HORSE, (), None), (0xB8, HORSE, (), None),
+    (0xBA, 11, (), None), (0xBC, FOOT, (), None), (0xBD, WYVERN, ((L, -4),), None), (0xC1, None, (), None),
+    (0xC2, 99, (), None), (0xC9, FOOT, ((42, R_),), None),
+    (0xCD, FOOT, ((L, -2),), (4, -14)), (0xCE, FOOT, ((L, 7),), (12, -14)), (0xCF, FOOT, (), (2, -13, 1)),
+    (0xD0, FOOT, (), (6, -13)), (0xD1, FOOT, (), (5, -14)), (0xD4, FOOT, (), (0, -13)),
+    (0xD5, FOOT, ((L, -7),), (4, -15)), (0xD6, HORSE, (), (4, -25)), (0xD7, HORSE, (), (5, -27)),
+    (0xDB, FOOT, (), (9, -15, 1)), (0xDC, FOOT, ((8, R_),), (6, -13)), (0xDD, FOOT, ((L, -6),), None),
+    (0xDF, FOOT, (), (2, -16)), (0xE2, FOOT, ((L, -10),), None), (0xE3, FOOT, (), (5, -13)),
+)
+# Left still: 0xDE (the gorgon egg), and 0xE1 (the Nuramon Archsage), whose standing mode already animates
+ROBED = {0x77, 0x78, 0x79, 0x7A, 0x7B, 0x7C, 0x7F, 0x80, 0x82, 0x83, 0x9E}
+
+
+def custom_files():
+    """{animation ID: (folder, prefix)} of the repo's custom animations, from their installer"""
+    with open(os.path.join(ANIMS_DIR, 'BattleAnims.event')) as f:
+        text = f.read()
+    ids = {name: int(value, 16) for name, value in re.findall(r'#define (BANIM_\w+)\s+(0x[0-9A-Fa-f]+)', text)}
+    out = {}
+    for path, name in re.findall(r'#include "([\w/]+)\.event"\s*\nPUSH\s*\nBanimEntry\((BANIM_\w+)\)', text):
+        folder, prefix = os.path.split(path)
+        out[ids[name]] = (folder, prefix)
+    return out
+
+
+def source_of(anim_id):
+    return vanilla(anim_id) if anim_id <= 0xC9 else custom(*custom_files()[anim_id])
+
+
+def motion_of(anim_id, plant, moving, eye):
+    """A row of MORE as a motion"""
+    def beats(stand):
+        args = {'shadow_top': 12, 'outline_moves': False}
+        first = plant
+        if first is None:  # no shadow: only the very bottom stays (the Draco Zombie's neck)
+            first = max(y for _, y in stand) - 1
+        blink = None
+        if eye:
+            x, y = eye[0], eye[1]
+            if len(eye) == 3:
+                blink = {(x - 1, y): 15, (x, y): 15}
+            else:
+                around = collections.Counter(stand.get((x + i, y + j)) for i in (-2, -1, 1) for j in (-1, 0, 1, 2))
+                skins = [c for c, _ in around.most_common() if c in (2, 3, 4)]
+                blink = shut(x, y, skin=3 if 3 in skins or not skins else skins[0])
+            blink = {spot: colour for spot, colour in blink.items() if spot in stand}
+        if anim_id in ROBED:
+            args.update(backfill=True, outline_moves=True)
+        still = (L, 12) if anim_id == 0x9F else None
+        return bob(first, moving, blink=blink, still=still, **args)(stand)
+
+    return beats
+
+
+IDLES += tuple(('Anim%02X' % i, source_of(i), motion_of(i, plant, moving, eye), CUSTOM if i > 0xC9 else None)
+               for i, plant, moving, eye in MORE)
+
+
+def far(anim_id):
+    """The stance a lance takes when the foe is further away, where it differs from the standing one"""
+    def source(rom):
+        return {STAND_MODES[0]: vanilla(anim_id)(rom)[STAND_MODES[-1]]}
+
+    return source
+
+
+IDLES += (
+    ('Anim01Far', far(0x01), bob(10, ((-99, -12),), outline_moves=False, blink=shut(2, -15)), None),
+    ('Anim05Far', far(0x05), bob(8, outline_moves=False, blink=shut(7, -29)), None),
+    ('Anim4FFar', far(0x4F), bob(8, outline_moves=False), None),
+)
+
+
 def build_idle(name, beats, files, ea):
     """Adds an idle's sheets, OBJ lists and beat table to files and ea; returns (drawings, sheets)."""
     prefix = '%sIdle' % name
@@ -293,7 +418,9 @@ def build_idle(name, beats, files, ea):
     for i, (left, right) in enumerate(obj_lists):
         for side, data in (('l', left), ('r', right)):
             files['%s_oam_%d_%s.bin' % (low, i, side)] = data
-            ea += ['ALIGN 4', '%s_Oam%d%s:' % (prefix, i, side.upper()), '#incbin "%s_oam_%d_%s.bin"' % (low, i, side)]
+            # The word before each list finds its idle's beats from a frame that already draws it
+            ea += ['ALIGN 4', 'POIN %s_Beats' % prefix, '%s_Oam%d%s:' % (prefix, i, side.upper()),
+                   '#incbin "%s_oam_%d_%s.bin"' % (low, i, side)]
 
     ea += ['// struct IdleBeat: sheet, left OBJs, right OBJs', 'ALIGN 4', '%s_Beats:' % prefix]
     for drawing in beats:
@@ -310,16 +437,34 @@ def main():
 
     files = {}
     ea = ['// Generated by Tools/banim/idle_anims.py. Do not edit.', '']
-    table = ['// struct IdleBattleAnim: the standing frame the idle replaces (sheet, OBJ list offset), its beats. A null',
+    table = ['// struct IdleBattleAnim: the standing frame the idle replaces (sheet, OBJ list offset and key), its beats. A null',
              '// sheet ends the list', 'ALIGN 4', 'gIdleBattleAnims:']
+    # Every animation's standing frames: the same picture can stand in several (a second weapon, the far-away stance)
+    stances = []
+    for anim_id in list(range(1, 0xCA)) + sorted(custom_files()):
+        try:
+            modes = source_of(anim_id)(rom)
+        except (AssertionError, ValueError, IndexError, struct.error):
+            continue  # vanilla's unused and odd ones
+        stances += [(anim_id > 0xC9,) + mode for mode in modes.values()]
+
+    claimed = {}
+    custom_entries = []
     for name, source, motion, needs in IDLES:
         modes = source(rom)
-        stand_line, stand_off, stand = modes[STAND_MODES[0]]
-        # The other standing modes get the idle too where they show the same picture
+        stand = modes[STAND_MODES[0]][2]
         entries = []
-        for line, off, pixels in modes.values():
-            entry = '%s; WORD 0x%X; POIN %sIdle_Beats' % (line, off, name)
-            if pixels == stand and entry not in entries:
+        for is_custom, line, off, pixels, key in stances:
+            if pixels != stand:
+                continue
+            if (line, off, key) in claimed:
+                assert claimed[line, off, key][1] == stand, ('cannot tell apart', name, claimed[line, off, key][0])
+                continue
+            claimed[line, off, key] = name, stand
+            entry = '%s; WORD 0x%X 0x%08X; POIN %sIdle_Beats' % (line, off, key, name)
+            if is_custom and not needs:
+                custom_entries.append(entry)
+            else:
                 entries.append(entry)
         part = []
         before = sum(len(d) for d in files.values())
@@ -331,7 +476,10 @@ def main():
         table += entries
         print('%s: %d drawings on %d sheets; %d bytes in the ROM' % (
             name, drawings, sheets, sum(len(d) for d in files.values()) - before + 12 + 12 * len(CHEST)))
-    files['IdleBattleAnimData.event'] = ('\n'.join(ea + table + ['WORD 0 0 0']) + '\n').encode('ascii')
+    if custom_entries:
+        table += ['#ifdef %s' % CUSTOM] + custom_entries + ['#endif']
+    ea = ea[:2] + ['ALIGN 4', 'gIdleDrawingsStart:'] + ea[2:] + ['gIdleDrawingsEnd:', '']
+    files['IdleBattleAnimData.event'] = ('\n'.join(ea + table + ['WORD 0 0 0 0']) + '\n').encode('ascii')
 
     os.makedirs(out_dir, exist_ok=True)
     for old in os.listdir(out_dir):
