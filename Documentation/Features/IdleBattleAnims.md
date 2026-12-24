@@ -16,11 +16,11 @@ timing is unchanged.
 | Animation | Motion |
 |---|---|
 | Eirika Lord, sword (vanilla `0x03`, `lorf_sw1`) | Breathing, a shallow crouch and a blink, the sword and cape following a moment behind the body |
-| Eirika Great Lord, sword (class `CLASS_EIRIKA_MASTER_LORD`, custom anim `0xD2`, unmounted) | Her whole body and sword rise and sink together over planted feet |
+| Eirika Great Lord, sword (class `CLASS_EIRIKA_MASTER_LORD`, custom anim `0xD2`, unmounted) | Her whole body and sword rise and sink together over planted feet, with a blink |
 
 Every other animation keeps its still pose, including Eirika's unarmed ones. The Great Lord idle belongs to the custom
 animation, so it needs `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's `custom_character_animations`; with
-either off she uses vanilla's mounted sprite, which has no idle. That sprite has no drawn eyes, so she does not blink.
+either off she uses vanilla's mounted sprite, which has no idle.
 
 An idle shows any time the animation holds its standing frame in battle: during a battle quote, and while the unit
 waits for the other side to act.
@@ -53,7 +53,7 @@ battle hangs after a dodge. Instead, the frame command runs again every other ga
 `IdleBattleAnims_Tick` points it (in the RAM copy of the script) at the current drawing. It only does so when the
 command draws a standing frame it has an idle for, or one of that idle's drawings, so no other animation is touched.
 
-A loop is 12 beats of 6 game frames (1.2 seconds). The Lord's uses 10 different drawings (about 4.2 KB of ROM), the Great Lord's 3.
+A loop is 12 beats of 6 game frames (1.2 seconds). The Lord's uses 10 different drawings (about 4.2 KB of ROM), the Great Lord's 4 (about 2.1 KB).
 
 ## Changing the motion
 

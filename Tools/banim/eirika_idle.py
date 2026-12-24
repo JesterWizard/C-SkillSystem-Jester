@@ -32,6 +32,8 @@ CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
 BLINK_BEAT = 5
 ANKLE = 10  # the Great Lord's first row that stays planted
 SHADOW = 8  # the colour of her shadow and outline
+# The Great Lord's one visible eye (white, blue) and what it shows shut: skin, then the lid's shade
+MASTER_LORD_EYE = {(-2, -14): ((7, 1), 6), (-1, -14): ((1,), 5)}
 EYE = ((2, -14), (3, -14))
 SKIN = 3
 OUTLINE_AND_EYE = (15, 5)
@@ -120,8 +122,8 @@ def lord_beats(stand):
 
 def master_lord_beats(stand):
     """Her whole body, sword included, rises and sinks as one piece over planted feet, so nothing inside her moves
-    against anything else and no gap can open. At the ankles the row above the feet repeats when she rises. No blink:
-    the sprite has no drawn eyes."""
+    against anything else and no gap can open. At the ankles the row above the feet repeats when she rises. She blinks
+    on the same beat as the Lord."""
     feet, body = {}, {}
     for (x, y), v in stand.items():
         # The boots and the shadow stay. The blade's tip reaches down beside them and moves with the sword
@@ -129,13 +131,17 @@ def master_lord_beats(stand):
         (feet if planted else body)[(x, y)] = v
 
     out = []
-    for offset in CHEST:
+    for k, offset in enumerate(CHEST):
         drawing = dict(feet)
         drawing.update({(x, y + offset): v for (x, y), v in body.items()})
         if offset < 0:
             for (x, y), v in body.items():
                 if y == ANKLE - 1 and (x, ANKLE) in feet:
                     drawing.setdefault((x, y), v)
+        if k == BLINK_BEAT:
+            for (x, y), (opened, shut) in MASTER_LORD_EYE.items():
+                assert drawing[(x, y + offset)] in opened
+                drawing[(x, y + offset)] = shut
         out.append(drawing)
     return out
 
