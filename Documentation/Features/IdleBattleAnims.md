@@ -13,17 +13,44 @@ timing is unchanged.
 
 ## Which units idle
 
-| Animation | Motion |
-|---|---|
-| Eirika Lord, sword (vanilla `0x03`, `lorf_sw1`) | Breathing, a shallow crouch and a blink, the sword and cape following a moment behind the body |
-| Eirika Great Lord, sword (class `CLASS_EIRIKA_MASTER_LORD`, custom anim `0xD2`, unmounted) | Her whole body and sword rise and sink together over planted feet, with a blink |
+Every battle animation that a unit can use idles, except unarmed ones, the Gorgon egg (vanilla `0xDE`, left still)
+and Nuramon's Archsage (custom `0xE1`, whose own standing pose already animates). That covers the classes, monsters,
+third-tier classes and custom character animations. An idle belongs to a battle animation, so any unit drawn with that
+animation has it (a generic Necromancer moves like Lyon).
 
-Every other animation keeps its still pose, including Eirika's unarmed ones. The Great Lord idle belongs to the custom
-animation, so it needs `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's `custom_character_animations`; with
-either off she uses vanilla's mounted sprite, which has no idle.
+The first ones were tuned one by one:
+
+| Idle | Animation |
+|---|---|
+| Eirika Lord | vanilla `0x03`, sword |
+| Eirika Great Lord | custom `0xD2`, sword, unmounted |
+| Eirika Great Lord, mounted | vanilla `0x08`, sword |
+| Ephraim Lord | vanilla `0x01`, lance |
+| Ephraim Great Lord | custom `0xD3`, lance, unmounted |
+| Ross (Journeyman) | vanilla `0x92`, axe |
+| Ewan (Pupil) | vanilla `0x95`, magic |
+| Amelia (Recruit) | custom `0xCC`, lance |
+| Tethys (Dancer) | vanilla `0x91` |
+| Gerik (Mercenary) | custom `0xCA`, sword |
+| Joshua (Myrmidon) | custom `0xDA`, sword |
+| Lyon (Necromancer) | vanilla `0x9D` |
+| Tana (Pegasus Knight) | custom `0xCB`, lance |
+| Tana (Wyvern Knight) | vanilla `0x62`, lance (she has no custom animation for this class) |
+| Tana (Falcoknight) | vanilla `0x69`, lance (the same) |
+| Myrrh (Manakete) | vanilla `0xC7` |
+| L'Arachel (Troubadour) | custom `0xD8`, staff |
+
+Everything above the feet (weapon, cape and mount included) rises and sinks as one piece; flyers rise and sink over
+their shadow, and robes and hems move down to the floor. Units with a visible eye blink; helmets, hoods and most
+monsters do not. Eirika's Lord idle also closes the right edge of her cape with a dark outline, which vanilla draws in
+blue. The others are the rows of `MORE` in `Tools/banim/idle_anims.py`.
+
+The custom animations' idles need `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's
+`custom_character_animations`.
 
 An idle shows any time the animation holds its standing frame in battle: during a battle quote, and while the unit
-waits for the other side to act.
+waits for the other side to act. Vanilla `0x01`, `0x05` and `0x4F` (lances) stand differently when the foe is further
+away, and that pose has an idle of its own.
 
 ## Toggles
 
@@ -42,8 +69,8 @@ does not change and older saves load with it ON.
 
 | File | What it does |
 |---|---|
-| `Tools/banim/eirika_idle.py` | Makes each idle's drawings from its standing frame and writes the data |
-| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's two sprite sheets, ten OBJ lists and 12 beats, and `gIdleBattleAnims`, the list of idles |
+| `Tools/banim/idle_anims.py` | Makes each idle's drawings from its standing frame and writes the data |
+| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's sprite sheets, OBJ lists and 12 beats, and `gIdleBattleAnims`, the list of idles (about 320 KB of drawings, outside the kernel region) |
 | `Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c` | Puts the current drawing on screen |
 | `Kernel/Wizardry/BanimSync/Source/BanimMainHook.c` | Calls it while a unit waits on C01 |
 
@@ -53,26 +80,35 @@ battle hangs after a dodge. Instead, the frame command runs again every other ga
 `IdleBattleAnims_Tick` points it (in the RAM copy of the script) at the current drawing. It only does so when the
 command draws a standing frame it has an idle for, or one of that idle's drawings, so no other animation is touched.
 
-A loop is 12 beats of 6 game frames (1.2 seconds). The Lord's uses 10 different drawings (about 4.2 KB of ROM), the Great Lord's 4 (about 2.1 KB).
+A standing frame is matched by its sheet, the offset of its OBJ list and a key of the list's contents, because some
+animations share a sheet and offset but draw different things. Each drawing's OBJ list has a pointer to its idle's
+beats in the word before it, so only the first tick of a wait searches the list of idles.
+
+A loop is 12 beats of 6 game frames (1.2 seconds), made of 3 or 4 different drawings. An
+idle takes about 2 KB of ROM for a foot unit; the big mounts and monsters take more (the Wyvern Knight about 8.6 KB).
 
 ## Changing the motion
 
-The drawings are the standing frame cut into parts and moved by one pixel (`part_of` and `lord_beats` for the Lord,
-`master_lord_beats` for the Great Lord). `CHEST` in `Tools/banim/eirika_idle.py` is the chest's height on each beat. Two rules keep it looking right:
+The drawings are the standing frame with pixels moved by one pixel. `CHEST` in `Tools/banim/idle_anims.py` is the
+height on each beat. Each entry in `IDLES` gives a `bob` its numbers: the first row that stays on the ground, the
+columns where a blade, tail or hem reaches below that row and still moves, the feet to leave there, any missing
+outline, and the pixels painted for the blink. The rules that keep it looking right:
 
-- The head moves with the chest. Offsetting them stretches her neck.
-- On a sprite whose sword and shield overlap the body, like the Great Lord's, move the whole body and sword as one
-  piece: parts moving against each other open gaps.
-- Keep the shadow still.
+- Move everything above the feet as one piece. Parts moving against each other (a lagging cape or sword arm) open
+  gaps and pull arms loose.
+- Keep the feet and shadow still.
+- A blink needs a dark lid line, not only skin over the eye.
 - No new colours, and no half-pixel blending: the outline flickers.
 
-After a change, run `python3 Tools/banim/eirika_idle.py` (it needs a clean `fe8.gba`), then build. If the number of
+After a change, run `python3 Tools/banim/idle_anims.py` (it needs a clean `fe8.gba`), then build. If the number of
 beats changes, change `IDLE_ANIM_BEATS` in `include/constants/idle-battle-anims.h` too.
 
 ## Adding another unit
 
-1. In `Tools/banim/eirika_idle.py`, add a source (the standing frame and its sheet's event line) and a beats function,
-   and list them in `IDLES`. A drawing must fit 40x40 pixels, from 20 left of and 22 above the unit's origin.
+1. In `Tools/banim/idle_anims.py`, add a row to `MORE`: the animation's ID, the first row that stays on the ground,
+   the columns where something reaches below it and still moves, and the eye (or `None`). Coordinates are from the
+   unit's origin. For a motion that needs more than that, add it to `IDLES` instead: the source (`vanilla(id)` or
+   `custom(folder, prefix)`) and usually `bob(plant_row, blink=shut(x, y))`.
 2. Run the generator and build. `IdleBattleAnims.c` reads the list, so no C changes.
 
-The standing frame must be at OBJ list offset 0, and the standing mode must be one frame command then `C01`.
+The standing mode must be one frame command then `C01`.

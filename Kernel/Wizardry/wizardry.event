@@ -120,6 +120,10 @@ ALIGN 4
 #endif /* WIZARDRY_TEXT */
 
 #ifdef WIZARDRY_CUSTOM
+
+// Too big for the kernel data region: the idle battle animations' drawings
+ALIGN 4
+#include "IdleBattleAnims/Data/IdleBattleAnimData.event"
 /*
  * Moved out of kernel .text (WIZARDRY_TEXT) to free it: menus, screens and other cold code, all C built with
  * long calls (CONFIG_LONG_CALL), so it runs from anywhere in the ROM at the same speed. First in this block, so their
