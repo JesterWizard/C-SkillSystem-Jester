@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Make the data of Eirika's Lord idle battle animation (Documentation/Features/IdleBattleAnims.md).
+"""Make the data of Eirika's idle battle animations (Documentation/Features/IdleBattleAnims.md).
 
 Usage:
   python3 Tools/banim/eirika_idle.py [ROM] [OUT_DIR]
 
 ROM is a clean FE8U ROM (default fe8.gba); OUT_DIR defaults to Kernel/Wizardry/IdleBattleAnims/Data.
 
-The idle's drawings are made here from the standing frame of vanilla's Eirika Lord sword animation (ID 0x03,
-lorf_sw1) by moving its parts one pixel: no new colours are drawn (the blink paints the eye in the face's skin colour).
-The output is the drawings' sprite sheets, their OBJ lists for both sides, and the table of the loop's beats that
-Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c reads while she stands in battle.
+Each idle's drawings are made here from an animation's standing frame by moving its parts one pixel: no new colours are
+drawn (the Lord's blink paints the eye in the face's skin colour). The idles:
+  Lord         vanilla's Eirika Lord sword animation (ID 0x03, lorf_sw1), read from ROM
+  Master Lord  her custom sword animation (Contents/BattleAnims/Eirika/MasterLord)
+
+The output is the drawings' sprite sheets, their OBJ lists for both sides, the beats of each loop and the list of idles
+that Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c reads while a unit stands in battle.
 """
 import os
 import struct
@@ -19,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gallery'))
 
 import rom_extract as R  # noqa: E402
-from banimpack import lz77_compress_optimal  # noqa: E402
+from banimpack import huff_unpack, lz77_compress_optimal  # noqa: E402
 
 SOURCE_ID = 0x03
 STAND_MODE = 8
@@ -32,7 +35,7 @@ SKIN = 3
 OUTLINE_AND_EYE = (15, 5)
 
 # A drawing is cut into four OBJs covering 40x40 pixels: (x, y, width, height, attr0 shape, attr1 size)
-CELL_X, CELL_Y, CELL = -20, -24, 40
+CELL_X, CELL_Y, CELL = -20, -22, 40
 OBJS = ((0, 0, 32, 32, 0, 2), (32, 0, 8, 32, 2, 1), (0, 32, 32, 8, 1, 1), (32, 32, 8, 8, 0, 0))
 CELLS_PER_SHEET = 6  # 5x5 tiles each, side by side on a 32x8-tile sheet
 END_OAM = struct.pack('<HHHhhH', 1, 0, 0, 0, 0, 0)
@@ -104,7 +107,7 @@ def pose(stand, head, chest, hips, sword, cape, blink):
     return out
 
 
-def idle_beats(stand):
+def lord_beats(stand):
     n = len(CHEST)
     out = []
     for k in range(n):
@@ -113,30 +116,83 @@ def idle_beats(stand):
     return out
 
 
-def main():
-    rom_path = sys.argv[1] if len(sys.argv) > 1 else 'fe8.gba'
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
-    with open(rom_path, 'rb') as f:
-        rom = f.read()
+def master_lord_part(x, y):
+    if x >= 7 and y >= 6:
+        return 'waist'  # the blade's tip, which moves with the hand that holds it
+    if y >= 8:
+        return 'ground'
+    if x >= 10 and y >= -3:
+        return 'cape'
+    if y <= -6 and x > -12:
+        return 'head'
+    return 'waist'  # with the hilt, the arms and the whole blade, so the sword never bends
 
+
+def master_lord_beats(stand):
+    """Head and shoulders lead, the waist and sword follow a beat later and the cape's edge two. No blink: the sprite
+    has no drawn eyes."""
+    n = len(CHEST)
+    parts = {name: {} for name in ('ground', 'cape', 'waist', 'head')}
+    for (x, y), v in stand.items():
+        parts[master_lord_part(x, y)][(x, y)] = v
+    inside = [(x, y) for x, y in stand
+              if all(p in stand for p in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))]
+
+    out = []
+    for k in range(n):
+        offsets = {'ground': 0, 'cape': CHEST[(k - 2) % n], 'waist': CHEST[(k - 1) % n], 'head': CHEST[k]}
+        drawing = {}
+        for name, pixels in parts.items():  # the upper parts are drawn over the lower ones
+            drawing.update({(x, y + offsets[name]): v for (x, y), v in pixels.items()})
+        for p in inside:  # where two parts moved apart, the standing frame shows through
+            drawing.setdefault(p, stand[p])
+        out.append(drawing)
+    return out
+
+
+def lord_source(rom):
+    """(the standing frame, the standing sheet's event line)"""
     modes_p, script_p, oam_r_p = R.read_entry(rom, SOURCE_ID)[:3]
     raw = R.lz77_decompress(rom, script_p - R.ROM_BASE)
     words = struct.unpack('<%dI' % (len(raw) // 4), raw)
-    oam = R.lz77_decompress(rom, oam_r_p - R.ROM_BASE)
     first = struct.unpack_from('<I', rom, modes_p - R.ROM_BASE + 4 * STAND_MODE)[0] // 4
     assert words[first] >> 24 == 0x86
     stand_sheet, stand_oam = words[first + 1], words[first + 2]
     assert stand_oam == 0  # IdleBattleAnims.c tells the standing frame by it
-    stand = frame(R.read_sheet(rom, stand_sheet), oam, stand_oam)
+    stand = frame(R.read_sheet(rom, stand_sheet), R.lz77_decompress(rom, oam_r_p - R.ROM_BASE), stand_oam)
+    return stand, 'WORD 0x%08X' % stand_sheet
 
-    beats = idle_beats(stand)
+
+def master_lord_source(rom):
+    """The same from the repo's custom animation, whose standing frame is at the start of its first sheet and OAM"""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Contents', 'BattleAnims', 'Eirika',
+                        'MasterLord', 'EirikaMasterLordSword_')
+
+    def load(name):
+        with open(base + name, 'rb') as f:
+            return f.read()
+
+    sheet = huff_unpack(load('trees.bin'), load('sheet_1.huff'))
+    stand = frame(sheet, R.lz77_decompress(load('oam_r.lz'), 0), 0)
+    return stand, 'POIN EirikaMasterLordSword_Sheet1'
+
+
+# name, source, beats, the symbol its data needs in the build
+IDLES = (('Lord', lord_source, lord_beats, None),
+         ('MasterLord', master_lord_source, master_lord_beats, 'CONFIG_CUSTOM_BATTLE_ANIMS'))
+
+
+def build_idle(name, beats, files, ea):
+    """Adds an idle's sheets, OBJ lists and beat table to files and ea; returns (drawings, sheets)."""
+    prefix = 'Eirika%sIdle' % name
+    low = {'Lord': 'lord', 'MasterLord': 'master_lord'}[name]
     drawings = []
     for drawing in beats:
         if drawing not in drawings:
             drawings.append(drawing)
 
     sheets = [bytearray(R.SHEET_BYTES) for _ in range((len(drawings) + CELLS_PER_SHEET - 1) // CELLS_PER_SHEET)]
-    obj_lists = {}
+    obj_lists = []
     for i, drawing in enumerate(drawings):
         sheet, cell = divmod(i, CELLS_PER_SHEET)
         column = cell * CELL // 8
@@ -151,33 +207,51 @@ def main():
             right += struct.pack('<HHHhhH', shape << 14, size << 14, tile, CELL_X + dx, CELL_Y + dy, 0)
             left += struct.pack('<HHHhhH', shape << 14, size << 14 | 0x1000, tile,
                                 -(CELL_X + dx) - width, CELL_Y + dy, 0)
-        obj_lists[i] = (left + END_OAM, right + END_OAM)
+        obj_lists.append((left + END_OAM, right + END_OAM))
 
-    files = {'sheet_%d.lz' % i: lz77_compress_optimal(bytes(s)) for i, s in enumerate(sheets, 1)}
-    for i, (left, right) in obj_lists.items():
-        files['oam_%d_l.bin' % i] = left
-        files['oam_%d_r.bin' % i] = right
+    for i, s in enumerate(sheets, 1):
+        files['%s_sheet_%d.lz' % (low, i)] = lz77_compress_optimal(bytes(s))
+        ea += ['ALIGN 4', '%s_Sheet%d:' % (prefix, i), '#incbin "%s_sheet_%d.lz"' % (low, i)]
+    for i, (left, right) in enumerate(obj_lists):
+        for side, data in (('l', left), ('r', right)):
+            files['%s_oam_%d_%s.bin' % (low, i, side)] = data
+            ea += ['ALIGN 4', '%s_Oam%d%s:' % (prefix, i, side.upper()), '#incbin "%s_oam_%d_%s.bin"' % (low, i, side)]
 
-    ea = ['// Generated by Tools/banim/eirika_idle.py from vanilla animation 0x%02X. Do not edit.' % SOURCE_ID, '']
-    for i in range(1, len(sheets) + 1):
-        ea += ['ALIGN 4', 'EirikaIdle_Sheet%d:' % i, '#incbin "sheet_%d.lz"' % i]
-    for i in obj_lists:
-        for side in 'lr':
-            ea += ['ALIGN 4', 'EirikaIdle_Oam%d%s:' % (i, side.upper()), '#incbin "oam_%d_%s.bin"' % (i, side)]
-    ea += ['', '// Vanilla\'s standing sheet: the frame the idle replaces', 'ALIGN 4', 'gpEirikaIdleStandSheet:',
-           'WORD 0x%08X' % stand_sheet, '', '// struct EirikaIdleBeat: sheet, left OBJs, right OBJs', 'ALIGN 4',
-           'gEirikaIdleBeats:']
+    ea += ['// struct IdleBeat: sheet, left OBJs, right OBJs', 'ALIGN 4', '%s_Beats:' % prefix]
     for drawing in beats:
         i = drawings.index(drawing)
-        ea.append('POIN EirikaIdle_Sheet%d EirikaIdle_Oam%dL EirikaIdle_Oam%dR' % (i // CELLS_PER_SHEET + 1, i, i))
-    files['EirikaIdleData.event'] = ('\n'.join(ea) + '\n').encode('ascii')
+        ea.append('POIN %s_Sheet%d %s_Oam%dL %s_Oam%dR' % (prefix, i // CELLS_PER_SHEET + 1, prefix, i, prefix, i))
+    return len(drawings), len(sheets)
+
+
+def main():
+    rom_path = sys.argv[1] if len(sys.argv) > 1 else 'fe8.gba'
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('Kernel', 'Wizardry', 'IdleBattleAnims', 'Data')
+    with open(rom_path, 'rb') as f:
+        rom = f.read()
+
+    files = {}
+    ea = ['// Generated by Tools/banim/eirika_idle.py. Do not edit.', '']
+    table = ['// struct IdleBattleAnim: the standing sheet the idle replaces, its beats. A null sheet ends the list',
+             'ALIGN 4', 'gIdleBattleAnims:']
+    for name, source, beats, needs in IDLES:
+        stand, stand_line = source(rom)
+        part, entry = [], [stand_line, 'POIN Eirika%sIdle_Beats' % name]
+        before = sum(len(d) for d in files.values())
+        drawings, sheets = build_idle(name, beats(stand), files, part)
+        if needs:
+            part = ['#ifdef %s' % needs] + part + ['#endif']
+            entry = ['#ifdef %s' % needs] + entry + ['#endif']
+        ea += part + ['']
+        table += entry
+        print('%s: %d drawings on %d sheets; %d bytes in the ROM' % (
+            name, drawings, sheets, sum(len(d) for d in files.values()) - before + 8 + 12 * len(CHEST)))
+    files['IdleBattleAnimData.event'] = ('\n'.join(ea + table + ['WORD 0 0']) + '\n').encode('ascii')
 
     os.makedirs(out_dir, exist_ok=True)
     for name, data in files.items():
         with open(os.path.join(out_dir, name), 'wb') as f:
             f.write(data)
-    size = sum(len(d) for n, d in files.items() if not n.endswith('.event')) + 4 + 12 * len(beats)
-    print('%d drawings on %d sheets, %d beats; %d bytes in the ROM' % (len(drawings), len(sheets), len(beats), size))
 
 
 if __name__ == '__main__':
