@@ -10,6 +10,10 @@
  * script) at the loop's current drawing. The interpreter then draws it and the battle uploads its sheet as for any
  * frame, and the battle's timing is vanilla's.
  *
+ * A standing mode that opens with an intro (Nuramon's Archsage) has no C01: it stops on its last frame at the end of
+ * the script. There the script is moved back one frame command, so that frame, now the idle's drawing, runs again.
+ * (A C01 would replay the whole intro.)
+ *
  * Data: Kernel/Wizardry/IdleBattleAnims/Data (Tools/banim/idle_anims.py). Documentation/Features/IdleBattleAnims.md.
  */
 
@@ -35,6 +39,9 @@ struct BanimFrameCommand {
 	const void *sheet;
 	u32 oam_offset;
 };
+
+/* The command that ends a mode's script; the interpreter stays on it */
+#define BANIM_SCRIPT_END 0x80000000
 
 /* The drawings' OBJ lists all lie between these; the word before each list points at its idle's beats */
 extern const u8 gIdleDrawingsStart[];
@@ -75,16 +82,20 @@ static const struct IdleBeat *FindBeats(const struct BanimFrameCommand *frame, c
 	return NULL;
 }
 
-/* Called while a unit's front anim waits on C01 (BanimSwitch_HookOnMain) */
+/* Called while a unit's front anim waits on C01 or has reached the end of its script (BanimSwitch_HookOnMain) */
 void IdleBattleAnims_Tick(struct Anim *anim)
 {
 	struct BanimFrameCommand *frame = (struct BanimFrameCommand *)anim->pScrStart;
 	const struct IdleBeat *beats, *beat;
 	const u8 *pool = anim->pSpriteDataPool;
 	bool left = GetAnimPosition(anim) == EKR_POS_L;
+	bool ended = *anim->pScrCurrent == BANIM_SCRIPT_END;
 
 	if (!gpKernelDesignerConfig->idle_battle_anims || gPlaySt.config2.idle_battle_anims_off)
 		return;
+
+	if (ended)
+		frame = (struct BanimFrameCommand *)anim->pScrCurrent - 1;
 
 	beats = FindBeats(frame, pool);
 	if (beats == NULL)
@@ -94,4 +105,7 @@ void IdleBattleAnims_Tick(struct Anim *anim)
 	frame->sheet = beat->sheet;
 	/* The interpreter adds the pool's address back, so the offset may wrap to reach ROM */
 	frame->oam_offset = (const u8 *)(left ? beat->oam_l : beat->oam_r) - pool;
+
+	if (ended)
+		anim->pScrCurrent = (const u32 *)frame;
 }

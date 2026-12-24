@@ -887,6 +887,61 @@ POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 #endif
 
+#ifdef CONFIG_THIRD_TIER_CLASSES
+#ifdef CONFIG_CUSTOM_BATTLE_ANIMS
+ALIGN 4
+ArchsageIdle_Sheet1:
+#incbin "archsage_sheet_1.lz"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam0L:
+#incbin "archsage_oam_0_l.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam0R:
+#incbin "archsage_oam_0_r.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam1L:
+#incbin "archsage_oam_1_l.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam1R:
+#incbin "archsage_oam_1_r.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam2L:
+#incbin "archsage_oam_2_l.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam2R:
+#incbin "archsage_oam_2_r.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam3L:
+#incbin "archsage_oam_3_l.bin"
+ALIGN 4
+POIN ArchsageIdle_Beats
+ArchsageIdle_Oam3R:
+#incbin "archsage_oam_3_r.bin"
+// struct IdleBeat: sheet, left OBJs, right OBJs
+ALIGN 4
+ArchsageIdle_Beats:
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam0L ArchsageIdle_Oam0R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam1L ArchsageIdle_Oam1R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam1L ArchsageIdle_Oam1R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam1L ArchsageIdle_Oam1R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam1L ArchsageIdle_Oam1R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam2L ArchsageIdle_Oam2R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam0L ArchsageIdle_Oam0R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam3L ArchsageIdle_Oam3R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam3L ArchsageIdle_Oam3R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam3L ArchsageIdle_Oam3R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam3L ArchsageIdle_Oam3R
+POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam0L ArchsageIdle_Oam0R
+#endif
+#endif
+
 ALIGN 4
 Anim05Idle_Sheet1:
 #incbin "anim05_sheet_1.lz"
@@ -6346,6 +6401,7 @@ POIN AnimDDIdle_Sheet1 AnimDDIdle_Oam2L AnimDDIdle_Oam2R
 POIN AnimDDIdle_Sheet1 AnimDDIdle_Oam0L AnimDDIdle_Oam0R
 #endif
 
+#ifdef CONFIG_THIRD_TIER_CLASSES
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 ALIGN 4
 AnimDFIdle_Sheet1:
@@ -6398,7 +6454,9 @@ POIN AnimDFIdle_Sheet1 AnimDFIdle_Oam3L AnimDFIdle_Oam3R
 POIN AnimDFIdle_Sheet1 AnimDFIdle_Oam3L AnimDFIdle_Oam3R
 POIN AnimDFIdle_Sheet1 AnimDFIdle_Oam0L AnimDFIdle_Oam0R
 #endif
+#endif
 
+#ifdef CONFIG_THIRD_TIER_CLASSES
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 ALIGN 4
 AnimE2Idle_Sheet1:
@@ -6446,7 +6504,9 @@ POIN AnimE2Idle_Sheet2 AnimE2Idle_Oam2L AnimE2Idle_Oam2R
 POIN AnimE2Idle_Sheet2 AnimE2Idle_Oam2L AnimE2Idle_Oam2R
 POIN AnimE2Idle_Sheet1 AnimE2Idle_Oam0L AnimE2Idle_Oam0R
 #endif
+#endif
 
+#ifdef CONFIG_THIRD_TIER_CLASSES
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 ALIGN 4
 AnimE3Idle_Sheet1:
@@ -6498,6 +6558,7 @@ POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam3L AnimE3Idle_Oam3R
 POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam3L AnimE3Idle_Oam3R
 POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam3L AnimE3Idle_Oam3R
 POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam0L AnimE3Idle_Oam0R
+#endif
 #endif
 
 ALIGN 4
@@ -6685,6 +6746,11 @@ WORD 0x08E45534; WORD 0x0 0xC7D28F70; POIN MyrrhIdle_Beats
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 POIN LArachelTroubadourStaff_Sheet1; WORD 0x0 0xC933BBB4; POIN LarachelIdle_Beats
 #endif
+#ifdef CONFIG_THIRD_TIER_CLASSES
+#ifdef CONFIG_CUSTOM_BATTLE_ANIMS
+POIN ArchsageNuramonMagic_Sheet1; WORD 0x0 0xE8A69A7B; POIN ArchsageIdle_Beats
+#endif
+#endif
 WORD 0x08C0FA74; WORD 0x0 0xB065B5B9; POIN Anim05Idle_Beats
 WORD 0x08C221D4; WORD 0x0 0x3240CF3D; POIN Anim0BIdle_Beats
 WORD 0x08C280D0; WORD 0x0 0xEDCA6C4A; POIN Anim0DIdle_Beats
@@ -6826,14 +6892,20 @@ POIN PhantomAxe_Sheet1; WORD 0x2B8C 0x705646CB; POIN AnimDDIdle_Beats
 POIN PhantomAxe_Sheet1; WORD 0x2BEC 0x705646CB; POIN AnimDDIdle_Beats
 POIN PhantomAxe_Sheet1; WORD 0x2C4C 0x705646CB; POIN AnimDDIdle_Beats
 #endif
+#ifdef CONFIG_THIRD_TIER_CLASSES
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 POIN TruebladeSword_Sheet1; WORD 0x0 0x787342CD; POIN AnimDFIdle_Beats
 #endif
+#endif
+#ifdef CONFIG_THIRD_TIER_CLASSES
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 POIN MarshallLance_Sheet1; WORD 0x0 0x61D84CBF; POIN AnimE2Idle_Beats
 #endif
+#endif
+#ifdef CONFIG_THIRD_TIER_CLASSES
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 POIN TricksterKnife_Sheet1; WORD 0x0 0x6D605FBE; POIN AnimE3Idle_Beats
+#endif
 #endif
 WORD 0x08C0424C; WORD 0x1C44 0x30468B38; POIN Anim01FarIdle_Beats
 WORD 0x08C12940; WORD 0x12E4 0xD00ACF89; POIN Anim05FarIdle_Beats
