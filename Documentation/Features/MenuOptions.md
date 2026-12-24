@@ -86,8 +86,12 @@ is replaced (`KernelLvupReplacesGrowths`: stat points or the timing minigame). `
 
 The Chapter Results row (`GAME_OPTION_CHAPTER_RESULTS`, [Chapter Results](./ChapterResults.md#toggle)) is a plain
 ON/OFF row (ON 112, OFF 135, icon 0x56: a results sheet with an orange seal) backed by
-`gPlaySt.config2.chapter_results_off` (bit 1 of `PLAYST + 0x21`; 0 = ON), the last row. It is hidden when the designer
+`gPlaySt.config2.chapter_results_off` (bit 1 of `PLAYST + 0x21`; 0 = ON). It is hidden when the designer
 config's `chapter_results_screen` is off or `CONFIG_DISTRICT_GUILD` is undefined. `InitPlayConfig` sets it to 0.
+
+The Eirika Idle row (`GAME_OPTION_EIRIKA_IDLE`, [Eirika Idle](./EirikaIdle.md#toggles)) is a plain ON/OFF row (icon
+0x58: a small figure with a sword) backed by `gPlaySt.config2.eirika_idle_off` (bit 5 of `PLAYST + 0x21`; 0 = ON), the
+last row. It is hidden when the designer config's `eirika_idle_anim` is off. `InitPlayConfig` sets it to 0.
 
 ### config2: more Options bits
 
@@ -103,7 +107,9 @@ other offset (`_Static_assert`s in `Kernel/Wizardry/LvupStatBars/Source/LvupStat
 |---|---|---|---|
 | `0x21` | 0 | `lvup_stat_bars_off` | Level-Up Bars (0 = ON) |
 | `0x21` | 1 | `chapter_results_off` | Chapter Results (0 = ON) |
-| `0x21` | 2-7 | `unused_21_2` | free |
+| `0x21` | 2-4 | `stat_style` | Stat Screen |
+| `0x21` | 5 | `eirika_idle_off` | Eirika Idle (0 = ON) |
+| `0x21` | 6-7 | `unused_21_6` | free |
 | `0x22`-`0x2A` | all | `unused_22[9]` | free (72 bits) |
 
 Rules:
@@ -111,7 +117,7 @@ Rules:
   feature that starts off). A new game zeroes the ten bytes (`WriteNewGameSave` in
   `Kernel/Wizardry/SaveData/Source/ModularSaveCore.c`, next to `gPlaySt.playerName[0] = '\0'`), and saves from before
   `config2` hold 0 there (the old name bytes were never written in a normal game).
-- Take a bit from `unused_21_2` (shrink it) or a byte of `unused_22` (shrink the array) so the struct stays 10 bytes;
+- Take a bit from `unused_21_6` (shrink it) or a byte of `unused_22` (shrink the array) so the struct stays 10 bytes;
   the `_Static_assert`s fail the build otherwise.
 - Wire the row as above: `GAME_OPTION_*` in `uiconfig.h`, `gGameOptionsUiOrder_NEW` (size + 1), `gGameOptions_NEW`,
   `SetGameOption`/`GetGameOption` (`gPlaySt.config2.<bit>`), `InitPlayConfig`, `IsGameOptionUiVisible` for its

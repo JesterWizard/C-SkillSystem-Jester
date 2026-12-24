@@ -55,6 +55,7 @@ const u8 gGameOptionsUiOrder_NEW[] = {
     GAME_OPTION_LVUP_STAT_BARS,
     GAME_OPTION_CHAPTER_RESULTS,
     GAME_OPTION_STAT_STYLE,
+    GAME_OPTION_EIRIKA_IDLE,
 };
 
 /* Rows that show only their current value, a name, and left and right go through the values */
@@ -100,6 +101,10 @@ static bool IsGameOptionUiVisible(u8 optionIdx)
         return false;
 #endif
     }
+
+    /* No row when the idle is off in the designer config */
+    if (optionIdx == GAME_OPTION_EIRIKA_IDLE && !gpKernelDesignerConfig->eirika_idle_anim)
+        return false;
 
     return true;
 }
@@ -816,6 +821,20 @@ const struct GameOption gGameOptions_NEW[] =
         .func = GenericOptionChangeHandler,
     },
 
+    [GAME_OPTION_EIRIKA_IDLE] =
+    {
+        .msgId = MSG_MENU_OPTION_EIRIKA_IDLE_TITLE,
+        .selectors =
+        {
+            { MSG_MENU_OPTION_EIRIKA_IDLE_DESC, MSG_MENU_OPTION_ON,  112, 2 },
+            { MSG_MENU_OPTION_EIRIKA_IDLE_DESC, MSG_MENU_OPTION_OFF, 135, 2 },
+            { MSG_000,  MSG_000,  190, 0 },
+            { MSG_000,  MSG_000,  189, 0 },
+        },
+        .icon = 0x58, /* a blue-haired figure holding a sword (Documentation/Features/EirikaIdle.md) */
+        .func = GenericOptionChangeHandler,
+    },
+
     [GAME_OPTION_SHOW_TRUE_2RN] =
     {
         .msgId = MSG_MENU_OPTION_SHOW_TRUE_2RN_TITLE,
@@ -942,6 +961,7 @@ void SetGameOption(u8 index, u8 newValue) {
         case GAME_OPTION_GROWTH_RADAR:                   gPlaySt.config.growth_radar_off = newValue; break;
         case GAME_OPTION_LVUP_STAT_BARS:                 gPlaySt.config2.lvup_stat_bars_off = newValue; break;
         case GAME_OPTION_CHAPTER_RESULTS:                gPlaySt.config2.chapter_results_off = newValue; break;
+        case GAME_OPTION_EIRIKA_IDLE:                    gPlaySt.config2.eirika_idle_off = newValue; break;
         case GAME_OPTION_ACHIEVEMENTS:
             if (gpKernelDesignerConfig->vesly_achievements != true) {
                 gPlaySt.config.achievements = 1; /* OFF */
@@ -1016,6 +1036,7 @@ u8 GetGameOption(u8 index) {
         case GAME_OPTION_GROWTH_RADAR:                   return gPlaySt.config.growth_radar_off;
         case GAME_OPTION_LVUP_STAT_BARS:                 return gPlaySt.config2.lvup_stat_bars_off;
         case GAME_OPTION_CHAPTER_RESULTS:                return gPlaySt.config2.chapter_results_off;
+        case GAME_OPTION_EIRIKA_IDLE:                    return gPlaySt.config2.eirika_idle_off;
         case GAME_OPTION_ACHIEVEMENTS:
             if (gpKernelDesignerConfig->vesly_achievements != true)
                 return 1; /* OFF */
@@ -1074,6 +1095,7 @@ void InitPlayConfig(int isDifficult, s8 unk) {
     gPlaySt.config.growth_radar_off = 0; /* the stat screen's Growths page ON (the row is hidden if the designer gate is off) */
     gPlaySt.config2.lvup_stat_bars_off = 0; /* the level-up stat bars ON (config2: PlaySt + 0x21, bit 0) */
     gPlaySt.config2.chapter_results_off = 0; /* the chapter results screen ON (config2: PlaySt + 0x21, bit 1) */
+    gPlaySt.config2.eirika_idle_off = 0; /* Eirika's idle battle animation ON (config2: PlaySt + 0x21, bit 5) */
     /* Menu: 0 = ON. Match designer-config so new games inherit the build default. */
     gPlaySt.config.real_time_battle = gpKernelDesignerConfig->real_time_battle ? 0 : 1;
     gPlaySt.config.real_time_interval = RealtimeBattle_IntervalToOption(gpKernelDesignerConfig->real_time_enemy_interval_frames);

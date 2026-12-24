@@ -276,7 +276,7 @@ Every feature links to its documentation. Click a preview to open it.
   </tr>
   <tr>
     <td align="center" valign="top" width="50%"><a href="./Documentation/Features/PortraitExpressions.md"><img src="./Documentation/Gifs/Portrait_Expressions.gif" alt="Portrait Expressions preview" width="360" /></a><br/><b><a href="./Documentation/Features/PortraitExpressions.md">Portrait Expressions</a></b></td>
-    <td></td>
+    <td align="center" valign="top" width="50%"><a href="./Documentation/Features/EirikaIdle.md"><img src="./Documentation/Gifs/Eirika_Idle.gif" alt="Eirika Idle preview" width="360" /></a><br/><b><a href="./Documentation/Features/EirikaIdle.md">Eirika Idle</a></b></td>
   </tr>
 </table>
 

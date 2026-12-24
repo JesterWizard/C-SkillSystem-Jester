@@ -1625,3 +1625,7 @@ End turn[X]
 Older[X]
 ## MSG_TURNWHEEL_LEFT
  left[X]
+## MSG_MENU_OPTION_EIRIKA_IDLE_TITLE
+Eirika Idle[X]
+## MSG_MENU_OPTION_EIRIKA_IDLE_DESC
+Eirika moves while she waits in battle[X]

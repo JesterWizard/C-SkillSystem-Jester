@@ -27,6 +27,7 @@ const struct KernelDesigerConfig gKernelDesigerConfig = {
 	.casual_mode = false,
 	.chapter_names = true,
 	.chapter_results_screen = false, // after a cleared story chapter: turns, units, foes, damage, funds, the MVP and a rank S-D (ChapterResults.md)
+	.eirika_idle_anim = true, // Eirika as a Lord idles in battle (EirikaIdle.md)
 	.turnwheel_uses = 3, // rewinds per chapter from the map menu, 0 = off (Turnwheel.md)
 	.chatlog_enabled = true,
 	.chapter_awards = false, // awards screen after a cleared story chapter (Kernel/Wizardry/Guild/Source/ChapterAwards.c)
