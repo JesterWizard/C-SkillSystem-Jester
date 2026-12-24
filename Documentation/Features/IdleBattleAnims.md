@@ -72,7 +72,7 @@ does not change and older saves load with it ON.
 | File | What it does |
 |---|---|
 | `Tools/banim/idle_anims.py` | Makes each idle's drawings from its standing frame and writes the data |
-| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's sprite sheets, OBJ lists and 12 beats, and `gIdleBattleAnims`, the list of idles (about 320 KB of drawings, outside the kernel region) |
+| `Kernel/Wizardry/IdleBattleAnims/Data/` | Generated: each idle's sprite sheets, OBJ lists and beats, and `gIdleBattleAnims`, the list of idles (about 320 KB of drawings, outside the kernel region) |
 | `Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c` | Puts the current drawing on screen |
 | `Kernel/Wizardry/BanimSync/Source/BanimMainHook.c` | Calls it while a unit waits on C01 |
 
@@ -91,8 +91,15 @@ A standing frame is matched by its sheet, the offset of its OBJ list and a key o
 animations share a sheet and offset but draw different things. Each drawing's OBJ list has a pointer to its idle's
 beats in the word before it, so only the first tick of a wait searches the list of idles.
 
-A loop is 12 beats of 6 game frames (1.2 seconds), made of 3 or 4 different drawings. An
+A loop is a list of beats of 6 game frames each: 12 (1.2 seconds) for most idles, made of 3 or 4 different drawings. An
 idle takes about 2 KB of ROM for a foot unit; the big mounts and monsters take more (the Wyvern Knight about 8.6 KB).
+
+## Acted-out idles
+
+L'Arachel as a Troubadour does more than breathe: she reaches out and pats her horse's neck, and later the horse dips
+its head and lifts it again, about every 7 seconds. `larachel()` in `Tools/banim/idle_anims.py` is that loop: a list
+of 69 beats made of 8 drawings. The arm is drawn there as rows of colours (`LARACHEL_ARM`); the head moves down whole
+and the neck bends. The bob-style rules below about moving everything as one piece do not apply to it.
 
 ## Changing the motion
 
@@ -107,8 +114,8 @@ outline, and the pixels painted for the blink. The rules that keep it looking ri
 - A blink needs a dark lid line, not only skin over the eye.
 - No new colours, and no half-pixel blending: the outline flickers.
 
-After a change, run `python3 Tools/banim/idle_anims.py` (it needs a clean `fe8.gba`), then build. If the number of
-beats changes, change `IDLE_ANIM_BEATS` in `include/constants/idle-battle-anims.h` too.
+After a change, run `python3 Tools/banim/idle_anims.py` (it needs a clean `fe8.gba`), then build. Each loop stores its own
+beat count, so a motion may return any number of drawings.
 
 ## Adding another unit
 

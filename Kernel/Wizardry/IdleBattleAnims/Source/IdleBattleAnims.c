@@ -23,11 +23,17 @@ struct IdleBeat {
 	const void *oam_r;
 };
 
+/* An idle: its beats, in order. Most have 12; one that acts something out has more */
+struct IdleLoop {
+	u32 beat_count;
+	struct IdleBeat beats[];
+};
+
 struct IdleBattleAnim {
 	const void *stand_sheet; /* the sheet of the standing frame it replaces */
 	u32 stand_oam; /* that frame's OBJ list offset */
 	u32 stand_key; /* and what its OBJ list holds (ListKey): animations share sheets and offsets */
-	const struct IdleBeat *beats;
+	const struct IdleLoop *loop;
 };
 
 /* Kernel/Wizardry/IdleBattleAnims/Data/IdleBattleAnimData.event; a null sheet ends it */
@@ -43,7 +49,7 @@ struct BanimFrameCommand {
 /* The command that ends a mode's script; the interpreter stays on it */
 #define BANIM_SCRIPT_END 0x80000000
 
-/* The drawings' OBJ lists all lie between these; the word before each list points at its idle's beats */
+/* The drawings' OBJ lists all lie between these; the word before each list points at its idle's loop */
 extern const u8 gIdleDrawingsStart[];
 extern const u8 gIdleDrawingsEnd[];
 
@@ -62,8 +68,8 @@ static u32 ListKey(const u8 *oam)
 	return key;
 }
 
-/* The beats of the idle whose standing frame, or one of whose drawings, the command draws */
-static const struct IdleBeat *FindBeats(const struct BanimFrameCommand *frame, const u8 *pool)
+/* The loop of the idle whose standing frame, or one of whose drawings, the command draws */
+static const struct IdleLoop *FindLoop(const struct BanimFrameCommand *frame, const u8 *pool)
 {
 	const u8 *oam = pool + frame->oam_offset;
 	const struct IdleBattleAnim *idle;
@@ -72,12 +78,12 @@ static const struct IdleBeat *FindBeats(const struct BanimFrameCommand *frame, c
 		return NULL;
 
 	if (oam > gIdleDrawingsStart && oam < gIdleDrawingsEnd)
-		return ((const struct IdleBeat *const *)oam)[-1];
+		return ((const struct IdleLoop *const *)oam)[-1];
 
 	for (idle = gIdleBattleAnims; idle->stand_sheet != NULL; idle++)
 		if (frame->sheet == idle->stand_sheet && frame->oam_offset == idle->stand_oam &&
 		    ListKey(oam) == idle->stand_key)
-			return idle->beats;
+			return idle->loop;
 
 	return NULL;
 }
@@ -86,7 +92,8 @@ static const struct IdleBeat *FindBeats(const struct BanimFrameCommand *frame, c
 void IdleBattleAnims_Tick(struct Anim *anim)
 {
 	struct BanimFrameCommand *frame = (struct BanimFrameCommand *)anim->pScrStart;
-	const struct IdleBeat *beats, *beat;
+	const struct IdleLoop *loop;
+	const struct IdleBeat *beat;
 	const u8 *pool = anim->pSpriteDataPool;
 	bool left = GetAnimPosition(anim) == EKR_POS_L;
 	bool ended = *anim->pScrCurrent == BANIM_SCRIPT_END;
@@ -97,11 +104,11 @@ void IdleBattleAnims_Tick(struct Anim *anim)
 	if (ended)
 		frame = (struct BanimFrameCommand *)anim->pScrCurrent - 1;
 
-	beats = FindBeats(frame, pool);
-	if (beats == NULL)
+	loop = FindLoop(frame, pool);
+	if (loop == NULL)
 		return;
 
-	beat = &beats[DivRem(Div(GetGameClock(), IDLE_ANIM_BEAT_TICKS), IDLE_ANIM_BEATS)];
+	beat = &loop->beats[DivRem(Div(GetGameClock(), IDLE_ANIM_BEAT_TICKS), loop->beat_count)];
 	frame->sheet = beat->sheet;
 	/* The interpreter adds the pool's address back, so the offset may wrap to reach ROM */
 	frame->oam_offset = (const u8 *)(left ? beat->oam_l : beat->oam_r) - pool;

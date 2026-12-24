@@ -211,6 +211,43 @@ THIRD_TIER_IDLES = ('AnimDF', 'AnimE2', 'AnimE3', 'Archsage')
 # Vanilla leaves the right edge of Eirika's cape in blue: the idle closes it with the dark outline
 EIRIKA_CAPE_EDGE = ((15, -1), (15, 0), (16, 1), (16, 2), (16, 3), (16, 4), (16, 5))
 
+# L'Arachel pats her horse, and later it dips its head. Her free arm, drawn reaching for the mane: rows of
+# (y, first x, colours in hex) painted over the standing frame
+LARACHEL_ARM = {
+    'mid': [(-19, -5, '333'), (-18, -6, '366b3'), (-17, -6, '3766de3'), (-16, -5, '333d1de'), (-15, -2, '311d'),
+            (-14, -1, '33')],
+    'down': [(-21, -8, '333'), (-20, -9, '366b3333'), (-19, -9, '3766dede33'), (-18, -8, '3331dddede'),
+             (-17, -5, '3311dde'), (-16, -2, '3311')],
+    'up': [(-23, -8, '333'), (-22, -9, '366b3'), (-21, -9, '3766d33'), (-20, -8, '333dede33'), (-19, -5, '31dddde3'),
+           (-18, -3, '311dde'), (-17, -1, '3311'), (-16, 0, '33')],
+}
+
+
+def larachel(stand):
+    """L'Arachel's loop: still, a pat on the horse's neck, still, the horse's head down and up again"""
+    def arm(pose):
+        out = dict(stand)
+        for y, x0, colours in LARACHEL_ARM[pose]:
+            out.update({(x0 + i, y): int(c, 16) for i, c in enumerate(colours)})
+        return out
+
+    def dip(depth):
+        # the head moves down whole, and the neck bends between it and the rider
+        head = {(x, y): v for (x, y), v in stand.items() if (x <= -1 and y <= -6) or (x <= -12 and y <= -4)}
+        out = {spot: v for spot, v in stand.items() if spot not in head}
+        moved = {(x, y + (depth if x <= -8 else (depth * -x + 4) // 8)): v for (x, y), v in head.items()}
+        out.update(moved)
+        for x, y in moved:
+            if (x, y + 1) not in moved and out.get((x, y + 1), 3) != 3:
+                out[(x, y + 1)] = 3
+        return out
+
+    blink = {**stand, **shut(3, -24, line=3, skin=6)}
+    pat = [arm('mid')] + [arm('down')] * 2 + ([arm('up')] * 2 + [arm('down')] * 2) * 3 + [arm('mid')]
+    bow = [dip(2), dip(4)] + [dip(7)] * 14 + [dip(4), dip(2)]
+    return [stand] * 8 + [blink] + [stand] * 4 + pat + [stand] * 8 + bow + [stand] * 6 + [blink] + [stand] * 4
+
+
 # name, source, motion, the symbol its data needs in the build
 IDLES = (
     ('EirikaLord', vanilla(0x03), bob(10, ((-99, -10),), outline_moves=False, outline=EIRIKA_CAPE_EDGE,
@@ -238,8 +275,7 @@ IDLES = (
     ('TanaWyvern', vanilla(0x62), bob(9, ((52, 99),), shadow_top=11), None),
     ('TanaFalco', vanilla(0x69), bob(9, blink={(-5, -20): 14}), None),
     ('Myrrh', vanilla(0xC7), bob(11, blink={(0, -18): 2, (1, -18): 2, (0, -17): 15, (1, -17): 15}), None),
-    ('Larachel', custom('LArachel/Troubadour', 'LArachelTroubadourStaff'),
-     bob(8, blink=shut(3, -24, line=3, skin=6)), CUSTOM),
+    ('Larachel', custom('LArachel/Troubadour', 'LArachelTroubadourStaff'), larachel, CUSTOM),
     # Nuramon's Archsage: his robe's hem moves with him, as the other robes do
     ('Archsage', rest(custom('ThirdTier/ArchsageNuramon', 'ArchsageNuramonMagic')),
      bob(10, ((-99, 99),), feet=((-5, -2, 13), (5, 10, 13)), backfill=True, blink={(4, -14): 2, (5, -14): 2, (4, -13): 15, (5, -13): 15}), CUSTOM),
@@ -437,7 +473,8 @@ def build_idle(name, beats, files, ea):
             ea += ['ALIGN 4', 'POIN %s_Beats' % prefix, '%s_Oam%d%s:' % (prefix, i, side.upper()),
                    '#incbin "%s_oam_%d_%s.bin"' % (low, i, side)]
 
-    ea += ['// struct IdleBeat: sheet, left OBJs, right OBJs', 'ALIGN 4', '%s_Beats:' % prefix]
+    ea += ['// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)', 'ALIGN 4',
+           '%s_Beats:' % prefix, 'WORD %d' % len(beats)]
     for drawing in beats:
         i = drawings.index(drawing)
         ea.append('POIN %s_Sheet%d %s_Oam%dL %s_Oam%dR' % (prefix, sheet_of[i], prefix, i, prefix, i))
@@ -483,14 +520,15 @@ def main():
                 entries.append(entry)
         part = []
         before = sum(len(d) for d in files.values())
-        drawings, sheets = build_idle(name, motion(stand), files, part)
+        beats = motion(stand)
+        drawings, sheets = build_idle(name, beats, files, part)
         for symbol in ((needs,) if needs else ()) + ((THIRD_TIER,) if name in THIRD_TIER_IDLES else ()):
             part = ['#ifdef %s' % symbol] + part + ['#endif']
             entries = ['#ifdef %s' % symbol] + entries + ['#endif']
         ea += part + ['']
         table += entries
         print('%s: %d drawings on %d sheets; %d bytes in the ROM' % (
-            name, drawings, sheets, sum(len(d) for d in files.values()) - before + 12 + 12 * len(CHEST)))
+            name, drawings, sheets, sum(len(d) for d in files.values()) - before + 16 + 12 * len(beats)))
     if custom_entries:
         table += ['#ifdef %s' % CUSTOM] + custom_entries + ['#endif']
     ea = ea[:2] + ['ALIGN 4', 'gIdleDrawingsStart:'] + ea[2:] + ['gIdleDrawingsEnd:', '']

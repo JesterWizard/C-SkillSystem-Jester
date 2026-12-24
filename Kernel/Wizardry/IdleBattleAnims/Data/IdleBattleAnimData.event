@@ -37,9 +37,10 @@ ALIGN 4
 POIN EirikaLordIdle_Beats
 EirikaLordIdle_Oam3R:
 #incbin "eirika_lord_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 EirikaLordIdle_Beats:
+WORD 12
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam0L EirikaLordIdle_Oam0R
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam1L EirikaLordIdle_Oam1R
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam1L EirikaLordIdle_Oam1R
@@ -89,9 +90,10 @@ ALIGN 4
 POIN EirikaGreatLordIdle_Beats
 EirikaGreatLordIdle_Oam3R:
 #incbin "eirika_great_lord_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 EirikaGreatLordIdle_Beats:
+WORD 12
 POIN EirikaGreatLordIdle_Sheet1 EirikaGreatLordIdle_Oam0L EirikaGreatLordIdle_Oam0R
 POIN EirikaGreatLordIdle_Sheet1 EirikaGreatLordIdle_Oam1L EirikaGreatLordIdle_Oam1R
 POIN EirikaGreatLordIdle_Sheet1 EirikaGreatLordIdle_Oam1L EirikaGreatLordIdle_Oam1R
@@ -141,9 +143,10 @@ ALIGN 4
 POIN EirikaHorseIdle_Beats
 EirikaHorseIdle_Oam3R:
 #incbin "eirika_horse_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 EirikaHorseIdle_Beats:
+WORD 12
 POIN EirikaHorseIdle_Sheet1 EirikaHorseIdle_Oam0L EirikaHorseIdle_Oam0R
 POIN EirikaHorseIdle_Sheet1 EirikaHorseIdle_Oam1L EirikaHorseIdle_Oam1R
 POIN EirikaHorseIdle_Sheet1 EirikaHorseIdle_Oam1L EirikaHorseIdle_Oam1R
@@ -192,9 +195,10 @@ ALIGN 4
 POIN EphraimLordIdle_Beats
 EphraimLordIdle_Oam3R:
 #incbin "ephraim_lord_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 EphraimLordIdle_Beats:
+WORD 12
 POIN EphraimLordIdle_Sheet1 EphraimLordIdle_Oam0L EphraimLordIdle_Oam0R
 POIN EphraimLordIdle_Sheet1 EphraimLordIdle_Oam1L EphraimLordIdle_Oam1R
 POIN EphraimLordIdle_Sheet1 EphraimLordIdle_Oam1L EphraimLordIdle_Oam1R
@@ -244,9 +248,10 @@ ALIGN 4
 POIN EphraimGreatLordIdle_Beats
 EphraimGreatLordIdle_Oam3R:
 #incbin "ephraim_great_lord_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 EphraimGreatLordIdle_Beats:
+WORD 12
 POIN EphraimGreatLordIdle_Sheet1 EphraimGreatLordIdle_Oam0L EphraimGreatLordIdle_Oam0R
 POIN EphraimGreatLordIdle_Sheet1 EphraimGreatLordIdle_Oam1L EphraimGreatLordIdle_Oam1R
 POIN EphraimGreatLordIdle_Sheet1 EphraimGreatLordIdle_Oam1L EphraimGreatLordIdle_Oam1R
@@ -296,9 +301,10 @@ ALIGN 4
 POIN RossIdle_Beats
 RossIdle_Oam3R:
 #incbin "ross_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 RossIdle_Beats:
+WORD 12
 POIN RossIdle_Sheet1 RossIdle_Oam0L RossIdle_Oam0R
 POIN RossIdle_Sheet1 RossIdle_Oam1L RossIdle_Oam1R
 POIN RossIdle_Sheet1 RossIdle_Oam1L RossIdle_Oam1R
@@ -347,9 +353,10 @@ ALIGN 4
 POIN EwanIdle_Beats
 EwanIdle_Oam3R:
 #incbin "ewan_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 EwanIdle_Beats:
+WORD 12
 POIN EwanIdle_Sheet1 EwanIdle_Oam0L EwanIdle_Oam0R
 POIN EwanIdle_Sheet1 EwanIdle_Oam1L EwanIdle_Oam1R
 POIN EwanIdle_Sheet1 EwanIdle_Oam1L EwanIdle_Oam1R
@@ -399,9 +406,10 @@ ALIGN 4
 POIN AmeliaIdle_Beats
 AmeliaIdle_Oam3R:
 #incbin "amelia_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AmeliaIdle_Beats:
+WORD 12
 POIN AmeliaIdle_Sheet1 AmeliaIdle_Oam0L AmeliaIdle_Oam0R
 POIN AmeliaIdle_Sheet1 AmeliaIdle_Oam1L AmeliaIdle_Oam1R
 POIN AmeliaIdle_Sheet1 AmeliaIdle_Oam1L AmeliaIdle_Oam1R
@@ -451,9 +459,10 @@ ALIGN 4
 POIN TethysIdle_Beats
 TethysIdle_Oam3R:
 #incbin "tethys_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 TethysIdle_Beats:
+WORD 12
 POIN TethysIdle_Sheet1 TethysIdle_Oam0L TethysIdle_Oam0R
 POIN TethysIdle_Sheet1 TethysIdle_Oam1L TethysIdle_Oam1R
 POIN TethysIdle_Sheet1 TethysIdle_Oam1L TethysIdle_Oam1R
@@ -503,9 +512,10 @@ ALIGN 4
 POIN GerikIdle_Beats
 GerikIdle_Oam3R:
 #incbin "gerik_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 GerikIdle_Beats:
+WORD 12
 POIN GerikIdle_Sheet1 GerikIdle_Oam0L GerikIdle_Oam0R
 POIN GerikIdle_Sheet1 GerikIdle_Oam1L GerikIdle_Oam1R
 POIN GerikIdle_Sheet1 GerikIdle_Oam1L GerikIdle_Oam1R
@@ -556,9 +566,10 @@ ALIGN 4
 POIN JoshuaIdle_Beats
 JoshuaIdle_Oam3R:
 #incbin "joshua_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 JoshuaIdle_Beats:
+WORD 12
 POIN JoshuaIdle_Sheet1 JoshuaIdle_Oam0L JoshuaIdle_Oam0R
 POIN JoshuaIdle_Sheet1 JoshuaIdle_Oam1L JoshuaIdle_Oam1R
 POIN JoshuaIdle_Sheet1 JoshuaIdle_Oam1L JoshuaIdle_Oam1R
@@ -608,9 +619,10 @@ ALIGN 4
 POIN LyonIdle_Beats
 LyonIdle_Oam3R:
 #incbin "lyon_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 LyonIdle_Beats:
+WORD 12
 POIN LyonIdle_Sheet1 LyonIdle_Oam0L LyonIdle_Oam0R
 POIN LyonIdle_Sheet1 LyonIdle_Oam1L LyonIdle_Oam1R
 POIN LyonIdle_Sheet1 LyonIdle_Oam1L LyonIdle_Oam1R
@@ -663,9 +675,10 @@ ALIGN 4
 POIN TanaPegasusIdle_Beats
 TanaPegasusIdle_Oam3R:
 #incbin "tana_pegasus_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 TanaPegasusIdle_Beats:
+WORD 12
 POIN TanaPegasusIdle_Sheet1 TanaPegasusIdle_Oam0L TanaPegasusIdle_Oam0R
 POIN TanaPegasusIdle_Sheet1 TanaPegasusIdle_Oam1L TanaPegasusIdle_Oam1R
 POIN TanaPegasusIdle_Sheet1 TanaPegasusIdle_Oam1L TanaPegasusIdle_Oam1R
@@ -713,9 +726,10 @@ ALIGN 4
 POIN TanaWyvernIdle_Beats
 TanaWyvernIdle_Oam2R:
 #incbin "tana_wyvern_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 TanaWyvernIdle_Beats:
+WORD 12
 POIN TanaWyvernIdle_Sheet1 TanaWyvernIdle_Oam0L TanaWyvernIdle_Oam0R
 POIN TanaWyvernIdle_Sheet2 TanaWyvernIdle_Oam1L TanaWyvernIdle_Oam1R
 POIN TanaWyvernIdle_Sheet2 TanaWyvernIdle_Oam1L TanaWyvernIdle_Oam1R
@@ -767,9 +781,10 @@ ALIGN 4
 POIN TanaFalcoIdle_Beats
 TanaFalcoIdle_Oam3R:
 #incbin "tana_falco_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 TanaFalcoIdle_Beats:
+WORD 12
 POIN TanaFalcoIdle_Sheet1 TanaFalcoIdle_Oam0L TanaFalcoIdle_Oam0R
 POIN TanaFalcoIdle_Sheet1 TanaFalcoIdle_Oam1L TanaFalcoIdle_Oam1R
 POIN TanaFalcoIdle_Sheet1 TanaFalcoIdle_Oam1L TanaFalcoIdle_Oam1R
@@ -818,9 +833,10 @@ ALIGN 4
 POIN MyrrhIdle_Beats
 MyrrhIdle_Oam3R:
 #incbin "myrrh_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 MyrrhIdle_Beats:
+WORD 12
 POIN MyrrhIdle_Sheet1 MyrrhIdle_Oam0L MyrrhIdle_Oam0R
 POIN MyrrhIdle_Sheet1 MyrrhIdle_Oam1L MyrrhIdle_Oam1R
 POIN MyrrhIdle_Sheet1 MyrrhIdle_Oam1L MyrrhIdle_Oam1R
@@ -838,6 +854,9 @@ POIN MyrrhIdle_Sheet1 MyrrhIdle_Oam0L MyrrhIdle_Oam0R
 ALIGN 4
 LarachelIdle_Sheet1:
 #incbin "larachel_sheet_1.lz"
+ALIGN 4
+LarachelIdle_Sheet2:
+#incbin "larachel_sheet_2.lz"
 ALIGN 4
 POIN LarachelIdle_Beats
 LarachelIdle_Oam0L:
@@ -870,20 +889,107 @@ ALIGN 4
 POIN LarachelIdle_Beats
 LarachelIdle_Oam3R:
 #incbin "larachel_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam4L:
+#incbin "larachel_oam_4_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam4R:
+#incbin "larachel_oam_4_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam5L:
+#incbin "larachel_oam_5_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam5R:
+#incbin "larachel_oam_5_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam6L:
+#incbin "larachel_oam_6_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam6R:
+#incbin "larachel_oam_6_r.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam7L:
+#incbin "larachel_oam_7_l.bin"
+ALIGN 4
+POIN LarachelIdle_Beats
+LarachelIdle_Oam7R:
+#incbin "larachel_oam_7_r.bin"
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 LarachelIdle_Beats:
+WORD 66
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam2L LarachelIdle_Oam2R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam4L LarachelIdle_Oam4R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam2L LarachelIdle_Oam2R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
-POIN LarachelIdle_Sheet1 LarachelIdle_Oam3L LarachelIdle_Oam3R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam7L LarachelIdle_Oam7R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam6L LarachelIdle_Oam6R
+POIN LarachelIdle_Sheet2 LarachelIdle_Oam5L LarachelIdle_Oam5R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam1L LarachelIdle_Oam1R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
+POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 POIN LarachelIdle_Sheet1 LarachelIdle_Oam0L LarachelIdle_Oam0R
 #endif
 
@@ -924,9 +1030,10 @@ ALIGN 4
 POIN ArchsageIdle_Beats
 ArchsageIdle_Oam3R:
 #incbin "archsage_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 ArchsageIdle_Beats:
+WORD 12
 POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam0L ArchsageIdle_Oam0R
 POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam1L ArchsageIdle_Oam1R
 POIN ArchsageIdle_Sheet1 ArchsageIdle_Oam1L ArchsageIdle_Oam1R
@@ -977,9 +1084,10 @@ ALIGN 4
 POIN Anim05Idle_Beats
 Anim05Idle_Oam3R:
 #incbin "anim05_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim05Idle_Beats:
+WORD 12
 POIN Anim05Idle_Sheet1 Anim05Idle_Oam0L Anim05Idle_Oam0R
 POIN Anim05Idle_Sheet1 Anim05Idle_Oam1L Anim05Idle_Oam1R
 POIN Anim05Idle_Sheet1 Anim05Idle_Oam1L Anim05Idle_Oam1R
@@ -1028,9 +1136,10 @@ ALIGN 4
 POIN Anim0BIdle_Beats
 Anim0BIdle_Oam3R:
 #incbin "anim0_b_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim0BIdle_Beats:
+WORD 12
 POIN Anim0BIdle_Sheet1 Anim0BIdle_Oam0L Anim0BIdle_Oam0R
 POIN Anim0BIdle_Sheet1 Anim0BIdle_Oam1L Anim0BIdle_Oam1R
 POIN Anim0BIdle_Sheet1 Anim0BIdle_Oam1L Anim0BIdle_Oam1R
@@ -1079,9 +1188,10 @@ ALIGN 4
 POIN Anim0DIdle_Beats
 Anim0DIdle_Oam3R:
 #incbin "anim0_d_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim0DIdle_Beats:
+WORD 12
 POIN Anim0DIdle_Sheet1 Anim0DIdle_Oam0L Anim0DIdle_Oam0R
 POIN Anim0DIdle_Sheet1 Anim0DIdle_Oam1L Anim0DIdle_Oam1R
 POIN Anim0DIdle_Sheet1 Anim0DIdle_Oam1L Anim0DIdle_Oam1R
@@ -1130,9 +1240,10 @@ ALIGN 4
 POIN Anim0EIdle_Beats
 Anim0EIdle_Oam3R:
 #incbin "anim0_e_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim0EIdle_Beats:
+WORD 12
 POIN Anim0EIdle_Sheet1 Anim0EIdle_Oam0L Anim0EIdle_Oam0R
 POIN Anim0EIdle_Sheet1 Anim0EIdle_Oam1L Anim0EIdle_Oam1R
 POIN Anim0EIdle_Sheet1 Anim0EIdle_Oam1L Anim0EIdle_Oam1R
@@ -1181,9 +1292,10 @@ ALIGN 4
 POIN Anim11Idle_Beats
 Anim11Idle_Oam3R:
 #incbin "anim11_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim11Idle_Beats:
+WORD 12
 POIN Anim11Idle_Sheet1 Anim11Idle_Oam0L Anim11Idle_Oam0R
 POIN Anim11Idle_Sheet1 Anim11Idle_Oam1L Anim11Idle_Oam1R
 POIN Anim11Idle_Sheet1 Anim11Idle_Oam1L Anim11Idle_Oam1R
@@ -1232,9 +1344,10 @@ ALIGN 4
 POIN Anim13Idle_Beats
 Anim13Idle_Oam3R:
 #incbin "anim13_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim13Idle_Beats:
+WORD 12
 POIN Anim13Idle_Sheet1 Anim13Idle_Oam0L Anim13Idle_Oam0R
 POIN Anim13Idle_Sheet1 Anim13Idle_Oam1L Anim13Idle_Oam1R
 POIN Anim13Idle_Sheet1 Anim13Idle_Oam1L Anim13Idle_Oam1R
@@ -1283,9 +1396,10 @@ ALIGN 4
 POIN Anim15Idle_Beats
 Anim15Idle_Oam3R:
 #incbin "anim15_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim15Idle_Beats:
+WORD 12
 POIN Anim15Idle_Sheet1 Anim15Idle_Oam0L Anim15Idle_Oam0R
 POIN Anim15Idle_Sheet1 Anim15Idle_Oam1L Anim15Idle_Oam1R
 POIN Anim15Idle_Sheet1 Anim15Idle_Oam1L Anim15Idle_Oam1R
@@ -1334,9 +1448,10 @@ ALIGN 4
 POIN Anim17Idle_Beats
 Anim17Idle_Oam3R:
 #incbin "anim17_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim17Idle_Beats:
+WORD 12
 POIN Anim17Idle_Sheet1 Anim17Idle_Oam0L Anim17Idle_Oam0R
 POIN Anim17Idle_Sheet1 Anim17Idle_Oam1L Anim17Idle_Oam1R
 POIN Anim17Idle_Sheet1 Anim17Idle_Oam1L Anim17Idle_Oam1R
@@ -1385,9 +1500,10 @@ ALIGN 4
 POIN Anim19Idle_Beats
 Anim19Idle_Oam3R:
 #incbin "anim19_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim19Idle_Beats:
+WORD 12
 POIN Anim19Idle_Sheet1 Anim19Idle_Oam0L Anim19Idle_Oam0R
 POIN Anim19Idle_Sheet1 Anim19Idle_Oam1L Anim19Idle_Oam1R
 POIN Anim19Idle_Sheet1 Anim19Idle_Oam1L Anim19Idle_Oam1R
@@ -1436,9 +1552,10 @@ ALIGN 4
 POIN Anim1AIdle_Beats
 Anim1AIdle_Oam3R:
 #incbin "anim1_a_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim1AIdle_Beats:
+WORD 12
 POIN Anim1AIdle_Sheet1 Anim1AIdle_Oam0L Anim1AIdle_Oam0R
 POIN Anim1AIdle_Sheet1 Anim1AIdle_Oam1L Anim1AIdle_Oam1R
 POIN Anim1AIdle_Sheet1 Anim1AIdle_Oam1L Anim1AIdle_Oam1R
@@ -1487,9 +1604,10 @@ ALIGN 4
 POIN Anim1CIdle_Beats
 Anim1CIdle_Oam3R:
 #incbin "anim1_c_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim1CIdle_Beats:
+WORD 12
 POIN Anim1CIdle_Sheet1 Anim1CIdle_Oam0L Anim1CIdle_Oam0R
 POIN Anim1CIdle_Sheet1 Anim1CIdle_Oam1L Anim1CIdle_Oam1R
 POIN Anim1CIdle_Sheet1 Anim1CIdle_Oam1L Anim1CIdle_Oam1R
@@ -1538,9 +1656,10 @@ ALIGN 4
 POIN Anim1DIdle_Beats
 Anim1DIdle_Oam3R:
 #incbin "anim1_d_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim1DIdle_Beats:
+WORD 12
 POIN Anim1DIdle_Sheet1 Anim1DIdle_Oam0L Anim1DIdle_Oam0R
 POIN Anim1DIdle_Sheet1 Anim1DIdle_Oam1L Anim1DIdle_Oam1R
 POIN Anim1DIdle_Sheet1 Anim1DIdle_Oam1L Anim1DIdle_Oam1R
@@ -1589,9 +1708,10 @@ ALIGN 4
 POIN Anim1EIdle_Beats
 Anim1EIdle_Oam3R:
 #incbin "anim1_e_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim1EIdle_Beats:
+WORD 12
 POIN Anim1EIdle_Sheet1 Anim1EIdle_Oam0L Anim1EIdle_Oam0R
 POIN Anim1EIdle_Sheet1 Anim1EIdle_Oam1L Anim1EIdle_Oam1R
 POIN Anim1EIdle_Sheet1 Anim1EIdle_Oam1L Anim1EIdle_Oam1R
@@ -1640,9 +1760,10 @@ ALIGN 4
 POIN Anim20Idle_Beats
 Anim20Idle_Oam3R:
 #incbin "anim20_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim20Idle_Beats:
+WORD 12
 POIN Anim20Idle_Sheet1 Anim20Idle_Oam0L Anim20Idle_Oam0R
 POIN Anim20Idle_Sheet1 Anim20Idle_Oam1L Anim20Idle_Oam1R
 POIN Anim20Idle_Sheet1 Anim20Idle_Oam1L Anim20Idle_Oam1R
@@ -1691,9 +1812,10 @@ ALIGN 4
 POIN Anim21Idle_Beats
 Anim21Idle_Oam3R:
 #incbin "anim21_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim21Idle_Beats:
+WORD 12
 POIN Anim21Idle_Sheet1 Anim21Idle_Oam0L Anim21Idle_Oam0R
 POIN Anim21Idle_Sheet1 Anim21Idle_Oam1L Anim21Idle_Oam1R
 POIN Anim21Idle_Sheet1 Anim21Idle_Oam1L Anim21Idle_Oam1R
@@ -1734,9 +1856,10 @@ ALIGN 4
 POIN Anim23Idle_Beats
 Anim23Idle_Oam2R:
 #incbin "anim23_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim23Idle_Beats:
+WORD 12
 POIN Anim23Idle_Sheet1 Anim23Idle_Oam0L Anim23Idle_Oam0R
 POIN Anim23Idle_Sheet1 Anim23Idle_Oam1L Anim23Idle_Oam1R
 POIN Anim23Idle_Sheet1 Anim23Idle_Oam1L Anim23Idle_Oam1R
@@ -1777,9 +1900,10 @@ ALIGN 4
 POIN Anim24Idle_Beats
 Anim24Idle_Oam2R:
 #incbin "anim24_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim24Idle_Beats:
+WORD 12
 POIN Anim24Idle_Sheet1 Anim24Idle_Oam0L Anim24Idle_Oam0R
 POIN Anim24Idle_Sheet1 Anim24Idle_Oam1L Anim24Idle_Oam1R
 POIN Anim24Idle_Sheet1 Anim24Idle_Oam1L Anim24Idle_Oam1R
@@ -1828,9 +1952,10 @@ ALIGN 4
 POIN Anim26Idle_Beats
 Anim26Idle_Oam3R:
 #incbin "anim26_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim26Idle_Beats:
+WORD 12
 POIN Anim26Idle_Sheet1 Anim26Idle_Oam0L Anim26Idle_Oam0R
 POIN Anim26Idle_Sheet1 Anim26Idle_Oam1L Anim26Idle_Oam1R
 POIN Anim26Idle_Sheet1 Anim26Idle_Oam1L Anim26Idle_Oam1R
@@ -1879,9 +2004,10 @@ ALIGN 4
 POIN Anim28Idle_Beats
 Anim28Idle_Oam3R:
 #incbin "anim28_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim28Idle_Beats:
+WORD 12
 POIN Anim28Idle_Sheet1 Anim28Idle_Oam0L Anim28Idle_Oam0R
 POIN Anim28Idle_Sheet1 Anim28Idle_Oam1L Anim28Idle_Oam1R
 POIN Anim28Idle_Sheet1 Anim28Idle_Oam1L Anim28Idle_Oam1R
@@ -1930,9 +2056,10 @@ ALIGN 4
 POIN Anim2AIdle_Beats
 Anim2AIdle_Oam3R:
 #incbin "anim2_a_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim2AIdle_Beats:
+WORD 12
 POIN Anim2AIdle_Sheet1 Anim2AIdle_Oam0L Anim2AIdle_Oam0R
 POIN Anim2AIdle_Sheet1 Anim2AIdle_Oam1L Anim2AIdle_Oam1R
 POIN Anim2AIdle_Sheet1 Anim2AIdle_Oam1L Anim2AIdle_Oam1R
@@ -1981,9 +2108,10 @@ ALIGN 4
 POIN Anim2CIdle_Beats
 Anim2CIdle_Oam3R:
 #incbin "anim2_c_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim2CIdle_Beats:
+WORD 12
 POIN Anim2CIdle_Sheet1 Anim2CIdle_Oam0L Anim2CIdle_Oam0R
 POIN Anim2CIdle_Sheet1 Anim2CIdle_Oam1L Anim2CIdle_Oam1R
 POIN Anim2CIdle_Sheet1 Anim2CIdle_Oam1L Anim2CIdle_Oam1R
@@ -2032,9 +2160,10 @@ ALIGN 4
 POIN Anim2EIdle_Beats
 Anim2EIdle_Oam3R:
 #incbin "anim2_e_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim2EIdle_Beats:
+WORD 12
 POIN Anim2EIdle_Sheet1 Anim2EIdle_Oam0L Anim2EIdle_Oam0R
 POIN Anim2EIdle_Sheet1 Anim2EIdle_Oam1L Anim2EIdle_Oam1R
 POIN Anim2EIdle_Sheet1 Anim2EIdle_Oam1L Anim2EIdle_Oam1R
@@ -2083,9 +2212,10 @@ ALIGN 4
 POIN Anim2FIdle_Beats
 Anim2FIdle_Oam3R:
 #incbin "anim2_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim2FIdle_Beats:
+WORD 12
 POIN Anim2FIdle_Sheet1 Anim2FIdle_Oam0L Anim2FIdle_Oam0R
 POIN Anim2FIdle_Sheet1 Anim2FIdle_Oam1L Anim2FIdle_Oam1R
 POIN Anim2FIdle_Sheet1 Anim2FIdle_Oam1L Anim2FIdle_Oam1R
@@ -2134,9 +2264,10 @@ ALIGN 4
 POIN Anim31Idle_Beats
 Anim31Idle_Oam3R:
 #incbin "anim31_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim31Idle_Beats:
+WORD 12
 POIN Anim31Idle_Sheet1 Anim31Idle_Oam0L Anim31Idle_Oam0R
 POIN Anim31Idle_Sheet1 Anim31Idle_Oam1L Anim31Idle_Oam1R
 POIN Anim31Idle_Sheet1 Anim31Idle_Oam1L Anim31Idle_Oam1R
@@ -2185,9 +2316,10 @@ ALIGN 4
 POIN Anim32Idle_Beats
 Anim32Idle_Oam3R:
 #incbin "anim32_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim32Idle_Beats:
+WORD 12
 POIN Anim32Idle_Sheet1 Anim32Idle_Oam0L Anim32Idle_Oam0R
 POIN Anim32Idle_Sheet1 Anim32Idle_Oam1L Anim32Idle_Oam1R
 POIN Anim32Idle_Sheet1 Anim32Idle_Oam1L Anim32Idle_Oam1R
@@ -2236,9 +2368,10 @@ ALIGN 4
 POIN Anim34Idle_Beats
 Anim34Idle_Oam3R:
 #incbin "anim34_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim34Idle_Beats:
+WORD 12
 POIN Anim34Idle_Sheet1 Anim34Idle_Oam0L Anim34Idle_Oam0R
 POIN Anim34Idle_Sheet1 Anim34Idle_Oam1L Anim34Idle_Oam1R
 POIN Anim34Idle_Sheet1 Anim34Idle_Oam1L Anim34Idle_Oam1R
@@ -2287,9 +2420,10 @@ ALIGN 4
 POIN Anim35Idle_Beats
 Anim35Idle_Oam3R:
 #incbin "anim35_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim35Idle_Beats:
+WORD 12
 POIN Anim35Idle_Sheet1 Anim35Idle_Oam0L Anim35Idle_Oam0R
 POIN Anim35Idle_Sheet1 Anim35Idle_Oam1L Anim35Idle_Oam1R
 POIN Anim35Idle_Sheet1 Anim35Idle_Oam1L Anim35Idle_Oam1R
@@ -2338,9 +2472,10 @@ ALIGN 4
 POIN Anim37Idle_Beats
 Anim37Idle_Oam3R:
 #incbin "anim37_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim37Idle_Beats:
+WORD 12
 POIN Anim37Idle_Sheet1 Anim37Idle_Oam0L Anim37Idle_Oam0R
 POIN Anim37Idle_Sheet1 Anim37Idle_Oam1L Anim37Idle_Oam1R
 POIN Anim37Idle_Sheet1 Anim37Idle_Oam1L Anim37Idle_Oam1R
@@ -2389,9 +2524,10 @@ ALIGN 4
 POIN Anim38Idle_Beats
 Anim38Idle_Oam3R:
 #incbin "anim38_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim38Idle_Beats:
+WORD 12
 POIN Anim38Idle_Sheet1 Anim38Idle_Oam0L Anim38Idle_Oam0R
 POIN Anim38Idle_Sheet1 Anim38Idle_Oam1L Anim38Idle_Oam1R
 POIN Anim38Idle_Sheet1 Anim38Idle_Oam1L Anim38Idle_Oam1R
@@ -2432,9 +2568,10 @@ ALIGN 4
 POIN Anim3AIdle_Beats
 Anim3AIdle_Oam2R:
 #incbin "anim3_a_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim3AIdle_Beats:
+WORD 12
 POIN Anim3AIdle_Sheet1 Anim3AIdle_Oam0L Anim3AIdle_Oam0R
 POIN Anim3AIdle_Sheet1 Anim3AIdle_Oam1L Anim3AIdle_Oam1R
 POIN Anim3AIdle_Sheet1 Anim3AIdle_Oam1L Anim3AIdle_Oam1R
@@ -2475,9 +2612,10 @@ ALIGN 4
 POIN Anim3BIdle_Beats
 Anim3BIdle_Oam2R:
 #incbin "anim3_b_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim3BIdle_Beats:
+WORD 12
 POIN Anim3BIdle_Sheet1 Anim3BIdle_Oam0L Anim3BIdle_Oam0R
 POIN Anim3BIdle_Sheet1 Anim3BIdle_Oam1L Anim3BIdle_Oam1R
 POIN Anim3BIdle_Sheet1 Anim3BIdle_Oam1L Anim3BIdle_Oam1R
@@ -2518,9 +2656,10 @@ ALIGN 4
 POIN Anim3DIdle_Beats
 Anim3DIdle_Oam2R:
 #incbin "anim3_d_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim3DIdle_Beats:
+WORD 12
 POIN Anim3DIdle_Sheet1 Anim3DIdle_Oam0L Anim3DIdle_Oam0R
 POIN Anim3DIdle_Sheet1 Anim3DIdle_Oam1L Anim3DIdle_Oam1R
 POIN Anim3DIdle_Sheet1 Anim3DIdle_Oam1L Anim3DIdle_Oam1R
@@ -2561,9 +2700,10 @@ ALIGN 4
 POIN Anim3EIdle_Beats
 Anim3EIdle_Oam2R:
 #incbin "anim3_e_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim3EIdle_Beats:
+WORD 12
 POIN Anim3EIdle_Sheet1 Anim3EIdle_Oam0L Anim3EIdle_Oam0R
 POIN Anim3EIdle_Sheet1 Anim3EIdle_Oam1L Anim3EIdle_Oam1R
 POIN Anim3EIdle_Sheet1 Anim3EIdle_Oam1L Anim3EIdle_Oam1R
@@ -2604,9 +2744,10 @@ ALIGN 4
 POIN Anim40Idle_Beats
 Anim40Idle_Oam2R:
 #incbin "anim40_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim40Idle_Beats:
+WORD 12
 POIN Anim40Idle_Sheet1 Anim40Idle_Oam0L Anim40Idle_Oam0R
 POIN Anim40Idle_Sheet1 Anim40Idle_Oam1L Anim40Idle_Oam1R
 POIN Anim40Idle_Sheet1 Anim40Idle_Oam1L Anim40Idle_Oam1R
@@ -2647,9 +2788,10 @@ ALIGN 4
 POIN Anim44Idle_Beats
 Anim44Idle_Oam2R:
 #incbin "anim44_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim44Idle_Beats:
+WORD 12
 POIN Anim44Idle_Sheet1 Anim44Idle_Oam0L Anim44Idle_Oam0R
 POIN Anim44Idle_Sheet1 Anim44Idle_Oam1L Anim44Idle_Oam1R
 POIN Anim44Idle_Sheet1 Anim44Idle_Oam1L Anim44Idle_Oam1R
@@ -2690,9 +2832,10 @@ ALIGN 4
 POIN Anim45Idle_Beats
 Anim45Idle_Oam2R:
 #incbin "anim45_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim45Idle_Beats:
+WORD 12
 POIN Anim45Idle_Sheet1 Anim45Idle_Oam0L Anim45Idle_Oam0R
 POIN Anim45Idle_Sheet1 Anim45Idle_Oam1L Anim45Idle_Oam1R
 POIN Anim45Idle_Sheet1 Anim45Idle_Oam1L Anim45Idle_Oam1R
@@ -2733,9 +2876,10 @@ ALIGN 4
 POIN Anim46Idle_Beats
 Anim46Idle_Oam2R:
 #incbin "anim46_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim46Idle_Beats:
+WORD 12
 POIN Anim46Idle_Sheet1 Anim46Idle_Oam0L Anim46Idle_Oam0R
 POIN Anim46Idle_Sheet1 Anim46Idle_Oam1L Anim46Idle_Oam1R
 POIN Anim46Idle_Sheet1 Anim46Idle_Oam1L Anim46Idle_Oam1R
@@ -2776,9 +2920,10 @@ ALIGN 4
 POIN Anim47Idle_Beats
 Anim47Idle_Oam2R:
 #incbin "anim47_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim47Idle_Beats:
+WORD 12
 POIN Anim47Idle_Sheet1 Anim47Idle_Oam0L Anim47Idle_Oam0R
 POIN Anim47Idle_Sheet1 Anim47Idle_Oam1L Anim47Idle_Oam1R
 POIN Anim47Idle_Sheet1 Anim47Idle_Oam1L Anim47Idle_Oam1R
@@ -2819,9 +2964,10 @@ ALIGN 4
 POIN Anim4EIdle_Beats
 Anim4EIdle_Oam2R:
 #incbin "anim4_e_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim4EIdle_Beats:
+WORD 12
 POIN Anim4EIdle_Sheet1 Anim4EIdle_Oam0L Anim4EIdle_Oam0R
 POIN Anim4EIdle_Sheet1 Anim4EIdle_Oam1L Anim4EIdle_Oam1R
 POIN Anim4EIdle_Sheet1 Anim4EIdle_Oam1L Anim4EIdle_Oam1R
@@ -2862,9 +3008,10 @@ ALIGN 4
 POIN Anim4FIdle_Beats
 Anim4FIdle_Oam2R:
 #incbin "anim4_f_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim4FIdle_Beats:
+WORD 12
 POIN Anim4FIdle_Sheet1 Anim4FIdle_Oam0L Anim4FIdle_Oam0R
 POIN Anim4FIdle_Sheet1 Anim4FIdle_Oam1L Anim4FIdle_Oam1R
 POIN Anim4FIdle_Sheet1 Anim4FIdle_Oam1L Anim4FIdle_Oam1R
@@ -2905,9 +3052,10 @@ ALIGN 4
 POIN Anim50Idle_Beats
 Anim50Idle_Oam2R:
 #incbin "anim50_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim50Idle_Beats:
+WORD 12
 POIN Anim50Idle_Sheet1 Anim50Idle_Oam0L Anim50Idle_Oam0R
 POIN Anim50Idle_Sheet1 Anim50Idle_Oam1L Anim50Idle_Oam1R
 POIN Anim50Idle_Sheet1 Anim50Idle_Oam1L Anim50Idle_Oam1R
@@ -2948,9 +3096,10 @@ ALIGN 4
 POIN Anim51Idle_Beats
 Anim51Idle_Oam2R:
 #incbin "anim51_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim51Idle_Beats:
+WORD 12
 POIN Anim51Idle_Sheet1 Anim51Idle_Oam0L Anim51Idle_Oam0R
 POIN Anim51Idle_Sheet1 Anim51Idle_Oam1L Anim51Idle_Oam1R
 POIN Anim51Idle_Sheet1 Anim51Idle_Oam1L Anim51Idle_Oam1R
@@ -2994,9 +3143,10 @@ ALIGN 4
 POIN Anim58Idle_Beats
 Anim58Idle_Oam2R:
 #incbin "anim58_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim58Idle_Beats:
+WORD 12
 POIN Anim58Idle_Sheet1 Anim58Idle_Oam0L Anim58Idle_Oam0R
 POIN Anim58Idle_Sheet1 Anim58Idle_Oam1L Anim58Idle_Oam1R
 POIN Anim58Idle_Sheet1 Anim58Idle_Oam1L Anim58Idle_Oam1R
@@ -3040,9 +3190,10 @@ ALIGN 4
 POIN Anim5CIdle_Beats
 Anim5CIdle_Oam2R:
 #incbin "anim5_c_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim5CIdle_Beats:
+WORD 12
 POIN Anim5CIdle_Sheet1 Anim5CIdle_Oam0L Anim5CIdle_Oam0R
 POIN Anim5CIdle_Sheet1 Anim5CIdle_Oam1L Anim5CIdle_Oam1R
 POIN Anim5CIdle_Sheet1 Anim5CIdle_Oam1L Anim5CIdle_Oam1R
@@ -3086,9 +3237,10 @@ ALIGN 4
 POIN Anim5DIdle_Beats
 Anim5DIdle_Oam2R:
 #incbin "anim5_d_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim5DIdle_Beats:
+WORD 12
 POIN Anim5DIdle_Sheet1 Anim5DIdle_Oam0L Anim5DIdle_Oam0R
 POIN Anim5DIdle_Sheet1 Anim5DIdle_Oam1L Anim5DIdle_Oam1R
 POIN Anim5DIdle_Sheet1 Anim5DIdle_Oam1L Anim5DIdle_Oam1R
@@ -3140,9 +3292,10 @@ ALIGN 4
 POIN Anim66Idle_Beats
 Anim66Idle_Oam3R:
 #incbin "anim66_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim66Idle_Beats:
+WORD 12
 POIN Anim66Idle_Sheet1 Anim66Idle_Oam0L Anim66Idle_Oam0R
 POIN Anim66Idle_Sheet1 Anim66Idle_Oam1L Anim66Idle_Oam1R
 POIN Anim66Idle_Sheet1 Anim66Idle_Oam1L Anim66Idle_Oam1R
@@ -3194,9 +3347,10 @@ ALIGN 4
 POIN Anim68Idle_Beats
 Anim68Idle_Oam3R:
 #incbin "anim68_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim68Idle_Beats:
+WORD 12
 POIN Anim68Idle_Sheet1 Anim68Idle_Oam0L Anim68Idle_Oam0R
 POIN Anim68Idle_Sheet1 Anim68Idle_Oam1L Anim68Idle_Oam1R
 POIN Anim68Idle_Sheet1 Anim68Idle_Oam1L Anim68Idle_Oam1R
@@ -3245,9 +3399,10 @@ ALIGN 4
 POIN Anim6BIdle_Beats
 Anim6BIdle_Oam3R:
 #incbin "anim6_b_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim6BIdle_Beats:
+WORD 12
 POIN Anim6BIdle_Sheet1 Anim6BIdle_Oam0L Anim6BIdle_Oam0R
 POIN Anim6BIdle_Sheet1 Anim6BIdle_Oam1L Anim6BIdle_Oam1R
 POIN Anim6BIdle_Sheet1 Anim6BIdle_Oam1L Anim6BIdle_Oam1R
@@ -3296,9 +3451,10 @@ ALIGN 4
 POIN Anim6CIdle_Beats
 Anim6CIdle_Oam3R:
 #incbin "anim6_c_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim6CIdle_Beats:
+WORD 12
 POIN Anim6CIdle_Sheet1 Anim6CIdle_Oam0L Anim6CIdle_Oam0R
 POIN Anim6CIdle_Sheet1 Anim6CIdle_Oam1L Anim6CIdle_Oam1R
 POIN Anim6CIdle_Sheet1 Anim6CIdle_Oam1L Anim6CIdle_Oam1R
@@ -3347,9 +3503,10 @@ ALIGN 4
 POIN Anim6DIdle_Beats
 Anim6DIdle_Oam3R:
 #incbin "anim6_d_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim6DIdle_Beats:
+WORD 12
 POIN Anim6DIdle_Sheet1 Anim6DIdle_Oam0L Anim6DIdle_Oam0R
 POIN Anim6DIdle_Sheet1 Anim6DIdle_Oam1L Anim6DIdle_Oam1R
 POIN Anim6DIdle_Sheet1 Anim6DIdle_Oam1L Anim6DIdle_Oam1R
@@ -3398,9 +3555,10 @@ ALIGN 4
 POIN Anim6EIdle_Beats
 Anim6EIdle_Oam3R:
 #incbin "anim6_e_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim6EIdle_Beats:
+WORD 12
 POIN Anim6EIdle_Sheet1 Anim6EIdle_Oam0L Anim6EIdle_Oam0R
 POIN Anim6EIdle_Sheet1 Anim6EIdle_Oam1L Anim6EIdle_Oam1R
 POIN Anim6EIdle_Sheet1 Anim6EIdle_Oam1L Anim6EIdle_Oam1R
@@ -3449,9 +3607,10 @@ ALIGN 4
 POIN Anim6FIdle_Beats
 Anim6FIdle_Oam3R:
 #incbin "anim6_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim6FIdle_Beats:
+WORD 12
 POIN Anim6FIdle_Sheet1 Anim6FIdle_Oam0L Anim6FIdle_Oam0R
 POIN Anim6FIdle_Sheet1 Anim6FIdle_Oam1L Anim6FIdle_Oam1R
 POIN Anim6FIdle_Sheet1 Anim6FIdle_Oam1L Anim6FIdle_Oam1R
@@ -3500,9 +3659,10 @@ ALIGN 4
 POIN Anim70Idle_Beats
 Anim70Idle_Oam3R:
 #incbin "anim70_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim70Idle_Beats:
+WORD 12
 POIN Anim70Idle_Sheet1 Anim70Idle_Oam0L Anim70Idle_Oam0R
 POIN Anim70Idle_Sheet1 Anim70Idle_Oam1L Anim70Idle_Oam1R
 POIN Anim70Idle_Sheet1 Anim70Idle_Oam1L Anim70Idle_Oam1R
@@ -3551,9 +3711,10 @@ ALIGN 4
 POIN Anim71Idle_Beats
 Anim71Idle_Oam3R:
 #incbin "anim71_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim71Idle_Beats:
+WORD 12
 POIN Anim71Idle_Sheet1 Anim71Idle_Oam0L Anim71Idle_Oam0R
 POIN Anim71Idle_Sheet1 Anim71Idle_Oam1L Anim71Idle_Oam1R
 POIN Anim71Idle_Sheet1 Anim71Idle_Oam1L Anim71Idle_Oam1R
@@ -3602,9 +3763,10 @@ ALIGN 4
 POIN Anim72Idle_Beats
 Anim72Idle_Oam3R:
 #incbin "anim72_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim72Idle_Beats:
+WORD 12
 POIN Anim72Idle_Sheet1 Anim72Idle_Oam0L Anim72Idle_Oam0R
 POIN Anim72Idle_Sheet1 Anim72Idle_Oam1L Anim72Idle_Oam1R
 POIN Anim72Idle_Sheet1 Anim72Idle_Oam1L Anim72Idle_Oam1R
@@ -3653,9 +3815,10 @@ ALIGN 4
 POIN Anim73Idle_Beats
 Anim73Idle_Oam3R:
 #incbin "anim73_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim73Idle_Beats:
+WORD 12
 POIN Anim73Idle_Sheet1 Anim73Idle_Oam0L Anim73Idle_Oam0R
 POIN Anim73Idle_Sheet1 Anim73Idle_Oam1L Anim73Idle_Oam1R
 POIN Anim73Idle_Sheet1 Anim73Idle_Oam1L Anim73Idle_Oam1R
@@ -3704,9 +3867,10 @@ ALIGN 4
 POIN Anim74Idle_Beats
 Anim74Idle_Oam3R:
 #incbin "anim74_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim74Idle_Beats:
+WORD 12
 POIN Anim74Idle_Sheet1 Anim74Idle_Oam0L Anim74Idle_Oam0R
 POIN Anim74Idle_Sheet1 Anim74Idle_Oam1L Anim74Idle_Oam1R
 POIN Anim74Idle_Sheet1 Anim74Idle_Oam1L Anim74Idle_Oam1R
@@ -3747,9 +3911,10 @@ ALIGN 4
 POIN Anim75Idle_Beats
 Anim75Idle_Oam2R:
 #incbin "anim75_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim75Idle_Beats:
+WORD 12
 POIN Anim75Idle_Sheet1 Anim75Idle_Oam0L Anim75Idle_Oam0R
 POIN Anim75Idle_Sheet1 Anim75Idle_Oam1L Anim75Idle_Oam1R
 POIN Anim75Idle_Sheet1 Anim75Idle_Oam1L Anim75Idle_Oam1R
@@ -3798,9 +3963,10 @@ ALIGN 4
 POIN Anim76Idle_Beats
 Anim76Idle_Oam3R:
 #incbin "anim76_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim76Idle_Beats:
+WORD 12
 POIN Anim76Idle_Sheet1 Anim76Idle_Oam0L Anim76Idle_Oam0R
 POIN Anim76Idle_Sheet1 Anim76Idle_Oam1L Anim76Idle_Oam1R
 POIN Anim76Idle_Sheet1 Anim76Idle_Oam1L Anim76Idle_Oam1R
@@ -3841,9 +4007,10 @@ ALIGN 4
 POIN Anim77Idle_Beats
 Anim77Idle_Oam2R:
 #incbin "anim77_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim77Idle_Beats:
+WORD 12
 POIN Anim77Idle_Sheet1 Anim77Idle_Oam0L Anim77Idle_Oam0R
 POIN Anim77Idle_Sheet1 Anim77Idle_Oam1L Anim77Idle_Oam1R
 POIN Anim77Idle_Sheet1 Anim77Idle_Oam1L Anim77Idle_Oam1R
@@ -3884,9 +4051,10 @@ ALIGN 4
 POIN Anim78Idle_Beats
 Anim78Idle_Oam2R:
 #incbin "anim78_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim78Idle_Beats:
+WORD 12
 POIN Anim78Idle_Sheet1 Anim78Idle_Oam0L Anim78Idle_Oam0R
 POIN Anim78Idle_Sheet1 Anim78Idle_Oam1L Anim78Idle_Oam1R
 POIN Anim78Idle_Sheet1 Anim78Idle_Oam1L Anim78Idle_Oam1R
@@ -3927,9 +4095,10 @@ ALIGN 4
 POIN Anim79Idle_Beats
 Anim79Idle_Oam2R:
 #incbin "anim79_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim79Idle_Beats:
+WORD 12
 POIN Anim79Idle_Sheet1 Anim79Idle_Oam0L Anim79Idle_Oam0R
 POIN Anim79Idle_Sheet1 Anim79Idle_Oam1L Anim79Idle_Oam1R
 POIN Anim79Idle_Sheet1 Anim79Idle_Oam1L Anim79Idle_Oam1R
@@ -3970,9 +4139,10 @@ ALIGN 4
 POIN Anim7AIdle_Beats
 Anim7AIdle_Oam2R:
 #incbin "anim7_a_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim7AIdle_Beats:
+WORD 12
 POIN Anim7AIdle_Sheet1 Anim7AIdle_Oam0L Anim7AIdle_Oam0R
 POIN Anim7AIdle_Sheet1 Anim7AIdle_Oam1L Anim7AIdle_Oam1R
 POIN Anim7AIdle_Sheet1 Anim7AIdle_Oam1L Anim7AIdle_Oam1R
@@ -4013,9 +4183,10 @@ ALIGN 4
 POIN Anim7BIdle_Beats
 Anim7BIdle_Oam2R:
 #incbin "anim7_b_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim7BIdle_Beats:
+WORD 12
 POIN Anim7BIdle_Sheet1 Anim7BIdle_Oam0L Anim7BIdle_Oam0R
 POIN Anim7BIdle_Sheet1 Anim7BIdle_Oam1L Anim7BIdle_Oam1R
 POIN Anim7BIdle_Sheet1 Anim7BIdle_Oam1L Anim7BIdle_Oam1R
@@ -4056,9 +4227,10 @@ ALIGN 4
 POIN Anim7CIdle_Beats
 Anim7CIdle_Oam2R:
 #incbin "anim7_c_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim7CIdle_Beats:
+WORD 12
 POIN Anim7CIdle_Sheet1 Anim7CIdle_Oam0L Anim7CIdle_Oam0R
 POIN Anim7CIdle_Sheet1 Anim7CIdle_Oam1L Anim7CIdle_Oam1R
 POIN Anim7CIdle_Sheet1 Anim7CIdle_Oam1L Anim7CIdle_Oam1R
@@ -4107,9 +4279,10 @@ ALIGN 4
 POIN Anim7DIdle_Beats
 Anim7DIdle_Oam3R:
 #incbin "anim7_d_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim7DIdle_Beats:
+WORD 12
 POIN Anim7DIdle_Sheet1 Anim7DIdle_Oam0L Anim7DIdle_Oam0R
 POIN Anim7DIdle_Sheet1 Anim7DIdle_Oam1L Anim7DIdle_Oam1R
 POIN Anim7DIdle_Sheet1 Anim7DIdle_Oam1L Anim7DIdle_Oam1R
@@ -4158,9 +4331,10 @@ ALIGN 4
 POIN Anim7FIdle_Beats
 Anim7FIdle_Oam3R:
 #incbin "anim7_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim7FIdle_Beats:
+WORD 12
 POIN Anim7FIdle_Sheet1 Anim7FIdle_Oam0L Anim7FIdle_Oam0R
 POIN Anim7FIdle_Sheet1 Anim7FIdle_Oam1L Anim7FIdle_Oam1R
 POIN Anim7FIdle_Sheet1 Anim7FIdle_Oam1L Anim7FIdle_Oam1R
@@ -4209,9 +4383,10 @@ ALIGN 4
 POIN Anim80Idle_Beats
 Anim80Idle_Oam3R:
 #incbin "anim80_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim80Idle_Beats:
+WORD 12
 POIN Anim80Idle_Sheet1 Anim80Idle_Oam0L Anim80Idle_Oam0R
 POIN Anim80Idle_Sheet1 Anim80Idle_Oam1L Anim80Idle_Oam1R
 POIN Anim80Idle_Sheet1 Anim80Idle_Oam1L Anim80Idle_Oam1R
@@ -4260,9 +4435,10 @@ ALIGN 4
 POIN Anim82Idle_Beats
 Anim82Idle_Oam3R:
 #incbin "anim82_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim82Idle_Beats:
+WORD 12
 POIN Anim82Idle_Sheet1 Anim82Idle_Oam0L Anim82Idle_Oam0R
 POIN Anim82Idle_Sheet1 Anim82Idle_Oam1L Anim82Idle_Oam1R
 POIN Anim82Idle_Sheet1 Anim82Idle_Oam1L Anim82Idle_Oam1R
@@ -4311,9 +4487,10 @@ ALIGN 4
 POIN Anim83Idle_Beats
 Anim83Idle_Oam3R:
 #incbin "anim83_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim83Idle_Beats:
+WORD 12
 POIN Anim83Idle_Sheet1 Anim83Idle_Oam0L Anim83Idle_Oam0R
 POIN Anim83Idle_Sheet1 Anim83Idle_Oam1L Anim83Idle_Oam1R
 POIN Anim83Idle_Sheet1 Anim83Idle_Oam1L Anim83Idle_Oam1R
@@ -4362,9 +4539,10 @@ ALIGN 4
 POIN Anim86Idle_Beats
 Anim86Idle_Oam3R:
 #incbin "anim86_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim86Idle_Beats:
+WORD 12
 POIN Anim86Idle_Sheet1 Anim86Idle_Oam0L Anim86Idle_Oam0R
 POIN Anim86Idle_Sheet1 Anim86Idle_Oam1L Anim86Idle_Oam1R
 POIN Anim86Idle_Sheet1 Anim86Idle_Oam1L Anim86Idle_Oam1R
@@ -4413,9 +4591,10 @@ ALIGN 4
 POIN Anim87Idle_Beats
 Anim87Idle_Oam3R:
 #incbin "anim87_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim87Idle_Beats:
+WORD 12
 POIN Anim87Idle_Sheet1 Anim87Idle_Oam0L Anim87Idle_Oam0R
 POIN Anim87Idle_Sheet1 Anim87Idle_Oam1L Anim87Idle_Oam1R
 POIN Anim87Idle_Sheet1 Anim87Idle_Oam1L Anim87Idle_Oam1R
@@ -4464,9 +4643,10 @@ ALIGN 4
 POIN Anim88Idle_Beats
 Anim88Idle_Oam3R:
 #incbin "anim88_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim88Idle_Beats:
+WORD 12
 POIN Anim88Idle_Sheet1 Anim88Idle_Oam0L Anim88Idle_Oam0R
 POIN Anim88Idle_Sheet1 Anim88Idle_Oam1L Anim88Idle_Oam1R
 POIN Anim88Idle_Sheet1 Anim88Idle_Oam1L Anim88Idle_Oam1R
@@ -4515,9 +4695,10 @@ ALIGN 4
 POIN Anim89Idle_Beats
 Anim89Idle_Oam3R:
 #incbin "anim89_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim89Idle_Beats:
+WORD 12
 POIN Anim89Idle_Sheet1 Anim89Idle_Oam0L Anim89Idle_Oam0R
 POIN Anim89Idle_Sheet1 Anim89Idle_Oam1L Anim89Idle_Oam1R
 POIN Anim89Idle_Sheet1 Anim89Idle_Oam1L Anim89Idle_Oam1R
@@ -4566,9 +4747,10 @@ ALIGN 4
 POIN Anim8BIdle_Beats
 Anim8BIdle_Oam3R:
 #incbin "anim8_b_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim8BIdle_Beats:
+WORD 12
 POIN Anim8BIdle_Sheet1 Anim8BIdle_Oam0L Anim8BIdle_Oam0R
 POIN Anim8BIdle_Sheet1 Anim8BIdle_Oam1L Anim8BIdle_Oam1R
 POIN Anim8BIdle_Sheet1 Anim8BIdle_Oam1L Anim8BIdle_Oam1R
@@ -4617,9 +4799,10 @@ ALIGN 4
 POIN Anim8FIdle_Beats
 Anim8FIdle_Oam3R:
 #incbin "anim8_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim8FIdle_Beats:
+WORD 12
 POIN Anim8FIdle_Sheet1 Anim8FIdle_Oam0L Anim8FIdle_Oam0R
 POIN Anim8FIdle_Sheet1 Anim8FIdle_Oam1L Anim8FIdle_Oam1R
 POIN Anim8FIdle_Sheet1 Anim8FIdle_Oam1L Anim8FIdle_Oam1R
@@ -4668,9 +4851,10 @@ ALIGN 4
 POIN Anim93Idle_Beats
 Anim93Idle_Oam3R:
 #incbin "anim93_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim93Idle_Beats:
+WORD 12
 POIN Anim93Idle_Sheet1 Anim93Idle_Oam0L Anim93Idle_Oam0R
 POIN Anim93Idle_Sheet1 Anim93Idle_Oam1L Anim93Idle_Oam1R
 POIN Anim93Idle_Sheet1 Anim93Idle_Oam1L Anim93Idle_Oam1R
@@ -4719,9 +4903,10 @@ ALIGN 4
 POIN Anim96Idle_Beats
 Anim96Idle_Oam3R:
 #incbin "anim96_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim96Idle_Beats:
+WORD 12
 POIN Anim96Idle_Sheet1 Anim96Idle_Oam0L Anim96Idle_Oam0R
 POIN Anim96Idle_Sheet1 Anim96Idle_Oam1L Anim96Idle_Oam1R
 POIN Anim96Idle_Sheet1 Anim96Idle_Oam1L Anim96Idle_Oam1R
@@ -4770,9 +4955,10 @@ ALIGN 4
 POIN Anim98Idle_Beats
 Anim98Idle_Oam3R:
 #incbin "anim98_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim98Idle_Beats:
+WORD 12
 POIN Anim98Idle_Sheet1 Anim98Idle_Oam0L Anim98Idle_Oam0R
 POIN Anim98Idle_Sheet1 Anim98Idle_Oam1L Anim98Idle_Oam1R
 POIN Anim98Idle_Sheet1 Anim98Idle_Oam1L Anim98Idle_Oam1R
@@ -4821,9 +5007,10 @@ ALIGN 4
 POIN Anim9AIdle_Beats
 Anim9AIdle_Oam3R:
 #incbin "anim9_a_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim9AIdle_Beats:
+WORD 12
 POIN Anim9AIdle_Sheet1 Anim9AIdle_Oam0L Anim9AIdle_Oam0R
 POIN Anim9AIdle_Sheet1 Anim9AIdle_Oam1L Anim9AIdle_Oam1R
 POIN Anim9AIdle_Sheet1 Anim9AIdle_Oam1L Anim9AIdle_Oam1R
@@ -4872,9 +5059,10 @@ ALIGN 4
 POIN Anim9BIdle_Beats
 Anim9BIdle_Oam3R:
 #incbin "anim9_b_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim9BIdle_Beats:
+WORD 12
 POIN Anim9BIdle_Sheet1 Anim9BIdle_Oam0L Anim9BIdle_Oam0R
 POIN Anim9BIdle_Sheet1 Anim9BIdle_Oam1L Anim9BIdle_Oam1R
 POIN Anim9BIdle_Sheet1 Anim9BIdle_Oam1L Anim9BIdle_Oam1R
@@ -4923,9 +5111,10 @@ ALIGN 4
 POIN Anim9EIdle_Beats
 Anim9EIdle_Oam3R:
 #incbin "anim9_e_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim9EIdle_Beats:
+WORD 12
 POIN Anim9EIdle_Sheet1 Anim9EIdle_Oam0L Anim9EIdle_Oam0R
 POIN Anim9EIdle_Sheet1 Anim9EIdle_Oam1L Anim9EIdle_Oam1R
 POIN Anim9EIdle_Sheet1 Anim9EIdle_Oam1L Anim9EIdle_Oam1R
@@ -4974,9 +5163,10 @@ ALIGN 4
 POIN Anim9FIdle_Beats
 Anim9FIdle_Oam3R:
 #incbin "anim9_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim9FIdle_Beats:
+WORD 12
 POIN Anim9FIdle_Sheet1 Anim9FIdle_Oam0L Anim9FIdle_Oam0R
 POIN Anim9FIdle_Sheet1 Anim9FIdle_Oam1L Anim9FIdle_Oam1R
 POIN Anim9FIdle_Sheet1 Anim9FIdle_Oam1L Anim9FIdle_Oam1R
@@ -5017,9 +5207,10 @@ ALIGN 4
 POIN AnimA0Idle_Beats
 AnimA0Idle_Oam2R:
 #incbin "anim_a0_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimA0Idle_Beats:
+WORD 12
 POIN AnimA0Idle_Sheet1 AnimA0Idle_Oam0L AnimA0Idle_Oam0R
 POIN AnimA0Idle_Sheet1 AnimA0Idle_Oam1L AnimA0Idle_Oam1R
 POIN AnimA0Idle_Sheet1 AnimA0Idle_Oam1L AnimA0Idle_Oam1R
@@ -5060,9 +5251,10 @@ ALIGN 4
 POIN AnimA2Idle_Beats
 AnimA2Idle_Oam2R:
 #incbin "anim_a2_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimA2Idle_Beats:
+WORD 12
 POIN AnimA2Idle_Sheet1 AnimA2Idle_Oam0L AnimA2Idle_Oam0R
 POIN AnimA2Idle_Sheet1 AnimA2Idle_Oam1L AnimA2Idle_Oam1R
 POIN AnimA2Idle_Sheet1 AnimA2Idle_Oam1L AnimA2Idle_Oam1R
@@ -5103,9 +5295,10 @@ ALIGN 4
 POIN AnimA3Idle_Beats
 AnimA3Idle_Oam2R:
 #incbin "anim_a3_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimA3Idle_Beats:
+WORD 12
 POIN AnimA3Idle_Sheet1 AnimA3Idle_Oam0L AnimA3Idle_Oam0R
 POIN AnimA3Idle_Sheet1 AnimA3Idle_Oam1L AnimA3Idle_Oam1R
 POIN AnimA3Idle_Sheet1 AnimA3Idle_Oam1L AnimA3Idle_Oam1R
@@ -5146,9 +5339,10 @@ ALIGN 4
 POIN AnimA5Idle_Beats
 AnimA5Idle_Oam2R:
 #incbin "anim_a5_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimA5Idle_Beats:
+WORD 12
 POIN AnimA5Idle_Sheet1 AnimA5Idle_Oam0L AnimA5Idle_Oam0R
 POIN AnimA5Idle_Sheet1 AnimA5Idle_Oam1L AnimA5Idle_Oam1R
 POIN AnimA5Idle_Sheet1 AnimA5Idle_Oam1L AnimA5Idle_Oam1R
@@ -5189,9 +5383,10 @@ ALIGN 4
 POIN AnimACIdle_Beats
 AnimACIdle_Oam2R:
 #incbin "anim_a_c_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimACIdle_Beats:
+WORD 12
 POIN AnimACIdle_Sheet1 AnimACIdle_Oam0L AnimACIdle_Oam0R
 POIN AnimACIdle_Sheet1 AnimACIdle_Oam1L AnimACIdle_Oam1R
 POIN AnimACIdle_Sheet1 AnimACIdle_Oam1L AnimACIdle_Oam1R
@@ -5235,9 +5430,10 @@ ALIGN 4
 POIN AnimAEIdle_Beats
 AnimAEIdle_Oam2R:
 #incbin "anim_a_e_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimAEIdle_Beats:
+WORD 12
 POIN AnimAEIdle_Sheet1 AnimAEIdle_Oam0L AnimAEIdle_Oam0R
 POIN AnimAEIdle_Sheet1 AnimAEIdle_Oam1L AnimAEIdle_Oam1R
 POIN AnimAEIdle_Sheet1 AnimAEIdle_Oam1L AnimAEIdle_Oam1R
@@ -5278,9 +5474,10 @@ ALIGN 4
 POIN AnimAFIdle_Beats
 AnimAFIdle_Oam2R:
 #incbin "anim_a_f_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimAFIdle_Beats:
+WORD 12
 POIN AnimAFIdle_Sheet1 AnimAFIdle_Oam0L AnimAFIdle_Oam0R
 POIN AnimAFIdle_Sheet1 AnimAFIdle_Oam1L AnimAFIdle_Oam1R
 POIN AnimAFIdle_Sheet1 AnimAFIdle_Oam1L AnimAFIdle_Oam1R
@@ -5321,9 +5518,10 @@ ALIGN 4
 POIN AnimB1Idle_Beats
 AnimB1Idle_Oam2R:
 #incbin "anim_b1_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimB1Idle_Beats:
+WORD 12
 POIN AnimB1Idle_Sheet1 AnimB1Idle_Oam0L AnimB1Idle_Oam0R
 POIN AnimB1Idle_Sheet1 AnimB1Idle_Oam1L AnimB1Idle_Oam1R
 POIN AnimB1Idle_Sheet1 AnimB1Idle_Oam1L AnimB1Idle_Oam1R
@@ -5364,9 +5562,10 @@ ALIGN 4
 POIN AnimB2Idle_Beats
 AnimB2Idle_Oam2R:
 #incbin "anim_b2_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimB2Idle_Beats:
+WORD 12
 POIN AnimB2Idle_Sheet1 AnimB2Idle_Oam0L AnimB2Idle_Oam0R
 POIN AnimB2Idle_Sheet1 AnimB2Idle_Oam1L AnimB2Idle_Oam1R
 POIN AnimB2Idle_Sheet1 AnimB2Idle_Oam1L AnimB2Idle_Oam1R
@@ -5407,9 +5606,10 @@ ALIGN 4
 POIN AnimB3Idle_Beats
 AnimB3Idle_Oam2R:
 #incbin "anim_b3_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimB3Idle_Beats:
+WORD 12
 POIN AnimB3Idle_Sheet1 AnimB3Idle_Oam0L AnimB3Idle_Oam0R
 POIN AnimB3Idle_Sheet1 AnimB3Idle_Oam1L AnimB3Idle_Oam1R
 POIN AnimB3Idle_Sheet1 AnimB3Idle_Oam1L AnimB3Idle_Oam1R
@@ -5450,9 +5650,10 @@ ALIGN 4
 POIN AnimB4Idle_Beats
 AnimB4Idle_Oam2R:
 #incbin "anim_b4_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimB4Idle_Beats:
+WORD 12
 POIN AnimB4Idle_Sheet1 AnimB4Idle_Oam0L AnimB4Idle_Oam0R
 POIN AnimB4Idle_Sheet1 AnimB4Idle_Oam1L AnimB4Idle_Oam1R
 POIN AnimB4Idle_Sheet1 AnimB4Idle_Oam1L AnimB4Idle_Oam1R
@@ -5493,9 +5694,10 @@ ALIGN 4
 POIN AnimB8Idle_Beats
 AnimB8Idle_Oam2R:
 #incbin "anim_b8_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimB8Idle_Beats:
+WORD 12
 POIN AnimB8Idle_Sheet1 AnimB8Idle_Oam0L AnimB8Idle_Oam0R
 POIN AnimB8Idle_Sheet1 AnimB8Idle_Oam1L AnimB8Idle_Oam1R
 POIN AnimB8Idle_Sheet1 AnimB8Idle_Oam1L AnimB8Idle_Oam1R
@@ -5536,9 +5738,10 @@ ALIGN 4
 POIN AnimBAIdle_Beats
 AnimBAIdle_Oam2R:
 #incbin "anim_b_a_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimBAIdle_Beats:
+WORD 12
 POIN AnimBAIdle_Sheet1 AnimBAIdle_Oam0L AnimBAIdle_Oam0R
 POIN AnimBAIdle_Sheet1 AnimBAIdle_Oam1L AnimBAIdle_Oam1R
 POIN AnimBAIdle_Sheet1 AnimBAIdle_Oam1L AnimBAIdle_Oam1R
@@ -5579,9 +5782,10 @@ ALIGN 4
 POIN AnimBCIdle_Beats
 AnimBCIdle_Oam2R:
 #incbin "anim_b_c_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimBCIdle_Beats:
+WORD 12
 POIN AnimBCIdle_Sheet1 AnimBCIdle_Oam0L AnimBCIdle_Oam0R
 POIN AnimBCIdle_Sheet1 AnimBCIdle_Oam1L AnimBCIdle_Oam1R
 POIN AnimBCIdle_Sheet1 AnimBCIdle_Oam1L AnimBCIdle_Oam1R
@@ -5622,9 +5826,10 @@ ALIGN 4
 POIN AnimBDIdle_Beats
 AnimBDIdle_Oam2R:
 #incbin "anim_b_d_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimBDIdle_Beats:
+WORD 12
 POIN AnimBDIdle_Sheet1 AnimBDIdle_Oam0L AnimBDIdle_Oam0R
 POIN AnimBDIdle_Sheet1 AnimBDIdle_Oam1L AnimBDIdle_Oam1R
 POIN AnimBDIdle_Sheet1 AnimBDIdle_Oam1L AnimBDIdle_Oam1R
@@ -5665,9 +5870,10 @@ ALIGN 4
 POIN AnimC1Idle_Beats
 AnimC1Idle_Oam2R:
 #incbin "anim_c1_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimC1Idle_Beats:
+WORD 12
 POIN AnimC1Idle_Sheet1 AnimC1Idle_Oam0L AnimC1Idle_Oam0R
 POIN AnimC1Idle_Sheet1 AnimC1Idle_Oam1L AnimC1Idle_Oam1R
 POIN AnimC1Idle_Sheet1 AnimC1Idle_Oam1L AnimC1Idle_Oam1R
@@ -5708,9 +5914,10 @@ ALIGN 4
 POIN AnimC2Idle_Beats
 AnimC2Idle_Oam2R:
 #incbin "anim_c2_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimC2Idle_Beats:
+WORD 12
 POIN AnimC2Idle_Sheet1 AnimC2Idle_Oam0L AnimC2Idle_Oam0R
 POIN AnimC2Idle_Sheet1 AnimC2Idle_Oam1L AnimC2Idle_Oam1R
 POIN AnimC2Idle_Sheet1 AnimC2Idle_Oam1L AnimC2Idle_Oam1R
@@ -5757,9 +5964,10 @@ ALIGN 4
 POIN AnimC9Idle_Beats
 AnimC9Idle_Oam2R:
 #incbin "anim_c9_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimC9Idle_Beats:
+WORD 12
 POIN AnimC9Idle_Sheet1 AnimC9Idle_Oam0L AnimC9Idle_Oam0R
 POIN AnimC9Idle_Sheet2 AnimC9Idle_Oam1L AnimC9Idle_Oam1R
 POIN AnimC9Idle_Sheet2 AnimC9Idle_Oam1L AnimC9Idle_Oam1R
@@ -5809,9 +6017,10 @@ ALIGN 4
 POIN AnimCDIdle_Beats
 AnimCDIdle_Oam3R:
 #incbin "anim_c_d_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimCDIdle_Beats:
+WORD 12
 POIN AnimCDIdle_Sheet1 AnimCDIdle_Oam0L AnimCDIdle_Oam0R
 POIN AnimCDIdle_Sheet1 AnimCDIdle_Oam1L AnimCDIdle_Oam1R
 POIN AnimCDIdle_Sheet1 AnimCDIdle_Oam1L AnimCDIdle_Oam1R
@@ -5862,9 +6071,10 @@ ALIGN 4
 POIN AnimCEIdle_Beats
 AnimCEIdle_Oam3R:
 #incbin "anim_c_e_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimCEIdle_Beats:
+WORD 12
 POIN AnimCEIdle_Sheet1 AnimCEIdle_Oam0L AnimCEIdle_Oam0R
 POIN AnimCEIdle_Sheet1 AnimCEIdle_Oam1L AnimCEIdle_Oam1R
 POIN AnimCEIdle_Sheet1 AnimCEIdle_Oam1L AnimCEIdle_Oam1R
@@ -5915,9 +6125,10 @@ ALIGN 4
 POIN AnimCFIdle_Beats
 AnimCFIdle_Oam3R:
 #incbin "anim_c_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimCFIdle_Beats:
+WORD 12
 POIN AnimCFIdle_Sheet1 AnimCFIdle_Oam0L AnimCFIdle_Oam0R
 POIN AnimCFIdle_Sheet1 AnimCFIdle_Oam1L AnimCFIdle_Oam1R
 POIN AnimCFIdle_Sheet1 AnimCFIdle_Oam1L AnimCFIdle_Oam1R
@@ -5968,9 +6179,10 @@ ALIGN 4
 POIN AnimD0Idle_Beats
 AnimD0Idle_Oam3R:
 #incbin "anim_d0_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimD0Idle_Beats:
+WORD 12
 POIN AnimD0Idle_Sheet1 AnimD0Idle_Oam0L AnimD0Idle_Oam0R
 POIN AnimD0Idle_Sheet1 AnimD0Idle_Oam1L AnimD0Idle_Oam1R
 POIN AnimD0Idle_Sheet1 AnimD0Idle_Oam1L AnimD0Idle_Oam1R
@@ -6021,9 +6233,10 @@ ALIGN 4
 POIN AnimD1Idle_Beats
 AnimD1Idle_Oam3R:
 #incbin "anim_d1_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimD1Idle_Beats:
+WORD 12
 POIN AnimD1Idle_Sheet1 AnimD1Idle_Oam0L AnimD1Idle_Oam0R
 POIN AnimD1Idle_Sheet1 AnimD1Idle_Oam1L AnimD1Idle_Oam1R
 POIN AnimD1Idle_Sheet1 AnimD1Idle_Oam1L AnimD1Idle_Oam1R
@@ -6074,9 +6287,10 @@ ALIGN 4
 POIN AnimD4Idle_Beats
 AnimD4Idle_Oam3R:
 #incbin "anim_d4_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimD4Idle_Beats:
+WORD 12
 POIN AnimD4Idle_Sheet1 AnimD4Idle_Oam0L AnimD4Idle_Oam0R
 POIN AnimD4Idle_Sheet1 AnimD4Idle_Oam1L AnimD4Idle_Oam1R
 POIN AnimD4Idle_Sheet1 AnimD4Idle_Oam1L AnimD4Idle_Oam1R
@@ -6127,9 +6341,10 @@ ALIGN 4
 POIN AnimD5Idle_Beats
 AnimD5Idle_Oam3R:
 #incbin "anim_d5_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimD5Idle_Beats:
+WORD 12
 POIN AnimD5Idle_Sheet1 AnimD5Idle_Oam0L AnimD5Idle_Oam0R
 POIN AnimD5Idle_Sheet1 AnimD5Idle_Oam1L AnimD5Idle_Oam1R
 POIN AnimD5Idle_Sheet1 AnimD5Idle_Oam1L AnimD5Idle_Oam1R
@@ -6180,9 +6395,10 @@ ALIGN 4
 POIN AnimD6Idle_Beats
 AnimD6Idle_Oam3R:
 #incbin "anim_d6_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimD6Idle_Beats:
+WORD 12
 POIN AnimD6Idle_Sheet1 AnimD6Idle_Oam0L AnimD6Idle_Oam0R
 POIN AnimD6Idle_Sheet1 AnimD6Idle_Oam1L AnimD6Idle_Oam1R
 POIN AnimD6Idle_Sheet1 AnimD6Idle_Oam1L AnimD6Idle_Oam1R
@@ -6233,9 +6449,10 @@ ALIGN 4
 POIN AnimD7Idle_Beats
 AnimD7Idle_Oam3R:
 #incbin "anim_d7_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimD7Idle_Beats:
+WORD 12
 POIN AnimD7Idle_Sheet1 AnimD7Idle_Oam0L AnimD7Idle_Oam0R
 POIN AnimD7Idle_Sheet1 AnimD7Idle_Oam1L AnimD7Idle_Oam1R
 POIN AnimD7Idle_Sheet1 AnimD7Idle_Oam1L AnimD7Idle_Oam1R
@@ -6286,9 +6503,10 @@ ALIGN 4
 POIN AnimDBIdle_Beats
 AnimDBIdle_Oam3R:
 #incbin "anim_d_b_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimDBIdle_Beats:
+WORD 12
 POIN AnimDBIdle_Sheet1 AnimDBIdle_Oam0L AnimDBIdle_Oam0R
 POIN AnimDBIdle_Sheet1 AnimDBIdle_Oam1L AnimDBIdle_Oam1R
 POIN AnimDBIdle_Sheet1 AnimDBIdle_Oam1L AnimDBIdle_Oam1R
@@ -6339,9 +6557,10 @@ ALIGN 4
 POIN AnimDCIdle_Beats
 AnimDCIdle_Oam3R:
 #incbin "anim_d_c_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimDCIdle_Beats:
+WORD 12
 POIN AnimDCIdle_Sheet1 AnimDCIdle_Oam0L AnimDCIdle_Oam0R
 POIN AnimDCIdle_Sheet1 AnimDCIdle_Oam1L AnimDCIdle_Oam1R
 POIN AnimDCIdle_Sheet1 AnimDCIdle_Oam1L AnimDCIdle_Oam1R
@@ -6384,9 +6603,10 @@ ALIGN 4
 POIN AnimDDIdle_Beats
 AnimDDIdle_Oam2R:
 #incbin "anim_d_d_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimDDIdle_Beats:
+WORD 12
 POIN AnimDDIdle_Sheet1 AnimDDIdle_Oam0L AnimDDIdle_Oam0R
 POIN AnimDDIdle_Sheet1 AnimDDIdle_Oam1L AnimDDIdle_Oam1R
 POIN AnimDDIdle_Sheet1 AnimDDIdle_Oam1L AnimDDIdle_Oam1R
@@ -6438,9 +6658,10 @@ ALIGN 4
 POIN AnimDFIdle_Beats
 AnimDFIdle_Oam3R:
 #incbin "anim_d_f_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimDFIdle_Beats:
+WORD 12
 POIN AnimDFIdle_Sheet1 AnimDFIdle_Oam0L AnimDFIdle_Oam0R
 POIN AnimDFIdle_Sheet1 AnimDFIdle_Oam1L AnimDFIdle_Oam1R
 POIN AnimDFIdle_Sheet1 AnimDFIdle_Oam1L AnimDFIdle_Oam1R
@@ -6488,9 +6709,10 @@ ALIGN 4
 POIN AnimE2Idle_Beats
 AnimE2Idle_Oam2R:
 #incbin "anim_e2_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimE2Idle_Beats:
+WORD 12
 POIN AnimE2Idle_Sheet1 AnimE2Idle_Oam0L AnimE2Idle_Oam0R
 POIN AnimE2Idle_Sheet1 AnimE2Idle_Oam1L AnimE2Idle_Oam1R
 POIN AnimE2Idle_Sheet1 AnimE2Idle_Oam1L AnimE2Idle_Oam1R
@@ -6543,9 +6765,10 @@ ALIGN 4
 POIN AnimE3Idle_Beats
 AnimE3Idle_Oam3R:
 #incbin "anim_e3_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 AnimE3Idle_Beats:
+WORD 12
 POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam0L AnimE3Idle_Oam0R
 POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam1L AnimE3Idle_Oam1R
 POIN AnimE3Idle_Sheet1 AnimE3Idle_Oam1L AnimE3Idle_Oam1R
@@ -6596,9 +6819,10 @@ ALIGN 4
 POIN Anim01FarIdle_Beats
 Anim01FarIdle_Oam3R:
 #incbin "anim01_far_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim01FarIdle_Beats:
+WORD 12
 POIN Anim01FarIdle_Sheet1 Anim01FarIdle_Oam0L Anim01FarIdle_Oam0R
 POIN Anim01FarIdle_Sheet1 Anim01FarIdle_Oam1L Anim01FarIdle_Oam1R
 POIN Anim01FarIdle_Sheet1 Anim01FarIdle_Oam1L Anim01FarIdle_Oam1R
@@ -6647,9 +6871,10 @@ ALIGN 4
 POIN Anim05FarIdle_Beats
 Anim05FarIdle_Oam3R:
 #incbin "anim05_far_oam_3_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim05FarIdle_Beats:
+WORD 12
 POIN Anim05FarIdle_Sheet1 Anim05FarIdle_Oam0L Anim05FarIdle_Oam0R
 POIN Anim05FarIdle_Sheet1 Anim05FarIdle_Oam1L Anim05FarIdle_Oam1R
 POIN Anim05FarIdle_Sheet1 Anim05FarIdle_Oam1L Anim05FarIdle_Oam1R
@@ -6690,9 +6915,10 @@ ALIGN 4
 POIN Anim4FFarIdle_Beats
 Anim4FFarIdle_Oam2R:
 #incbin "anim4_f_far_oam_2_r.bin"
-// struct IdleBeat: sheet, left OBJs, right OBJs
+// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)
 ALIGN 4
 Anim4FFarIdle_Beats:
+WORD 12
 POIN Anim4FFarIdle_Sheet1 Anim4FFarIdle_Oam0L Anim4FFarIdle_Oam0R
 POIN Anim4FFarIdle_Sheet1 Anim4FFarIdle_Oam1L Anim4FFarIdle_Oam1R
 POIN Anim4FFarIdle_Sheet1 Anim4FFarIdle_Oam1L Anim4FFarIdle_Oam1R
