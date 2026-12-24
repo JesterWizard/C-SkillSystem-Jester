@@ -8,9 +8,8 @@ ROM is a clean FE8U ROM (default fe8.gba); OUT_DIR defaults to Kernel/Wizardry/I
 
 Each idle's drawings are made here from an animation's standing frame by moving its pixels one pixel up or down: no new
 colours are drawn (a blink paints the eye with the face's skin colour and a lid line). The frame comes from the clean
-ROM, or for a custom animation from its files in Contents/BattleAnims. The motion is one of:
-  lord_beats   the head, chest, sword and cape move one after the other (Eirika's Lord)
-  bob          everything above the feet moves as one piece (the others; see IDLES for each sprite's numbers)
+ROM, or for a custom animation from its files in Contents/BattleAnims. Everything above the feet moves as one piece
+(see IDLES for each sprite's numbers).
 
 The output is the drawings' sprite sheets, their OBJ lists for both sides, the beats of each loop and the list of idles
 that Kernel/Wizardry/IdleBattleAnims/Source/IdleBattleAnims.c reads while a unit stands in battle.
@@ -29,14 +28,10 @@ from banimpack import huff_unpack, lz77_compress_optimal  # noqa: E402
 
 ANIMS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Contents', 'BattleAnims')
 STAND_MODES = (8, 9, 10)  # standing, and standing when the foe is further away
-# The chest's height on each beat of the loop (negative is up). In the Lord's idle the head moves with it (moving it
-# apart stretches the neck), the sword follows one beat later and the cape two; the hips and knees only move down
+# The body's height on each beat of the loop (negative is up)
 CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
 BLINK_BEAT = 5
 SKIN = 3
-# The Lord's eye and the colours it can have
-EYE = ((2, -14), (3, -14))
-OUTLINE_AND_EYE = (15, 5)
 
 SHEET_W, SHEET_H = R.SHEET_BYTES // (8 * 32), 8  # tiles
 # (width, height) in tiles: (attr0 shape, attr1 size)
@@ -65,62 +60,8 @@ def frame(sheet, oam, off):
     return pixels
 
 
-def part_of(x, y):
-    if y >= 11:
-        return 'ground'
-    if x <= -7 or (x <= -4 and y >= -4):
-        return 'sword'
-    if x >= 9 and y >= -5:
-        return 'cape'
-    return 'body'
-
-
-def pose(stand, head, chest, hips, sword, cape, blink):
-    """The standing frame with each part moved down by its own offset. Where a part moves away from the one under it,
-    its edge row repeats; the ground (shadow and feet) stays."""
-    parts = {name: {} for name in ('ground', 'sword', 'cape', 'body')}
-    for (x, y), v in stand.items():
-        parts[part_of(x, y)][(x, y)] = v
-
-    def off(y):
-        if y <= -11:
-            return head
-        if y <= -5:
-            return chest
-        return hips if y <= 6 else 0
-
-    body = {}
-    for row in sorted({y for _, y in parts['body']}, reverse=True):  # bottom up: upper rows overwrite lower ones
-        for (x, y), v in parts['body'].items():
-            if y == row:
-                body[(x, y + off(y))] = v
-    for row in (-11, -5, 6):
-        if off(row) < off(row + 1):
-            for (x, y), v in parts['body'].items():
-                if y == row:
-                    body.setdefault((x, y + off(row) + 1), v)
-
-    out = dict(parts['ground'])
-    out.update({(x, y + cape): v for (x, y), v in parts['cape'].items()})
-    out.update(body)
-    out.update({(x, y + sword): v for (x, y), v in parts['sword'].items()})
-    if blink:
-        for x, y in EYE:
-            assert out[(x, y + head)] in OUTLINE_AND_EYE
-            out[(x, y + head)] = SKIN
-    return out
-
-
-def lord_beats(stand):
-    n = len(CHEST)
-    out = []
-    for k in range(n):
-        chest = CHEST[k]
-        out.append(pose(stand, chest, chest, max(chest, 0), CHEST[(k - 1) % n], CHEST[(k - 2) % n], k == BLINK_BEAT))
-    return out
-
-
-def bob(plant, moving=(), shadow_top=12, outline_moves=True, blink=None):
+def bob(plant, moving=(), shadow_top=12, outline_moves=True, feet=(), backfill=False,
+        outline=(), blink=None):
     """Motion: everything moves up and sinks as one piece over planted feet, so nothing moves against anything else and
     no gap can open.
 
@@ -128,16 +69,22 @@ def bob(plant, moving=(), shadow_top=12, outline_moves=True, blink=None):
     moving      (first x, last x) columns where something reaches below that row and still moves (a blade, a tail)
     shadow_top  in those columns, dark pixels from this row down are the shadow's: they stay
     outline_moves  whether those dark pixels also move (they are the thing's outline as well)
+    feet        (first x, last x, first y) areas inside those columns that stay on the ground all the same, in front
+    backfill    where something lifts off the rows from shadow_top down, the shadow shows
+    outline     bare places beside the sprite that get the dark outline colour, where its frame lacks one
     blink       {(x, y): colour} painted over the standing frame for the blink
     """
     def beats(stand):
+        assert not set(outline) & set(stand)
+        stand = {**stand, **{spot: 15 for spot in outline}}
         low = max(y for _, y in stand)
         shadow = collections.Counter(v for (x, y), v in stand.items() if y >= low - 2).most_common(1)[0][0]
         ground, body = {}, {}
         for (x, y), v in stand.items():
             if y < plant:
                 body[(x, y)] = v
-            elif not any(first <= x <= last for first, last in moving):
+            elif not any(first <= x <= last for first, last in moving) or any(
+                    first <= x <= last and y >= top for first, last, top in feet):
                 ground[(x, y)] = v
             elif v == shadow and y >= shadow_top:
                 ground[(x, y)] = v
@@ -154,6 +101,12 @@ def bob(plant, moving=(), shadow_top=12, outline_moves=True, blink=None):
                 for (x, y), v in body.items():
                     if y == plant - 1 and (x, plant) in ground:
                         drawing.setdefault((x, y), v)
+            drawing.update({(x, y): v for (x, y), v in ground.items() if v != shadow and any(
+                first <= x <= last and y >= top for first, last, top in feet)})
+            if backfill:
+                for (x, y) in stand:
+                    if y >= shadow_top:
+                        drawing.setdefault((x, y), shadow)
             if k == BLINK_BEAT and blink:
                 for (x, y), v in blink.items():
                     assert (x, y) in body, (x, y)
@@ -226,10 +179,13 @@ def custom(folder, prefix):
 
 
 CUSTOM = 'CONFIG_CUSTOM_BATTLE_ANIMS'
+# Vanilla leaves the right edge of Eirika's cape in blue: the idle closes it with the dark outline
+EIRIKA_CAPE_EDGE = ((15, -1), (15, 0), (16, 1), (16, 2), (16, 3), (16, 4), (16, 5))
 
 # name, source, motion, the symbol its data needs in the build
 IDLES = (
-    ('EirikaLord', vanilla(0x03), lord_beats, None),
+    ('EirikaLord', vanilla(0x03), bob(10, ((-99, -10),), outline_moves=False, outline=EIRIKA_CAPE_EDGE,
+                                 blink={(2, -14): SKIN, (3, -14): SKIN}), None),
     ('EirikaGreatLord', custom('Eirika/MasterLord', 'EirikaMasterLordSword'),
      bob(10, ((8, 99),), shadow_top=10, outline_moves=False,
          blink={(-1, -15): 14, (-2, -14): 4, (-1, -14): 4}), CUSTOM),
@@ -244,7 +200,10 @@ IDLES = (
     ('Gerik', custom('Gerik', 'GerikSword'), bob(10, blink=shut(3, -16)), CUSTOM),
     ('Joshua', custom('Joshua/Myrmidon', 'JoshuaMyrmidonSword'),
      bob(10, ((17, 99),), shadow_top=13, blink=shut(1, -11)), CUSTOM),
-    ('Lyon', vanilla(0x9D), bob(10, blink=shut(1, -15)), None),
+    # His robe's hem moves; only the feet and the shadow under it stay
+    ('Lyon', vanilla(0x9D),
+     bob(10, ((-99, 99),), feet=((-6, -5, 12), (-99, 99, 14)), backfill=True,
+         blink=shut(1, -15)), None),
     ('TanaPegasus', custom('Tana', 'TanaLance'),
      bob(8, ((22, 99),), shadow_top=11, blink=shut(5, -23)), CUSTOM),
     ('TanaWyvern', vanilla(0x62), bob(9, ((52, 99),), shadow_top=11), None),

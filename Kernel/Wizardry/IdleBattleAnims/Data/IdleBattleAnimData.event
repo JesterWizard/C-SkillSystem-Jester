@@ -4,9 +4,6 @@ ALIGN 4
 EirikaLordIdle_Sheet1:
 #incbin "eirika_lord_sheet_1.lz"
 ALIGN 4
-EirikaLordIdle_Sheet2:
-#incbin "eirika_lord_sheet_2.lz"
-ALIGN 4
 EirikaLordIdle_Oam0L:
 #incbin "eirika_lord_oam_0_l.bin"
 ALIGN 4
@@ -30,57 +27,21 @@ EirikaLordIdle_Oam3L:
 ALIGN 4
 EirikaLordIdle_Oam3R:
 #incbin "eirika_lord_oam_3_r.bin"
-ALIGN 4
-EirikaLordIdle_Oam4L:
-#incbin "eirika_lord_oam_4_l.bin"
-ALIGN 4
-EirikaLordIdle_Oam4R:
-#incbin "eirika_lord_oam_4_r.bin"
-ALIGN 4
-EirikaLordIdle_Oam5L:
-#incbin "eirika_lord_oam_5_l.bin"
-ALIGN 4
-EirikaLordIdle_Oam5R:
-#incbin "eirika_lord_oam_5_r.bin"
-ALIGN 4
-EirikaLordIdle_Oam6L:
-#incbin "eirika_lord_oam_6_l.bin"
-ALIGN 4
-EirikaLordIdle_Oam6R:
-#incbin "eirika_lord_oam_6_r.bin"
-ALIGN 4
-EirikaLordIdle_Oam7L:
-#incbin "eirika_lord_oam_7_l.bin"
-ALIGN 4
-EirikaLordIdle_Oam7R:
-#incbin "eirika_lord_oam_7_r.bin"
-ALIGN 4
-EirikaLordIdle_Oam8L:
-#incbin "eirika_lord_oam_8_l.bin"
-ALIGN 4
-EirikaLordIdle_Oam8R:
-#incbin "eirika_lord_oam_8_r.bin"
-ALIGN 4
-EirikaLordIdle_Oam9L:
-#incbin "eirika_lord_oam_9_l.bin"
-ALIGN 4
-EirikaLordIdle_Oam9R:
-#incbin "eirika_lord_oam_9_r.bin"
 // struct IdleBeat: sheet, left OBJs, right OBJs
 ALIGN 4
 EirikaLordIdle_Beats:
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam0L EirikaLordIdle_Oam0R
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam1L EirikaLordIdle_Oam1R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam1L EirikaLordIdle_Oam1R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam1L EirikaLordIdle_Oam1R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam1L EirikaLordIdle_Oam1R
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam2L EirikaLordIdle_Oam2R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam0L EirikaLordIdle_Oam0R
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam3L EirikaLordIdle_Oam3R
 POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam3L EirikaLordIdle_Oam3R
-POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam4L EirikaLordIdle_Oam4R
-POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam5L EirikaLordIdle_Oam5R
-POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam6L EirikaLordIdle_Oam6R
-POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam7L EirikaLordIdle_Oam7R
-POIN EirikaLordIdle_Sheet2 EirikaLordIdle_Oam8L EirikaLordIdle_Oam8R
-POIN EirikaLordIdle_Sheet2 EirikaLordIdle_Oam8L EirikaLordIdle_Oam8R
-POIN EirikaLordIdle_Sheet2 EirikaLordIdle_Oam9L EirikaLordIdle_Oam9R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam3L EirikaLordIdle_Oam3R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam3L EirikaLordIdle_Oam3R
+POIN EirikaLordIdle_Sheet1 EirikaLordIdle_Oam0L EirikaLordIdle_Oam0R
 
 #ifdef CONFIG_CUSTOM_BATTLE_ANIMS
 ALIGN 4

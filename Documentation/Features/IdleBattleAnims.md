@@ -36,9 +36,9 @@ Lyon).
 | Myrrh (Manakete) | vanilla `0xC7` |
 | L'Arachel (Troubadour) | custom `0xD8`, staff |
 
-Eirika's Lord breathes, with her head and shoulders dipping and her sword and cape following a moment behind. In the
-others everything above the feet (weapon and mount included) rises and sinks as one piece; flyers rise and sink over
-their shadow. All of them blink except the Wyvern Knight, whose face is under the helmet.
+Everything above the feet (weapon, cape and mount included) rises and sinks as one piece; flyers rise and sink over
+their shadow, and Lyon's robe hem moves with him. All of them blink except the Wyvern Knight, whose face is under the
+helmet. Eirika's Lord idle also closes the right edge of her cape with a dark outline, which vanilla draws in blue.
 
 Every other animation keeps its still pose, including a unit's other weapons and unarmed. The custom animations' idles
 need `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's `custom_character_animations`.
@@ -75,19 +75,18 @@ battle hangs after a dodge. Instead, the frame command runs again every other ga
 `IdleBattleAnims_Tick` points it (in the RAM copy of the script) at the current drawing. It only does so when the
 command draws a standing frame it has an idle for, or one of that idle's drawings, so no other animation is touched.
 
-A loop is 12 beats of 6 game frames (1.2 seconds). Eirika's Lord uses 10 different drawings, the others 3 or 4. An
+A loop is 12 beats of 6 game frames (1.2 seconds), made of 3 or 4 different drawings. An
 idle takes about 1.7 to 2.4 KB of ROM; the big mounts more (the Wyvern Knight about 8.6 KB).
 
 ## Changing the motion
 
 The drawings are the standing frame with pixels moved by one pixel. `CHEST` in `Tools/banim/idle_anims.py` is the
 height on each beat. Each entry in `IDLES` gives a `bob` its numbers: the first row that stays on the ground, the
-columns where a blade or tail reaches below that row and still moves, and the pixels painted for the blink. Eirika's
-Lord has its own `part_of` and `lord_beats`. The rules that keep it looking right:
+columns where a blade, tail or hem reaches below that row and still moves, the feet to leave there, any missing
+outline, and the pixels painted for the blink. The rules that keep it looking right:
 
-- The head moves with the chest. Offsetting them stretches the neck.
-- Where a weapon or shield overlaps the body, move the whole thing as one piece: parts moving against each other open
-  gaps.
+- Move everything above the feet as one piece. Parts moving against each other (a lagging cape or sword arm) open
+  gaps and pull arms loose.
 - Keep the feet and shadow still.
 - A blink needs a dark lid line, not only skin over the eye.
 - No new colours, and no half-pixel blending: the outline flickers.
