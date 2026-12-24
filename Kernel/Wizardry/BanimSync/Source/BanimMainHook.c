@@ -3,6 +3,9 @@
 
 int  AnimInterpret(struct Anim *anim);
 
+/* Kernel/Wizardry/IdleBattleAnims */
+void IdleBattleAnims_Tick(struct Anim *anim);
+
 STATIC_DECLAR void Local_AnimScrAdvance(struct Anim * anim)
 {
 	AnimScrAdvance(gAnims[GetAnimPosition(anim) * 2 + 0]);
@@ -18,6 +21,10 @@ void BanimSwitch_HookOnMain(struct Anim *anim)
 	bool banim_switched = false;
 	int type;
 	struct Anim *anim1, *anim2;
+
+	/* Waiting on C01 between rounds: the unit may idle */
+	if (!(anim->state3 & (ANIM_BIT3_NEXT_ROUND_START | ANIM_BIT3_NEW_ROUND_START)) && GetAISLayerId(anim) == 0)
+		IdleBattleAnims_Tick(anim);
 
 	if (anim->state3 & ANIM_BIT3_NEXT_ROUND_START) {
 		type = GetAnimNextRoundType(anim);

@@ -1625,3 +1625,7 @@ End turn[X]
 Older[X]
 ## MSG_TURNWHEEL_LEFT
  left[X]
+## MSG_MENU_OPTION_IDLE_BATTLE_ANIMS_TITLE
+Idle Anims[X]
+## MSG_MENU_OPTION_IDLE_BATTLE_ANIMS_DESC
+Units move while they wait in battle[X]

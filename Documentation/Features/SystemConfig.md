@@ -28,6 +28,7 @@ Use this config table for high-level gameplay toggles, UI behavior, and progress
 | `infinite_durability` | On by default. Weapons never lose uses in battle (`GetWeaponCost` is 0 for them), and their uses are hidden in every item list, forgeable weapons included. Staves and other items keep their uses. |
 | `debug_autoload_skills` | Debug option that fills a unit's learned skill list so skills can be freely equipped in the prep screen. |
 | `guaranteed_lvup` | If a level-up would grant no stat gains, the kernel retries up to 10 times with a 10% growth bonus. |
+| `idle_battle_anims` | On (set to `false` to turn it off). Eirika's Lord battle sprite breathes, crouches and blinks while she stands in battle. Players can also turn it off in Options. See [IdleBattleAnims](./IdleBattleAnims.md). |
 | `lvup_stat_bars` | Off (set to `true` to use it). Both level-up windows (the map's and the battle animation's) draw a bar under each stat against its cap; a gain fills it from the old value to the new one with a tick per point, and a stat at its cap is grey (bar and label). The Options screen's Level-Up Bars row (`gPlaySt.config2.lvup_stat_bars_off`) is ON in a new game; the player can turn the bars off per save. Off, there are no bars and no row. See [LvupStatBars](./LvupStatBars.md). |
 | `lvup_stat_points` | Points granted per level-up. After the EXP bar, a spend list replaces the level-up screen and the chosen stats apply immediately. `0` keeps vanilla growths and the level-up screen. Any other value replaces both, hides stat-screen growth rates, and limits spending to one point per stat. See [AllocateStatPoints](./AllocateStatPoints.md). |
 | `lvup_stat_timing` | Timing minigame after the EXP bar. Each stat lights green bars from the left based on its growth (`10%` per bar; `1–10%` still fills one bar). Press A on a green bar to grant `+1`. Growths of `100%` or more grant extra attempts (`160%` = a guaranteed all-green pass, then 6 bars). `0` is off. Any other value enables it. Overrides `lvup_stat_points` when both are set. See [TimingStatLevelUp](./TimingStatLevelUp.md). |
@@ -106,7 +107,9 @@ first byte of FE7's tactician name, which this build never uses past its first b
 |---|---|---|
 | `0x21` bit 0 | `lvup_stat_bars_off` | Level-Up Bars row ([LvupStatBars](./LvupStatBars.md)): 0 = ON |
 | `0x21` bit 1 | `chapter_results_off` | Chapter Results row ([ChapterResults](./ChapterResults.md)): 0 = ON |
-| `0x21` bits 2-7, `0x22`-`0x2A` | `unused_21_2`, `unused_22[9]` | Free: 6 + 72 = 78 bits |
+| `0x21` bits 2-4 | `stat_style` | Stat Screen row |
+| `0x21` bit 5 | `idle_battle_anims_off` | Idle Anims row ([IdleBattleAnims](./IdleBattleAnims.md)): 0 = ON |
+| `0x21` bits 6-7, `0x22`-`0x2A` | `unused_21_6`, `unused_22[9]` | Free: 2 + 72 = 74 bits |
 
 0 is every `config2` option's default: a new game zeroes the ten bytes (`WriteNewGameSave`, `ModularSaveCore.c`), and
 older saves hold 0 there. How to add a row there: [MenuOptions](./MenuOptions.md#config2-more-options-bits).
