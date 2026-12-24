@@ -312,6 +312,24 @@ BYTE 0x07 0x01; SHORT BANIM_GORGON_EGG_UNARMED
 BYTE 0x0B 0x01; SHORT BANIM_GORGON_EGG_UNARMED
 WORD 0
 
+// PREVIEW: Garcia (Fighter)
+#include "Garcia/Fighter/GarciaFighterAxe.event"
+#include "Garcia/Fighter/GarciaFighterHand.event"
+PUSH
+BanimEntry(0xE8)
+GarciaFighterAxe_BANIM_ENTRY
+BanimEntry(0xE9)
+GarciaFighterHand_BANIM_ENTRY
+POP
+ALIGN 4
+gBanimDef_GarciaFighter:
+BYTE 0x02 0x01; SHORT 0xE8
+BYTE 0x09 0x01; SHORT 0x1B
+BYTE 0x28 0x00; SHORT 0xE9
+BYTE 0x29 0x00; SHORT 0xE9
+BYTE 0x2C 0x00; SHORT 0xE9
+WORD 0
+
 // Third-tier classes' animations (Documentation/Features/ThirdTierClasses.md), installed with CONFIG_THIRD_TIER_CLASSES.
 // The Trickster, Marshall, Trueblade and Archsage classes use them class-wide (gBanimDef_T3*, below, their
 // pBattleAnimDef in Data/ClassData/ClassData.c); the Dinar87 Archsage (0xE0) is installed but unused.

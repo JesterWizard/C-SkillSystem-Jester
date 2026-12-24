@@ -102,6 +102,11 @@ BYTE 0x16  //Class: Swordmaster (F)
 BYTE 0x00  //dummy
 BYTE 0x00  //dummy
 POIN gBanimDef_MarisaSwordmaster //Contents/BattleAnims/BattleAnims.event
+BYTE 0x0A  //Unit: Garcia
+BYTE 0x3F  //Class: Fighter
+BYTE 0x00
+BYTE 0x00
+POIN gBanimDef_GarciaFighter
 #endif
 
 BYTE 0x00  //Unit: term data
