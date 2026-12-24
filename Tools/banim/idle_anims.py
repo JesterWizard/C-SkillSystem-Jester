@@ -211,26 +211,84 @@ THIRD_TIER_IDLES = ('AnimDF', 'AnimE2', 'AnimE3', 'Archsage')
 # Vanilla leaves the right edge of Eirika's cape in blue: the idle closes it with the dark outline
 EIRIKA_CAPE_EDGE = ((15, -1), (15, 0), (16, 1), (16, 2), (16, 3), (16, 4), (16, 5))
 
-# L'Arachel pats her horse, and later it dips its head. Her right arm, drawn lifting from the shoulder with the elbow
-# out: rows of (y, first x, colours in hex, '.' leaves the pixel) painted over the standing frame. Each pose also
-# takes away the hand that rests on the reins.
-LARACHEL_REINS = [(-11, 3, 'c9c')]
+# L'Arachel pats her horse, and later it dips its head. She pats with her right arm, on the far side of the horse: it
+# reaches from her right shoulder over the horse's head and the hand rests on the crown. Each pose is a picture of the
+# arm (colours in hex, '.' leaves the pixel), with its top left at LARACHEL_AT. LARACHEL_BARE is what the arm that
+# hung down to the reins leaves uncovered, as (y, first x, colours).
+LARACHEL_AT = (-14, -26)
 LARACHEL_ARM = {
-    'mid': [(-17, -5, '333'), (-16, -6, '366b3ed'), (-15, -6, '3763de3de'), (-14, -5, '33dee13'), (-13, -4, '3dd13'),
-            (-12, -3, '333')],
-    'down': [(-20, -8, '333'), (-19, -9, '36b63'), (-18, -9, '37663'), (-17, -8, '3de3..ed'), (-16, -7, '3de33de3'),
-             (-15, -6, '3deed13'), (-14, -5, '3dd13'), (-13, -4, '333')],
-    'up': [(-22, -8, '333'), (-21, -9, '36b63'), (-20, -9, '37663'), (-19, -8, '3de3'), (-18, -7, '3de3'),
-           (-17, -7, '3de3..ed'), (-16, -6, '3de33de3'), (-15, -6, '3deed13'), (-14, -5, '3dd13'), (-13, -4, '333')],
+    'lift': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.................',  # y -23
+        '..........3333...',  # y -22
+        '..........3bbb1..',  # y -21
+        '..........3666c1.',  # y -20
+        '...........33cee.',  # y -19
+        '............3ded.',  # y -18
+        '............3ddd.',  # y -17
+        '.............33..',  # y -16
+        '.................',  # y -15
+    ],
+    'reach': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '........3333.....',  # y -23
+        '........3bbb1....',  # y -22
+        '........3666c1...',  # y -21
+        '.........33ce11..',  # y -20
+        '...........3deee.',  # y -19
+        '............3ddd.',  # y -18
+        '............333..',  # y -17
+        '.................',  # y -16
+        '.................',  # y -15
+    ],
+    'down': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.................',  # y -23
+        '.......3333......',  # y -22
+        '.......3bbbc1....',  # y -21
+        '.......3666ce1...',  # y -20
+        '........333deeee.',  # y -19
+        '...........3dddd.',  # y -18
+        '...........333...',  # y -17
+        '.................',  # y -16
+        '.................',  # y -15
+    ],
+    'up': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.......3333......',  # y -24
+        '.......3bbb1.....',  # y -23
+        '.......3666c1....',  # y -22
+        '........33dce1...',  # y -21
+        '..........33de11.',  # y -20
+        '...........3deee.',  # y -19
+        '...........3dddd.',  # y -18
+        '............33...',  # y -17
+        '.................',  # y -16
+        '.................',  # y -15
+    ],
 }
+LARACHEL_BARE = [(-19, -2, '..'), (-17, -2, '33'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 'aa31'), (-13, -1, 'aa31'),
+                 (-12, -1, 'aa31'), (-11, 0, '83119')]
 
 
 def larachel(stand):
     """L'Arachel's loop: still, a pat on the horse's neck, still, the horse's head down and up again"""
     def arm(pose):
         out = dict(stand)
-        for y, x0, colours in LARACHEL_REINS + LARACHEL_ARM[pose]:
-            out.update({(x0 + i, y): int(c, 16) for i, c in enumerate(colours) if c != '.'})
+        x0, y0 = LARACHEL_AT
+        rows = [(y, x, colours) for y, x, colours in LARACHEL_BARE]
+        rows += [(y, x0, colours) for y, colours in enumerate(LARACHEL_ARM[pose], y0)]
+        for y, x, colours in rows:
+            for i, c in enumerate(colours, x):
+                if c != '.':
+                    out[(i, y)] = int(c, 16)
         return out
 
     def dip(depth):
@@ -239,14 +297,17 @@ def larachel(stand):
         out = {spot: v for spot, v in stand.items() if spot not in head}
         moved = {(x, y + (depth if x <= -8 else (depth * -x + 4) // 8)): v for (x, y), v in head.items()}
         out.update(moved)
-        for x, y in moved:
+        for (x, y), v in moved.items():
             if (x, y + 1) not in moved and out.get((x, y + 1), 3) != 3:
                 out[(x, y + 1)] = 3
+            if v != 3 and not out.get((x, y - 1)):
+                out[(x, y - 1)] = 3
         return out
 
     blink = {**stand, **shut(3, -24, line=3, skin=6)}
-    pat = [arm('mid')] + [arm('down')] * 2 + ([arm('up')] * 2 + [arm('down')] * 2) * 3 + [arm('mid')]
-    bow = [dip(2), dip(4)] + [dip(7)] * 14 + [dip(4), dip(2)]
+    reach = [arm('lift'), arm('reach')]
+    pat = reach + [arm('down')] * 2 + ([arm('up')] * 2 + [arm('down')] * 2) * 3 + reach[::-1]
+    bow = [dip(1), dip(3)] + [dip(5)] * 14 + [dip(3), dip(1)]
     return [stand] * 8 + [blink] + [stand] * 4 + pat + [stand] * 8 + bow + [stand] * 6 + [blink] + [stand] * 4
 
 

@@ -98,8 +98,10 @@ idle takes about 2 KB of ROM for a foot unit; the big mounts and monsters take m
 
 L'Arachel as a Troubadour does more than breathe: she reaches out and pats her horse's neck, and later the horse dips
 its head and lifts it again, about every 7 seconds. `larachel()` in `Tools/banim/idle_anims.py` is that loop: a list
-of 69 beats made of 8 drawings. The arm is drawn there as rows of colours (`LARACHEL_ARM`); the head moves down whole
-and the neck bends. The bob-style rules below about moving everything as one piece do not apply to it.
+of 69 beats made of 9 drawings. She pats with her right arm, on the far side of the horse, which reaches over the
+horse's head; the arm that hung to the reins is painted out (`LARACHEL_BARE`). The arm is drawn there as small
+pictures of colours (`LARACHEL_ARM`); the head moves down whole and the neck bends. The bob-style rules below about
+moving everything as one piece do not apply to it.
 
 ## Changing the motion
 
