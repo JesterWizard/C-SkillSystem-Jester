@@ -32,8 +32,9 @@ CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
 BLINK_BEAT = 5
 ANKLE = 10  # the Great Lord's first row that stays planted
 SHADOW = 8  # the colour of her shadow and outline
-# The Great Lord's one visible eye (white, blue) and what it shows shut: skin, then the lid's shade
-MASTER_LORD_EYE = {(-2, -14): ((7, 1), 6), (-1, -14): ((1,), 5)}
+# The Great Lord's one visible eye (lash, white, blue) and what it shows shut: skin where the lash was, and the lid's
+# line where the eye was
+MASTER_LORD_EYE = {(-1, -15): ((8,), 14), (-2, -14): ((7,), 4), (-1, -14): ((1,), 4)}
 EYE = ((2, -14), (3, -14))
 SKIN = 3
 OUTLINE_AND_EYE = (15, 5)
