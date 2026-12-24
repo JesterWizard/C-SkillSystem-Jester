@@ -211,6 +211,177 @@ THIRD_TIER_IDLES = ('AnimDF', 'AnimE2', 'AnimE3', 'Archsage')
 # Vanilla leaves the right edge of Eirika's cape in blue: the idle closes it with the dark outline
 EIRIKA_CAPE_EDGE = ((15, -1), (15, 0), (16, 1), (16, 2), (16, 3), (16, 4), (16, 5))
 
+# L'Arachel pats her horse, and later it dips its head. She pats with her right arm, on the far side of the horse: it
+# reaches from her right shoulder over the horse's head and the hand rests on the crown. Each pose is a picture of the
+# arm (colours in hex, '.' leaves the pixel), with its top left at LARACHEL_AT. LARACHEL_BARE is what the arm that
+# hung down to the reins leaves uncovered, as (y, first x, colours).
+LARACHEL_AT = (-14, -26)
+LARACHEL_ARM = {
+    'lift': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.................',  # y -23
+        '..........333....',  # y -22
+        '.........3bbb....',  # y -21
+        '.........3761c1..',  # y -20
+        '..........33cee1.',  # y -19
+        '............dedd.',  # y -18
+        '............1dd1.',  # y -17
+        '............a113.',  # y -16
+        '............a....',  # y -15
+        '............a....',  # y -14
+        '.................',  # y -13
+        '.................',  # y -12
+    ],
+    'reach': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.......333.......',  # y -23
+        '......3bbb1......',  # y -22
+        '......3766c......',  # y -21
+        '.......33.d1111..',  # y -20
+        '..........3ccee1.',  # y -19
+        '...........ddedd.',  # y -18
+        '...........31dd1.',  # y -17
+        '............a113.',  # y -16
+        '............a....',  # y -15
+        '............a....',  # y -14
+        '.................',  # y -13
+        '.................',  # y -12
+    ],
+    'left': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.................',  # y -23
+        '.....33311.......',  # y -22
+        '....3bbbcc1......',  # y -21
+        '....3766ddc1111..',  # y -20
+        '........33dccee1.',  # y -19
+        '..........3ddedd.',  # y -18
+        '...........31dd1.',  # y -17
+        '............a113.',  # y -16
+        '............a....',  # y -15
+        '............a....',  # y -14
+        '.................',  # y -13
+        '.................',  # y -12
+    ],
+    'mid': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.................',  # y -23
+        '.......3331......',  # y -22
+        '......3bbbc......',  # y -21
+        '......3766d1111..',  # y -20
+        '..........3ccee1.',  # y -19
+        '...........ddedd.',  # y -18
+        '...........31dd1.',  # y -17
+        '............a113.',  # y -16
+        '............a....',  # y -15
+        '............a....',  # y -14
+        '.................',  # y -13
+        '.................',  # y -12
+    ],
+    'right': [
+        '.................',  # y -26
+        '.................',  # y -25
+        '.................',  # y -24
+        '.................',  # y -23
+        '.................',  # y -22
+        '.........3331....',  # y -21
+        '........3bbb111..',  # y -20
+        '........3766cee1.',  # y -19
+        '............dedd.',  # y -18
+        '............1dd1.',  # y -17
+        '............a113.',  # y -16
+        '............a....',  # y -15
+        '............a....',  # y -14
+        '.................',  # y -13
+        '.................',  # y -12
+    ],
+}
+LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 'aa31'), (-13, -1, 'aa31'),
+                 (-12, -1, 'aa31'), (-11, 0, '83119')]
+
+
+# The horse blinks and flicks both ears, as (x, y): colour; None clears a pixel
+HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10,
+              (-12, -13): 10}
+HORSE_EAR_UP = {(-19, -14): None,
+                (-19, -18): 3, (-18, -18): 3, (-19, -17): 3, (-18, -17): 7, (-17, -17): 3, (-16, -17): 3,
+                (-19, -16): 3, (-18, -16): 7, (-17, -16): 7, (-16, -16): 10,
+                (-18, -15): 3, (-17, -15): 7, (-16, -15): 10, (-18, -14): 3, (-17, -14): 10}
+# its left ear lies just above the eyes: raise the tip
+HORSE_EAR_UP.update({(-13, -21): 3,
+                     (-14, -20): 3, (-13, -20): 7, (-12, -20): 3,
+                     (-15, -19): 3, (-14, -19): 7, (-13, -19): 11, (-12, -19): 3,
+                     (-15, -18): 3, (-14, -18): 7, (-13, -18): 11, (-12, -18): 3,
+                     (-15, -17): 3, (-14, -17): 10, (-13, -17): 6, (-12, -17): 3,
+                     (-14, -16): 3, (-13, -16): 10, (-12, -16): 3})
+
+
+def patched(base, patch):
+    out = {**base, **patch}
+    return {spot: v for spot, v in out.items() if v is not None}
+
+
+def larachel(stand):
+    """L'Arachel's loop: still, a hand brushing the horse's head, still, the horse's head down and up again"""
+    def arm(pose, face=stand):
+        out = dict(face)
+        x0, y0 = LARACHEL_AT
+        rows = [(y, x, colours) for y, x, colours in LARACHEL_BARE]
+        rows += [(y, x0, colours) for y, colours in enumerate(LARACHEL_ARM[pose], y0)]
+        for y, x, colours in rows:
+            for i, c in enumerate(colours, x):
+                if c != '.':
+                    out[(i, y)] = int(c, 16)
+        # close the pinholes left between the arm and the head
+        for x in range(-12, 0):
+            for y in range(-23, -15):
+                if not out.get((x, y)) and out.get((x, y - 1)) and out.get((x, y + 1)):
+                    out[(x, y)] = 3
+        return out
+
+    def dip(depth, face=stand):
+        # the neck pivots by the rider, so the muzzle drops furthest
+        head = {(x, y): v for (x, y), v in face.items() if v and (x <= -1 and y <= -6) or (x <= -12 and y <= -4)}
+        out = {spot: v for spot, v in face.items() if spot not in head}
+        moved = {(x, y + (depth if x <= -9 else (depth * 2 + 1) // 3 if x <= -5 else 0)): v
+                 for (x, y), v in head.items()}
+        out.update(moved)
+        for (x, y), v in moved.items():
+            if v and (x, y + 1) not in moved and out.get((x, y + 1), 3) != 3:
+                out[(x, y + 1)] = 5 if out[(x, y + 1)] in (5, 8, 15) else 3     # a softer edge on the drape
+            if v not in (0, 3) and not out.get((x, y - 1)):
+                out[(x, y - 1)] = 3
+        if depth:
+            # the crest drops away beside the neck: trim the corner that would be left standing on its own
+            out[(-4, -17)] = 3
+            out.pop((-4, -18), None)
+        return out
+
+    blink = {**stand, **shut(3, -24, line=3, skin=6)}
+    shut_eye, ear_up = patched(stand, HORSE_SHUT), patched(stand, HORSE_EAR_UP)
+    flick = [ear_up, stand, ear_up]
+    reach = [arm('lift'), arm('reach')]
+    left, mid, right = arm('left'), arm('mid'), arm('right')
+    # the horse closes its eye as she brushes it, and twitches its ear on the last stroke
+    closed = {pose: arm(pose, shut_eye) for pose in ('left', 'mid', 'right')}
+    stroke = [left] * 2 + [mid] + [right] * 2 + [mid]
+    eased = [closed['left']] * 2 + [closed['mid']] + [closed['right']] * 2 + [closed['mid']]
+    twitch = [left] * 2 + [mid, arm('right', ear_up), right, arm('right', ear_up)] + [mid]
+    pat = reach + [mid] + stroke + eased + twitch + reach[::-1]
+    # with its head down it blinks and flaps the ear twice
+    low, low_shut, low_up = dip(3), dip(3, shut_eye), dip(3, ear_up)
+    bow = [dip(1), dip(2)] + [low] * 2 + [low_shut] * 2 + [low] * 2 + [low_up, low, low_up] + [low] * 3 + [dip(2), dip(1)]
+    return ([stand] * 3 + flick + [stand] * 2 + [blink] + [stand] * 2 + [shut_eye] + [stand] * 1 + pat
+            + [stand] * 8 + bow + [stand] * 3 + flick + [blink] + [stand] * 4)
+
+
 # name, source, motion, the symbol its data needs in the build
 IDLES = (
     ('EirikaLord', vanilla(0x03), bob(10, ((-99, -10),), outline_moves=False, outline=EIRIKA_CAPE_EDGE,
@@ -238,8 +409,7 @@ IDLES = (
     ('TanaWyvern', vanilla(0x62), bob(9, ((52, 99),), shadow_top=11), None),
     ('TanaFalco', vanilla(0x69), bob(9, blink={(-5, -20): 14}), None),
     ('Myrrh', vanilla(0xC7), bob(11, blink={(0, -18): 2, (1, -18): 2, (0, -17): 15, (1, -17): 15}), None),
-    ('Larachel', custom('LArachel/Troubadour', 'LArachelTroubadourStaff'),
-     bob(8, blink=shut(3, -24, line=3, skin=6)), CUSTOM),
+    ('Larachel', custom('LArachel/Troubadour', 'LArachelTroubadourStaff'), larachel, CUSTOM),
     # Nuramon's Archsage: his robe's hem moves with him, as the other robes do
     ('Archsage', rest(custom('ThirdTier/ArchsageNuramon', 'ArchsageNuramonMagic')),
      bob(10, ((-99, 99),), feet=((-5, -2, 13), (5, 10, 13)), backfill=True, blink={(4, -14): 2, (5, -14): 2, (4, -13): 15, (5, -13): 15}), CUSTOM),
@@ -437,7 +607,8 @@ def build_idle(name, beats, files, ea):
             ea += ['ALIGN 4', 'POIN %s_Beats' % prefix, '%s_Oam%d%s:' % (prefix, i, side.upper()),
                    '#incbin "%s_oam_%d_%s.bin"' % (low, i, side)]
 
-    ea += ['// struct IdleBeat: sheet, left OBJs, right OBJs', 'ALIGN 4', '%s_Beats:' % prefix]
+    ea += ['// struct IdleLoop: beat count, then each beat (sheet, left OBJs, right OBJs)', 'ALIGN 4',
+           '%s_Beats:' % prefix, 'WORD %d' % len(beats)]
     for drawing in beats:
         i = drawings.index(drawing)
         ea.append('POIN %s_Sheet%d %s_Oam%dL %s_Oam%dR' % (prefix, sheet_of[i], prefix, i, prefix, i))
@@ -483,14 +654,15 @@ def main():
                 entries.append(entry)
         part = []
         before = sum(len(d) for d in files.values())
-        drawings, sheets = build_idle(name, motion(stand), files, part)
+        beats = motion(stand)
+        drawings, sheets = build_idle(name, beats, files, part)
         for symbol in ((needs,) if needs else ()) + ((THIRD_TIER,) if name in THIRD_TIER_IDLES else ()):
             part = ['#ifdef %s' % symbol] + part + ['#endif']
             entries = ['#ifdef %s' % symbol] + entries + ['#endif']
         ea += part + ['']
         table += entries
         print('%s: %d drawings on %d sheets; %d bytes in the ROM' % (
-            name, drawings, sheets, sum(len(d) for d in files.values()) - before + 12 + 12 * len(CHEST)))
+            name, drawings, sheets, sum(len(d) for d in files.values()) - before + 16 + 12 * len(beats)))
     if custom_entries:
         table += ['#ifdef %s' % CUSTOM] + custom_entries + ['#endif']
     ea = ea[:2] + ['ALIGN 4', 'gIdleDrawingsStart:'] + ea[2:] + ['gIdleDrawingsEnd:', '']

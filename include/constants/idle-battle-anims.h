@@ -1,5 +1,5 @@
 #pragma once
 
 /* Idle battle animations (Documentation/Features/IdleBattleAnims.md) */
-#define IDLE_ANIM_BEATS 12     /* drawings in the loop; Tools/banim/idle_anims.py writes this many */
+/* each loop holds its own number of beats (struct IdleLoop) */
 #define IDLE_ANIM_BEAT_TICKS 6 /* game frames each is held for */
