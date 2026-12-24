@@ -29,14 +29,10 @@ STAND_MODE = 8
 # The chest's height on each beat of the loop (negative is up). The head moves with it (moving it apart stretches the
 # neck), the sword follows one beat later and the cape two; the hips and knees only move down, with the chest.
 CHEST = (0, -1, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0)
-# The Great Lord's own wave: its turns are evenly spaced, so with the lower body a beat behind, no drawing is held for
-# more than two beats
-MASTER_LORD_CHEST = (0, -1, -1, -1, 0, 0, 0, 1, 1, 1, 0, 0)
 BLINK_BEAT = 5
 EYE = ((2, -14), (3, -14))
 SKIN = 3
 OUTLINE_AND_EYE = (15, 5)
-SHADOW = 8  # the Great Lord's shadow and outline
 
 # A drawing is cut into four OBJs covering 40x40 pixels: (x, y, width, height, attr0 shape, attr1 size)
 CELL_X, CELL_Y, CELL = -20, -22, 40
@@ -120,38 +116,36 @@ def lord_beats(stand):
     return out
 
 
-def master_lord_part(x, y, colour):
-    if y >= 8:
-        # The blade's tip moves with the hand that holds it. The shadow beside it, in the outline's colour, stays
-        return 'waist' if x >= 7 and colour != SHADOW else 'ground'
-    if y <= -6 and x > -12:
+def master_lord_part(x, y):
+    """The blade crosses her whole body, so it stays put, with everything below it: moving a long diagonal line a pixel
+    makes it crawl. What is above the blade breathes."""
+    if x <= -12 or y >= 5 or y - (-5 + (x + 16) * 16 / 31) > -1.8:  # the line from the hilt to the blade's tip
+        return 'still'
+    if y <= -6:
         return 'head'
-    return 'waist'  # with the hilt, the arms and the whole blade, so the sword never bends
+    return 'shield' if x >= 3 else 'arm'
 
 
 def master_lord_beats(stand):
-    """Head and shoulders lead and everything from the chest down follows a beat later, so each rise and fall takes two
-    small steps. Where two parts move apart, the edge row of the lower one repeats, so no gap opens in the outline. No
-    blink: the sprite has no drawn eyes."""
-    chest = MASTER_LORD_CHEST
-    n = len(chest)
-    parts = {name: {} for name in ('ground', 'waist', 'head')}
+    """Head and shoulders lead, the shield follows a beat later and the arm two, so only a small part of her moves on
+    any beat. Where a part moves away from what is under it, the edge row repeats. No blink: the sprite has no drawn
+    eyes."""
+    n = len(CHEST)
+    parts = {name: {} for name in ('still', 'arm', 'shield', 'head')}
     for (x, y), v in stand.items():
-        parts[master_lord_part(x, y, v)][(x, y)] = v
+        parts[master_lord_part(x, y)][(x, y)] = v
 
     out = []
     for k in range(n):
-        offsets = {'ground': 0, 'waist': chest[(k - 1) % n], 'head': chest[k]}
-        drawing = {}
-        for name, pixels in parts.items():  # the upper parts are drawn over the lower ones
-            drawing.update({(x, y + offsets[name]): v for (x, y), v in pixels.items()})
-        for upper, lower in (('head', 'waist'), ('waist', 'ground')):
-            if offsets[upper] >= offsets[lower]:
-                continue
-            for (x, y), v in parts[lower].items():
-                gap = (x, y + offsets[lower] - 1)
-                if (x, y - 1) in parts[upper] and gap not in drawing:
-                    drawing[gap] = v
+        offsets = {'arm': CHEST[(k - 2) % n], 'shield': CHEST[(k - 1) % n], 'head': CHEST[k]}
+        drawing = dict(parts['still'])
+        for name, offset in offsets.items():  # the upper parts are drawn over the lower ones, all behind the blade
+            for (x, y), v in parts[name].items():
+                if (x, y + offset) not in parts['still']:
+                    drawing[(x, y + offset)] = v
+        for (x, y), v in stand.items():
+            if (x, y) not in drawing and (x, y - 1) in stand and (x, y + 1) in stand:
+                drawing[(x, y)] = drawing.get((x, y + 1), drawing.get((x, y - 1), v))
         out.append(drawing)
     return out
 
