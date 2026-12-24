@@ -1,0 +1,154 @@
+/// - Mode 1
+C03
+C07
+1 p- 00.png
+12 p- 00.png
+12 p- 00_set.png
+4 p- 00.png
+C41
+C05
+3 p- 01.png
+1 p- 02.png
+C13
+3 p- 03.png
+C06
+3 p- 04.png
+1 p- 00.png
+C01
+8 p- 00_set.png
+6 p- 00.png
+C0D
+~~~
+
+/// - Mode 3
+C03
+C07
+1 p- 00.png
+18 p- 00.png
+20 p- 00_set.png
+4 p- 00.png
+C38
+2 p- 07.png
+2 p- 08.png
+2 p- 09.png
+2 p- 10.png
+15 p- 00.png
+C41
+C05
+3 p- 01.png
+1 p- 02.png
+C13
+3 p- 03.png
+C06
+3 p- 04.png
+1 p- 00.png
+C01
+8 p- 00_set.png
+6 p- 00.png
+5 p- 00_set.png
+5 p- 00.png
+5 p- 00_set.png
+5 p- 00.png
+5 p- 00_set.png
+8 p- 00.png
+C0D
+~~~
+
+/// - Mode 5
+C03
+C07
+1 p- 00.png
+C41
+C05
+3 p- 01.png
+1 p- 02.png
+C13
+3 p- 03.png
+C06
+3 p- 04.png
+1 p- 00.png
+C01
+C0D
+~~~
+
+/// - Mode 6
+C03
+C07
+1 p- 00.png
+C38
+2 p- 07.png
+2 p- 08.png
+2 p- 09.png
+2 p- 10.png
+15 p- 00.png
+C41
+C05
+3 p- 01.png
+1 p- 02.png
+C13
+3 p- 03.png
+C06
+3 p- 04.png
+1 p- 00.png
+C01
+C0D
+~~~
+
+/// - Mode 7
+C02
+1 p- 00.png
+C0E
+3 p- 12.png
+1 p- 13.png
+C01
+3 p- 12.png
+C0D
+~~~
+
+/// - Mode 8
+C02
+1 p- 00.png
+C0E
+3 p- 12.png
+1 p- 13.png
+C01
+3 p- 12.png
+C0D
+~~~
+
+/// - Mode 9
+1 p- 00.png
+C01
+~~~
+
+/// - Mode 10
+1 p- 00.png
+C01
+~~~
+
+/// - Mode 11
+1 p- 00.png
+C01
+~~~
+
+/// - Mode 12
+C03
+C07
+1 p- 00.png
+12 p- 00.png
+12 p- 00_set.png
+4 p- 00.png
+C41
+C05
+3 p- 01.png
+1 p- 02.png
+C13
+3 p- 03.png
+C06
+3 p- 04.png
+1 p- 00.png
+C01
+8 p- 00_set.png
+6 p- 00.png
+C0D
+~~~
