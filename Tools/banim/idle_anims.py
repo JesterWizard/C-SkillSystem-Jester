@@ -323,26 +323,14 @@ LARACHEL_BARE = [(-19, -2, '..'), (-16, -1, 'aa3'), (-15, -1, 'aa3'), (-14, -1, 
 # The horse blinks and flicks both ears, as (x, y): colour; None clears a pixel
 HORSE_SHUT = {(-13, -15): 10, (-12, -15): 10, (-14, -14): 3, (-13, -14): 3, (-12, -14): 3, (-13, -13): 10,
               (-12, -13): 10}
-# Both ears flap together, through a halfway step. The far one swings up from the spur at the far left; the near one,
-# which lies flat above the eyes at rest, rises as a leaf shape. A row is (y, first x, colours), '.' leaves the pixel.
+# The horse flaps the ear it shows at rest, the point at the far left: its tip lifts through a halfway step. A row is
+# (y, first x, colours), '.' leaves the pixel.
 def pixels(*rows):
     return {(x, y): int(c, 16) for y, x0, colours in rows for x, c in enumerate(colours, x0) if c != '.'}
 
 
-HORSE_EAR_HALF = {
-    **pixels((-16, -20, '33'), (-15, -20, '3773'), (-14, -18, '37')),
-    (-19, -14): None,
-    **pixels((-21, -14, '3'), (-20, -15, '373'), (-19, -15, '3773'), (-18, -15, '37a73'), (-17, -15, '7aa3')),
-    **pixels((-16, -17, '3'), (-15, -17, '7')),
-}
-HORSE_EAR_UP = {
-    **pixels((-19, -20, '3'), (-18, -20, '373'), (-17, -20, '3773'), (-16, -19, '37a3'), (-15, -18, '37a'),
-             (-14, -17, '7')),
-    (-19, -14): None,
-    **pixels((-14, -18, '37'),
-             (-23, -14, '3'), (-22, -15, '373'), (-21, -15, '373'), (-20, -16, '37a73'), (-19, -16, '37a73'),
-             (-18, -16, '37aa73'), (-17, -15, '7aa3')),
-}
+HORSE_EAR_HALF = {**pixels((-16, -18, '33'), (-15, -19, '377'), (-14, -18, '37')), (-19, -14): None}
+HORSE_EAR_UP = {**pixels((-17, -18, '33'), (-16, -19, '377'), (-15, -18, '37'), (-14, -18, '37')), (-19, -14): None}
 
 
 def patched(base, patch):
@@ -354,8 +342,6 @@ def larachel(stand):
     """L'Arachel's loop: still, a hand brushing the horse's head, still, the horse's head down and up again"""
     # a dark stroke on the horse's neck read as a second eye
     stand = {**stand, (-9, -12): 10, (-9, -11): 10}
-    # the tip of the near ear shows at rest too, so that it does not appear from nowhere when it flaps
-    stand.update(pixels((-20, -13, '3'), (-19, -14, '37'), (-18, -14, '77')))
 
     def arm(pose, face=stand):
         out = dict(face)
@@ -388,6 +374,8 @@ def larachel(stand):
         if depth:
             # the crest drops away beside the neck: trim the corner that would be left standing on its own
             out[(-4, -17)] = 3
+            out[(-5, -17)] = 3  # and close the outline up to it
+            out[(-5, -16)] = 10
             out.pop((-4, -18), None)
         return out
 
