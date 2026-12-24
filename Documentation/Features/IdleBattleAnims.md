@@ -13,8 +13,8 @@ timing is unchanged.
 
 ## Which units idle
 
-Every battle animation that a unit can use idles, except unarmed ones, the Gorgon egg (vanilla `0xDE`, left still)
-and Nuramon's Archsage (custom `0xE1`, whose own standing pose already animates). That covers the classes, monsters,
+Every battle animation that a unit can use idles, except unarmed ones and the Gorgon egg (vanilla `0xDE`, left
+still). That covers the classes, monsters,
 third-tier classes and custom character animations. An idle belongs to a battle animation, so any unit drawn with that
 animation has it (a generic Necromancer moves like Lyon).
 
@@ -45,8 +45,10 @@ their shadow, and robes and hems move down to the floor. Units with a visible ey
 monsters do not. Eirika's Lord idle also closes the right edge of her cape with a dark outline, which vanilla draws in
 blue. The others are the rows of `MORE` in `Tools/banim/idle_anims.py`.
 
+Nuramon's Archsage (custom `0xE1`) opens a battle by drawing his staff, and idles once that intro is over.
+
 The custom animations' idles need `CONFIG_CUSTOM_BATTLE_ANIMS` and the designer config's
-`custom_character_animations`.
+`custom_character_animations`. The third-tier animations' idles also need `CONFIG_THIRD_TIER_CLASSES`.
 
 An idle shows any time the animation holds its standing frame in battle: during a battle quote, and while the unit
 waits for the other side to act. Vanilla `0x01`, `0x05` and `0x4F` (lances) stand differently when the foe is further
@@ -80,6 +82,11 @@ battle hangs after a dodge. Instead, the frame command runs again every other ga
 `IdleBattleAnims_Tick` points it (in the RAM copy of the script) at the current drawing. It only does so when the
 command draws a standing frame it has an idle for, or one of that idle's drawings, so no other animation is touched.
 
+A standing mode that opens with an intro (Nuramon's Archsage) has no `C01`: the script stops on its last frame at its
+end. There the tick moves the script back one frame command, so that frame, now the current drawing, runs again. Adding
+a `C01` to such a mode would replay the whole intro while the unit waits. Its row in `IDLES` wraps the source in
+`rest()`, so that the idle is made from the intro's last frame.
+
 A standing frame is matched by its sheet, the offset of its OBJ list and a key of the list's contents, because some
 animations share a sheet and offset but draw different things. Each drawing's OBJ list has a pointer to its idle's
 beats in the word before it, so only the first tick of a wait searches the list of idles.
@@ -111,4 +118,4 @@ beats changes, change `IDLE_ANIM_BEATS` in `include/constants/idle-battle-anims.
    `custom(folder, prefix)`) and usually `bob(plant_row, blink=shut(x, y))`.
 2. Run the generator and build. `IdleBattleAnims.c` reads the list, so no C changes.
 
-The standing mode must be one frame command then `C01`.
+The standing mode must be one frame command then `C01`, or an intro (see above).

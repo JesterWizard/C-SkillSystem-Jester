@@ -195,7 +195,19 @@ def custom(folder, prefix):
     return source
 
 
+def rest(source):
+    """An animation that opens with an intro: its idle stands as mode 9 does, the intro's last frame"""
+    def last(rom):
+        modes = source(rom)
+        return {mode: modes[9] for mode in STAND_MODES}
+
+    return last
+
+
 CUSTOM = 'CONFIG_CUSTOM_BATTLE_ANIMS'
+# The third-tier classes' animations are installed only with their classes
+THIRD_TIER = 'CONFIG_THIRD_TIER_CLASSES'
+THIRD_TIER_IDLES = ('AnimDF', 'AnimE2', 'AnimE3', 'Archsage')
 # Vanilla leaves the right edge of Eirika's cape in blue: the idle closes it with the dark outline
 EIRIKA_CAPE_EDGE = ((15, -1), (15, 0), (16, 1), (16, 2), (16, 3), (16, 4), (16, 5))
 
@@ -228,6 +240,9 @@ IDLES = (
     ('Myrrh', vanilla(0xC7), bob(11, blink={(0, -18): 2, (1, -18): 2, (0, -17): 15, (1, -17): 15}), None),
     ('Larachel', custom('LArachel/Troubadour', 'LArachelTroubadourStaff'),
      bob(8, blink=shut(3, -24, line=3, skin=6)), CUSTOM),
+    # Nuramon's Archsage: his robe's hem moves with him, as the other robes do
+    ('Archsage', rest(custom('ThirdTier/ArchsageNuramon', 'ArchsageNuramonMagic')),
+     bob(10, ((-99, 99),), feet=((-5, -2, 13), (5, 10, 13)), backfill=True, blink={(4, -14): 2, (5, -14): 2, (4, -13): 15, (5, -13): 15}), CUSTOM),
 )
 
 
@@ -311,7 +326,7 @@ MORE = (
     (0xDB, FOOT, (), (9, -15, 1)), (0xDC, FOOT, ((8, R_),), (6, -13)), (0xDD, FOOT, ((L, -6),), None),
     (0xDF, FOOT, (), (2, -16)), (0xE2, FOOT, ((L, -10),), None), (0xE3, FOOT, (), (5, -13)),
 )
-# Left still: 0xDE (the gorgon egg), and 0xE1 (the Nuramon Archsage), whose standing mode already animates
+# Left still: 0xDE (the gorgon egg). 0xE1 (the Nuramon Archsage) is in IDLES: its standing modes open with an intro
 ROBED = {0x77, 0x78, 0x79, 0x7A, 0x7B, 0x7C, 0x7F, 0x80, 0x82, 0x83, 0x9E}
 
 
@@ -469,9 +484,9 @@ def main():
         part = []
         before = sum(len(d) for d in files.values())
         drawings, sheets = build_idle(name, motion(stand), files, part)
-        if needs:
-            part = ['#ifdef %s' % needs] + part + ['#endif']
-            entries = ['#ifdef %s' % needs] + entries + ['#endif']
+        for symbol in ((needs,) if needs else ()) + ((THIRD_TIER,) if name in THIRD_TIER_IDLES else ()):
+            part = ['#ifdef %s' % symbol] + part + ['#endif']
+            entries = ['#ifdef %s' % symbol] + entries + ['#endif']
         ea += part + ['']
         table += entries
         print('%s: %d drawings on %d sheets; %d bytes in the ROM' % (
