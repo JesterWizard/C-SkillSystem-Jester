@@ -1,11 +1,9 @@
-#include "C_Code.h"
+// Scrolling credits roll over darkened backgrounds and CGs.
+// Original code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits
+// See README.md in this folder.
 #include "common-chax.h"
 #include "kernel-lib.h"
 
-extern ProcPtr StartClassNameIntroLetter(ProcPtr parent, u8 index);
-
-#define CreditsSpeed 1
-#define NumOfStrs 2
 struct CreditsStruct
 {
     signed char * header;
@@ -17,8 +15,7 @@ struct CreditsStruct
 };
 extern struct CreditsStruct gCreditsData[];
 
-#define LinesOnScreen 11 // 160y / 16 pixels, but sprites can be partially offscreen
-#define LinesBuffered 13 // for moduluo
+#define LinesBuffered 13 // text lines held in OBJ VRAM at once
 typedef struct
 {
     /* 00 */ PROC_HEADER;
@@ -41,49 +38,30 @@ typedef struct
     int firstLineIndex;
     int y;
     u32 clock;
-    int totalSprites;
 } CreditsTextProc;
 
 #define SPRITE_OFFSCREEN_Y -16
-//
-#define CreditsText_VRAMTile 0 // 0x280
-// #define CreditsTextVRAM (OBJ_VRAM0 + (CreditsText_VRAMTile << 5)) //
-// 0x6010000
-#define CreditsTextVRAM (VRAM + (CreditsText_VRAMTile << 5)) // 0x6010000
-extern const u16 sSprite_08A2EF48[];
 extern struct Font * gActiveFont;
-// gObject_32x16
-u16 const sSprite_08A2EF48_new[] = // see gSprite_UiSpinningArrows_Horizontal
-                                   // and sSprite_08A2EF48
-    {
-        1,                                                       // number of entries
-        OAM0_SHAPE_16x32 | OAM0_DOUBLESIZE | OAM0_AFFINE_ENABLE, //
-        OAM1_SIZE_32x32,
-        0, // OAM2_CHR(CreditsText_VRAMTile),
-    };
+// Big header glyphs: 32x32 and 16x16 affine sprites
+u16 const sSprite_08A2EF48_new[] = {
+    1, // number of entries
+    OAM0_SHAPE_16x32 | OAM0_DOUBLESIZE | OAM0_AFFINE_ENABLE,
+    OAM1_SIZE_32x32,
+    0,
+};
 
-u16 const sSprite_08A2EF48_works[] = // see gSprite_UiSpinningArrows_Horizontal
-                                     // and sSprite_08A2EF48
-    {
-        1,                                                       // number of entries
-        OAM0_SHAPE_16x16 | OAM0_DOUBLESIZE | OAM0_AFFINE_ENABLE, //
-        OAM1_SIZE_16x16,
-        0, // OAM2_CHR(CreditsText_VRAMTile),
-    };
-
-u16 const sSprite_08A2EF48_big[] = // see gSprite_UiSpinningArrows_Horizontal
-                                   // and sSprite_08A2EF48
-    {
-        1,                                                       // number of entries
-        OAM0_SHAPE_16x32 | OAM0_DOUBLESIZE | OAM0_AFFINE_ENABLE, //
-        OAM1_SIZE_32x32,
-        0, // OAM2_CHR(CreditsText_VRAMTile),
-    };
+u16 const sSprite_08A2EF48_works[] = {
+    1, // number of entries
+    OAM0_SHAPE_16x16 | OAM0_DOUBLESIZE | OAM0_AFFINE_ENABLE,
+    OAM1_SIZE_16x16,
+    0,
+};
 
 #define HeaderType 0
 #define BodyType 1
+#define HEADER_MAX_LEN 16
 
-extern int Width_BigChar; // 12ish
+extern int Width_BigChar; // header letter spacing in pixels
 extern int DarkenAmount;
 
 #define HEADER_X_OFFSET 0 // there's some offset from affining the letters I think..
@@ -91,14 +69,11 @@ extern int DarkenAmount;
 #define INDENT_BODY_X_OFFSET 32
 #define MAX_LINE_WIDTH (240 - INDENT_BODY_X_OFFSET) //(240 - 32)
 #define CHAR_NEWLINE 0x01
-#define CHAR_SPACE 0x20
 
 extern u8 * const gUnknown_08A2F2C0[];
 
 u32 BigFontInit(CreditsTextProc * proc, signed char * str, int rowID)
 {
-    // u16 offset = (u16)gActiveFont->vramDest & 0xFFFF;
-
     u16 offset = gActiveFont->chr_counter << 5;
     CpuFastFill(0, (void *)(offset + OBJ_VRAM0), 0x800);
     ApplyPalette(gUnknown_08A37300, 0x10);
@@ -114,8 +89,10 @@ u32 BigFontInit(CreditsTextProc * proc, signed char * str, int rowID)
         proc->textType = HeaderType;
     }
     proc->bottomHalf ^= 1;
+    u16 rowStart = offset;
     int len = 0;
-    while (*str != 0)
+    // A line is one 0x800 byte row of OBJ VRAM: 16 big glyphs at most
+    while (*str != 0 && len < HEADER_MAX_LEN)
     {
         Decompress((gUnknown_08A2F2C0[*str] != 0) ? gUnknown_08A2F2C0[*str] : gUnknown_08A2F2C0[0x58], gGenericBuffer);
         Copy2dChr(gGenericBuffer + bufferAdd, (void *)(offset + OBJ_VRAM0), 2, 2);
@@ -123,30 +100,14 @@ u32 BigFontInit(CreditsTextProc * proc, signed char * str, int rowID)
 
         str++;
         offset += 0x40;
-        if ((offset & 0x3FF) == 0) // If wrapped past a 0x400 boundary
-            offset += 0x400;       // Move to next text page
-
-        /* JESTER - Apparently this comparison is always false due to the limited range of the data type */
-        // if ((int)(offset) >= 0x6018000)
-        // {
-        //     offset = 0;
-        // }
     }
     proc->strLen[rowID] = len;
 
-    offset += 0x800; // go to next line
-    offset &= 0xF800;
-    if ((int)(offset + VRAM) >= 0x6018000)
-    {
-        offset = 0;
-    }
-    // gActiveFont->vramDest = (void *)(offset + OBJ_VRAM0);
+    offset = (rowStart + 0x800) & 0xF800; // go to next line
     gActiveFont->chr_counter = offset >> 5;
-    // gActiveFont->tileref = ((uintptr_t)offset & 0x1FFFF) >> 5;
     return offset;
 }
 
-static inline const char * Text_DrawCharacterAscii_BL(struct Text * th, const char * str);
 void InitCreditsBodyText(CreditsTextProc * proc, signed char * str, int rowID)
 {
     signed char * iter;
@@ -194,8 +155,7 @@ void InitCreditsBodyText(CreditsTextProc * proc, signed char * str, int rowID)
             {
                 break;
             }
-            //iter = (void *)Text_DrawCharacterAscii_BL(&th[line], (void *)iter); // 160k cycles
-            iter = (void *)Text_DrawCharacter(&th[line], (char *)iter); // 278k cycles
+            iter = (void *)Text_DrawCharacter(&th[line], (char *)iter);
         }
     }
     proc->strLen[rowID] = curX;
@@ -229,19 +189,13 @@ void PutBigLetter(
     oam2 += adjustedCharId * 2 + OAM2_LAYER(layer) + OAM2_PAL(palID);
     PutSpriteExt(4, (x & 0x1FF) + (matrixId << 9), y & 0x1FF, object, oam2);
 }
-// int layer = 1; // sub_80B2A14 uses oam2 layer 1 for first letter and layer 2
-// after that
-
-unsigned int strlen(const char *);
 
 static const u16 lut[] = {
     0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20,
 };
 
-extern void sub_80B2A14(u8 charId, int x, int y, u16 xScale, u16 yScale, u8 offset);
 void PrintBigString(int len, int layer, int x, int y, const u16 * object, int oam2)
 {
-    // if (y > 160 || y < (SPRITE_OFFSCREEN_Y))
     if (y > 160)
     {
         return;
@@ -253,11 +207,9 @@ void PrintBigString(int len, int layer, int x, int y, const u16 * object, int oa
     {
         ix = x + (i * Width_BigChar);
         PutBigLetter(layer, i, ix, y, 0x100, 0x100, object, oam2);
-        // sub_80B2A14(i, ix, y, 0x100, 0x100, 0);
     }
 }
 
-// PutSprite(2, x, proc->y + (i * 32), gObject_32x16, 0x4240 + lut[index]);
 void PutNormalSpriteText(int len, int layer, int x, int y, const u16 * object, int oam2)
 { // see  PutSubtitleHelpText
     if (y > 160 || y < (-16))
@@ -283,13 +235,6 @@ int GetCurrentSlot(CreditsTextProc * proc) // after TryAdvanceID runs
 {
     int lineIndex = proc->firstLineIndex + proc->slot;
     return k_umod(lineIndex, LinesBuffered);
-    //return lineIndex % LinesBuffered;
-}
-int GetSlotAt(CreditsTextProc * proc, int i)
-{
-    int lineIndex = proc->firstLineIndex + i;
-    return k_umod(lineIndex, LinesBuffered);
-    //return lineIndex % LinesBuffered;
 }
 
 int ShouldAdvanceFrame(CreditsTextProc * proc);
@@ -332,7 +277,6 @@ void CreditsTextLoop(CreditsTextProc * proc)
         int darkenAmount = GetDarkenAmount();
         WriteFadedPaletteFromArchive(darkenAmount, darkenAmount, darkenAmount, 0x0000FFFF);
     }
-    // PrepScreenProc_DimMapImmediate_new();
     proc->y -= ShouldAdvanceFrame(proc);
 
     if (!gCreditsData[proc->id].header && !gCreditsData[proc->id].body)
@@ -342,30 +286,22 @@ void CreditsTextLoop(CreditsTextProc * proc)
     }
     if (TryAdvanceID(proc))
     {
-        // return; // display nothing for a frame when redrawing stuff
     }
 
     int x = 0;
-    int bodySprites = 0;
-    int headerSprites = 0;
 
     for (int line = proc->firstLineIndex; line < proc->firstLineIndex + LinesBuffered; ++line)
     {
         int slot = proc->slotIndex[k_umod(line, LinesBuffered)];
-        //int slot = proc->slotIndex[line % LinesBuffered];
         if (slot < 0)
             continue;
         int isBody = proc->textTypeBitfield & (1 << slot);
         int nextLine = k_umod((line + 1), LinesBuffered);
-        //int nextLine = (line + 1) % LinesBuffered;
         int nextSlot = proc->slotIndex[nextLine];
-        // int nextLineIsTop = ((line + 1) % LinesBuffered) == 0;
         int nextLineIsTop = nextSlot == 0;
 
         int nextBody = proc->textTypeBitfield & (1 << nextSlot);
         int nextIndent = !((((proc->indentBitfield >> slot) & 1) ^ ((proc->indentBitfield >> nextSlot) & 1)));
-
-        // both are non-zero, or both are zero
 
         int ix = x;
         int palID = 0;
@@ -385,7 +321,6 @@ void CreditsTextLoop(CreditsTextProc * proc)
             ix += HEADER_X_OFFSET;
         }
 
-        // int line = proc->firstslotIndex + i;
         int spriteY = proc->y + (line * 16);
 
         if (spriteY >= SPRITE_OFFSCREEN_Y && spriteY < 160)
@@ -397,7 +332,6 @@ void CreditsTextLoop(CreditsTextProc * proc)
                     continue;
                 }
                 if (nextBody && nextIndent && !nextLineIsTop)
-                // if (nextBody)
                 { // and next has the same indent
                     int len = proc->strLen[slot] > proc->strLen[nextSlot] ? proc->strLen[slot] : proc->strLen[nextSlot];
 
@@ -410,7 +344,6 @@ void CreditsTextLoop(CreditsTextProc * proc)
                     PutNormalSpriteText(
                         proc->strLen[slot], 2, ix, spriteY, gObject_32x16, OAM2_PAL(palID) + (slot * 0x40));
                 }
-                bodySprites += proc->strLen[slot] >> 4;
             }
             else
             {
@@ -423,17 +356,7 @@ void CreditsTextLoop(CreditsTextProc * proc)
                     PrintBigString(proc->strLen[slot], 2, ix, spriteY - 16, sSprite_08A2EF48_new, (slot * 0x40));
                     line++;
                 }
-                headerSprites += proc->strLen[slot];
             }
-        }
-    }
-    if ((headerSprites + bodySprites) != proc->totalSprites)
-    {
-        proc->totalSprites = (headerSprites + bodySprites);
-        if ((headerSprites + bodySprites) > 64)
-        {
-            // brk;
-            // we have exceeded OAM limitations approx
         }
     }
 }
@@ -453,7 +376,6 @@ int GetFreeRow(CreditsTextProc * proc)
 
 void FreeRow(CreditsTextProc * proc, int i)
 {
-    //i %= LinesBuffered;
     i = k_umod(i, LinesBuffered);
     proc->slotIndex[i] = (-1);
     proc->usedRows &= ~(1 << i); // unset the bit, as it is now free.
@@ -464,12 +386,10 @@ int GetCurrentSlot(CreditsTextProc * proc);
 void SetIndent(CreditsTextProc * proc, int slot)
 {
     proc->indentBitfield |= (1 << k_umod(slot, LinesBuffered));
-    //proc->indentBitfield |= (1 << (slot % LinesBuffered));
 }
 void UnsetIndent(CreditsTextProc * proc, int slot)
 {
     proc->indentBitfield &= ~(1 << k_umod(slot, LinesBuffered));
-    //proc->indentBitfield &= ~(1 << (slot % LinesBuffered));
 }
 
 signed char * GetStringAtLine(signed char * str, int targetLine, CreditsTextProc * proc, int slot)
@@ -658,68 +578,39 @@ void sub_800EEE8_new(struct ConvoBackgroundFadeProc * proc)
 }
 
 extern void sub_800EA84(struct ConvoBackgroundFadeProc * otherProc);
-extern void sub_800EBB0(struct ConvoBackgroundFadeProc * otherProc);
-extern void sub_800ED50(struct ConvoBackgroundFadeProc * otherProc);
 extern void sub_800EEE8(struct ConvoBackgroundFadeProc * otherProc);
 extern void sub_800EF48(struct ConvoBackgroundFadeProc * otherProc);
 
 void sub_800ED50_new(struct ConvoBackgroundFadeProc * proc)
 {
     SetBackgroundTileDataOffset(BG_3, 0x8000); // restore to default just in case it's after 256 cols
-    gLCDControlBuffer.bg3cnt.colorMode = 0;    // 256-col mode.
+    gLCDControlBuffer.bg3cnt.colorMode = 0;    // back to 16-col mode
     gLCDControlBuffer.bldcnt.target2_bd_on = false;
     EventShowTextBgDirect(proc->unkType, proc->bgIndex);
     ArchiveCurrentPalettes();
     WriteFadedPaletteFromArchive(0, 0, 0, 0x0000FFFF); // start faded to black
-    // same as this function except deals with 224/256 cols patch
-    // except also has BG_SetPosition(BG_0, 0, 0); and does 8 palette rows instead
-    // of 6
-    /*
-    switch (proc->unkType) {
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-      while (1) {
-      } // oh
+    SetDispEnable(FALSE, FALSE, TRUE, TRUE, TRUE);
+}
 
-    case 1:
-      if (proc->bgIndex == BG_RANDOM)
-        proc->bgIndex = NextRN_N(BG_BLANK);
+void BgChangeChr(int bg, int palDiff);
 
-      // Loading Background Tile Graphics
+/*
+ * Vanilla's crossfade (sub_800EBB0, sub_800ED50) only carries 6 palettes,
+ * but some vanilla backgrounds use 8. The credits show no text box or
+ * portraits, so all of BG palettes 8-15 are free for the image.
+ */
+void CreditsCopyOldBg(struct ConvoBackgroundFadeProc * proc)
+{
+    CopyBgImage(BG_3, BG_2, 10);
+    CopyBgTiles(BG_3, BG_2, 1);
+    CopyBgPalette(8, 0, 8);
+    BgChangeChr(BG_2, -8);
+    SetDispEnable(FALSE, FALSE, TRUE, TRUE, TRUE);
+}
 
-      Decompress(gConvoBackgroundData[proc->bgIndex].gfx,
-                 (void *)(VRAM + GetBackgroundTileDataOffset(BG_3)));
-
-      // Loading Background Tile Arrangement
-
-      CallARM_FillTileRect(gBG3TilemapBuffer,
-                           gConvoBackgroundData[proc->bgIndex].tsa,
-                           0x8000 // base palette is bg palette 8
-      );
-
-      // Loading Background Palettes
-
-      ApplyPalettes(gConvoBackgroundData[proc->bgIndex].pal, 8, 6);
-
-      BG_EnableSyncByMask(BG3_SYNC_BIT);
-      EnablePaletteSync();
-
-      gPaletteBuffer[0] = 0;
-
-      break;
-
-    case 2:
-      DisplayCGfx(gBG3TilemapBuffer, GetBackgroundTileDataOffset(BG_3), 8, 6,
-                  proc->bgIndex);
-
-      BG_EnableSyncByMask(BG3_SYNC_BIT);
-      EnablePaletteSync();
-
-      break;
-    }*/
-
+void CreditsLoadNewBg(struct ConvoBackgroundFadeProc * proc)
+{
+    EventShowTextBgDirect(proc->unkType, proc->bgIndex);
     SetDispEnable(FALSE, FALSE, TRUE, TRUE, TRUE);
 }
 
@@ -729,10 +620,10 @@ struct ProcCmd const gUnknown_08591E00_FadeBGs[] = {
     PROC_CALL(sub_800EA84),
     PROC_YIELD,
 
-    PROC_CALL(sub_800EBB0),
+    PROC_CALL(CreditsCopyOldBg),
     PROC_YIELD,
 
-    PROC_CALL(sub_800ED50), // EventShowTextBgDirect
+    PROC_CALL(CreditsLoadNewBg),
     PROC_CALL(ArchiveCurrentPalettes),
     PROC_YIELD,
 
@@ -748,7 +639,6 @@ struct CGDataEnt
     u8 * tsa;
     u16 * pal;
 };
-// extern struct CGDataEnt  const gCGDataTable[];
 // Replicate the SET_DATA macro functionality
 __asm__(".global sCGDataTable\n"
         ".type sCGDataTable, object\n"
@@ -784,8 +674,6 @@ void DisplayCGfx(u16 * tm, int offset, int palId, int palCount, int idx)
         Decompress(cgEnt->img[i], (void *)(VRAM + offset + i * 0x800));
     }
 
-    // TODO: Seems like this should use the "TILEREF" macro, but the order doesn't
-    // match
     CallARM_FillTileRect(tm, cgEnt->tsa, (u16)((palId << 12) + ((u32)(offset << 0x11) >> 0x16)));
 
     ApplyPalettes(cgEnt->pal, palId, palCount);
@@ -819,7 +707,6 @@ int IsImg256Col(int type, int id)
     return false;
 }
 
-// GetPrevDarkenAmount
 void fadePalettesOut(struct ConvoBackgroundFadeProc * proc)
 {
     int currentFadeStep = (proc->fadeTimer += proc->fadeSpeed);
@@ -858,11 +745,6 @@ void fadePalettesIn(struct ConvoBackgroundFadeProc * proc)
         Proc_Break(proc);
 }
 
-void brkpnt(void)
-{
-    asm("mov r11, r11");
-}
-
 struct ProcCmd const gFade256Cols[] = {
     PROC_YIELD,
     PROC_REPEAT(fadePalettesOut),
@@ -888,7 +770,7 @@ void InitNextBG(CreditsTextProc * proc, int slot)
 
     if (bg != 0x37)
     { // random bg
-        if (bg == 0xFF || bg == proc->bg)
+        if (bg == 0xFF || (bg == proc->bg && type == proc->bgType))
         {
             return;
         }
@@ -928,12 +810,8 @@ void InitNextBG(CreditsTextProc * proc, int slot)
         otherProc->fadeSpeed = 5;
         otherProc->fadeTimer = 0;
         otherProc->pEventEngine = (void *)proc;
-        // gLCDControlBuffer.bg3cnt.colorMode = 0; // 256-col mode.
-        // gLCDControlBuffer.bldcnt.target2_bd_on = false;
-        // EventShowTextBgDirect(proc->bgType, proc->bg);
     }
 
-    // ReputConvoBg_unused(bg);
 }
 
 int InitNextLine(CreditsTextProc * proc, int slot)
@@ -988,7 +866,6 @@ int TryAdvanceID(CreditsTextProc * proc)
         int lineIndex = proc->firstLineIndex + i;
         int spriteY = proc->y + (lineIndex * 16);
         int slot = k_umod(lineIndex, LinesBuffered);
-        //int slot = lineIndex % LinesBuffered;
         if (spriteY < SPRITE_OFFSCREEN_Y && proc->slotIndex[slot] >= 0)
         {
             FreeRow(proc, slot);
@@ -1002,7 +879,6 @@ int TryAdvanceID(CreditsTextProc * proc)
             if (proc->slotIndex[slot] < 0)
             {
                 InitNextLine(proc, slot);
-                // InitNextBG(proc, slot);
             }
         }
     }
@@ -1017,7 +893,6 @@ void InitCreditsText(CreditsTextProc * proc)
     InitSpriteTextFont(&gHelpBoxSt.font, OBJ_VRAM0, 0x11);
     SetTextFontGlyphs(1);
     ApplyPalette(gUnknown_0859EF20, 0x11);
-    // ApplyPalette(Pal_Text, 0x11);
 }
 
 struct ProcCmd const ProcScr_CreditsText[] = {
@@ -1033,13 +908,9 @@ struct ProcCmd const ProcScr_CreditsText[] = {
     PROC_SLEEP(16),
 
     PROC_CALL(UnlockGame),
-    PROC_CALL(BMapDispResume), // why is this needed twice ?
-    // PROC_CALL(BMapDispResume),
-    // PROC_CALL(RefreshBMapGraphics),
+    PROC_CALL(BMapDispResume),
     PROC_CALL(RefreshUnitSprites),
 
-    // PROC_CALL(StartFastFadeFromBlack),
-    // PROC_REPEAT(WaitForFade),
     PROC_END,
 };
 
@@ -1066,7 +937,6 @@ void StartCreditsProc_ASMC(ProcPtr parent)
     proc->strLine = (-1);
     proc->slot = 0;
     proc->id = 0;
-    proc->totalSprites = 0;
     proc->holding = 0;
     proc->bg = 0xFF;
     proc->bgType = 0xFF;
@@ -1122,65 +992,4 @@ int ShouldAdvanceFrame(CreditsTextProc * proc)
     {
         return false;
     }
-}
-
-static void * GetSpriteTextDrawDest_BL(struct Text * text)
-{
-    int r1 = (text->db_id * text->tile_width + text->chr_position + text->x / 8);
-    return gActiveFont->vramDest + r1 * 32;
-}
-
-static u16 * GetColorLut_BL(int color)
-{
-    return s2bppTo4bppLutTable[color];
-}
-
-static inline u32 * DrawHalfRow(u32 * dest, u32 * bitmap, u16 * r8, int xoffset)
-{
-    u64 bmpRow;
-    for (int i = 0; i < 8; i++)
-    {
-
-        // read one row of 32 bits from the bitmap
-        bmpRow = (u64)*bitmap << xoffset * 2;
-        bitmap++;
-        u32 val0 = bmpRow & 0xFF;
-        u32 val1 = (bmpRow >> 8) & 0xFF;
-        u32 val2 = (bmpRow >> 16) & 0xFF;
-        u32 val3 = (bmpRow >> 24) & 0xFF;
-        u32 val4 = (bmpRow >> 32) & 0xFF;
-        u32 val5 = (bmpRow >> 40) & 0xFF;
-
-        dest[0] |= r8[val0] | (r8[val1] << 16);
-        dest[8] |= r8[val2] | (r8[val3] << 16);
-        dest[16] |= r8[val4] | (r8[val5] << 16);
-
-        dest++;
-    }
-    return bitmap;
-}
-static inline void DrawSpriteTextGlyph_BL(struct Text * text, struct Glyph * glyph)
-{
-    u32 * dest = GetSpriteTextDrawDest_BL(text);
-    int xoffset = text->x & 7;
-    u32 * bitmap = glyph->bitmap;
-    u16 * r8 = GetColorLut_BL(text->colorId);
-
-    bitmap = DrawHalfRow(dest, bitmap, r8, xoffset);
-
-    dest = GetSpriteTextDrawDest_BL(text) + 0x400;
-    bitmap = DrawHalfRow(dest, bitmap, r8, xoffset);
-
-    text->x += glyph->width;
-}
-
-static inline const char * Text_DrawCharacterAscii_BL(struct Text * th, const char * str)
-{
-    struct Glyph * glyph = gActiveFont->glyphs[(u8)*str++];
-
-    if (glyph == NULL)
-        glyph = gActiveFont->glyphs['?'];
-
-    DrawSpriteTextGlyph_BL(th, glyph);
-    return str;
 }

@@ -1,0 +1,51 @@
+// The credits roll. See README.md for the entry types and their limits.
+// Text: BYTE 1 starts a new line, BYTE 0 ends the string.
+
+#define CreditsBG_Type 1
+#define CreditsCG_Type 2
+
+// CreditsEntry keeps the current image. CreditsGap is a screenful of blank
+// lines, so the text scrolls off before the next image.
+#define CreditsEntryBG(header, body, bgID) "POIN header body; BYTE bgID CreditsBG_Type 0 0"
+#define CreditsEntryBG(header, body, bgID, darkenAmount) "POIN header body; BYTE bgID CreditsBG_Type darkenAmount 0"
+#define CreditsEntryCG(header, body, cgID) "POIN header body; BYTE cgID CreditsCG_Type 0 0"
+#define CreditsEntryCG(header, body, cgID, darkenAmount) "POIN header body; BYTE cgID CreditsCG_Type darkenAmount 0"
+#define CreditsEntry(header, body) "POIN header body; BYTE 0xFF 0 0 0"
+#define CreditsGap "CreditsEntry(CreditsBlank, CreditsBlankLines)"
+#define CreditsEnd "WORD 0 0 0"
+
+ALIGN 4
+gCreditsData:
+CreditsEntryCG(CreditsHeader1, CreditsBody1, 2)
+CreditsGap
+CreditsEntryBG(CreditsHeader2, CreditsBody2, 0x2B, 0x80)
+CreditsGap
+CreditsEntryBG(CreditsTheEnd, CreditsBlank, 0x35)
+CreditsGap
+CreditsEnd
+
+CreditsHeader1:
+String("C Skill System"); BYTE 0
+CreditsBody1:
+String("MokhaLee, maintainer"); BYTE 1
+String("And all the C Skill System contributors"); BYTE 0
+
+CreditsHeader2:
+String("Credits Roll"); BYTE 0
+CreditsBody2:
+String("Original credits code by Vesly"); BYTE 0
+
+CreditsTheEnd:
+String("    The End"); BYTE 0 // padded with spaces to centre it
+
+CreditsBlank:
+String("  "); BYTE 0 // needs at least two spaces
+CreditsBlankLines:
+String("  "); BYTE 1
+String("  "); BYTE 1
+String("  "); BYTE 1
+String("  "); BYTE 1
+String("  "); BYTE 1
+String("  "); BYTE 1
+String("  "); BYTE 1
+String("  "); BYTE 0
