@@ -1,130 +1,22 @@
+// Scrolling credits roll. Original code by Vesly:
+// https://github.com/Veslyquix/ASM/tree/main/Credits
+// Usage: README.md. Edit the settings here and the text in CreditsRoll.event.
 
-#include "EAstdlib.event" 
+#include "EAstdlib.event"
 #include "LynJump.event"
-#include "C_Code.lyn.event" 
+#include "C_Code.lyn.event"
 
-ALIGN 4 
-HeldButtonSpeed: 
-WORD 1 
-DefaultSpeed:
-WORD 3 // 4 
-Width_BigChar: 
-WORD 14 // 8 is overlapping, 12 has no overlap, more than 12 has some space between characters 
-DarkenAmount: // default 
-// WORD 0xC0 // Backgrounds are 25% darker during credits 
-// WORD 0x80 // 50% darker 
-WORD 0x60 // 62.5% darker 
-// WORD 0x40 // 75% darker 
-SkipWithStartEnabled:
-WORD 0 // 1 for enabled 
+// Settings
+ALIGN 4
+HeldButtonSpeed:        // frames per scroll step while A or B is held
+WORD 1
+DefaultSpeed:           // frames per scroll step otherwise
+WORD 3
+Width_BigChar:          // header letter spacing in pixels
+WORD 14
+DarkenAmount:           // background brightness under the text, 0x100 = full
+WORD 0x60
+SkipWithStartEnabled:   // 1: Start ends the credits
+WORD 0
 
-#define LyonStoneCG 2 
-#define DemonKingCG 5
-
-#define PondBG 0x21 
-#define BurningBG 0x2B 
-#define BlackBG 0x35 
-#define RandomBG 0x37 
- 
-#define BG_Type 1
-#define CG_Type 2 
-
-#define CreditsEntryBG(header, body, bgID, darkenAmount) "POIN header body; BYTE bgID BG_Type darkenAmount 0" 
-#define CreditsEntryBG(header, body, bgID) "POIN header body; BYTE bgID BG_Type 0 0" 
-#define CreditsEntryCG(header, body, cgID, darkenAmount) "POIN header body; BYTE cgID CG_Type darkenAmount 0" 
-#define CreditsEntryCG(header, body, cgID) "POIN header body; BYTE cgID CG_Type 0 0" 
-#define CreditsEntry(header, body) "POIN header body; BYTE 0xFF 0 0 0" 
-#define CreditsEnd "WORD 0 0 (-1) 0 0 (-1) 0 0 (-1)" 
-
-ALIGN 4 
-gCreditsData: 
-CreditsEntryCG(header1, body1, LyonStoneCG) 
-CreditsEntry(emptyString, emptyStringLong) 
-CreditsEntryBG(header2, body2, RandomBG) 
-CreditsEntry(emptyString, emptyStringLong) 
-CreditsEntryCG(header3, body3, DemonKingCG, 0x80) 
-CreditsEntry(emptyString, emptyStringLong)
-CreditsEntryBG(header4, body4, BurningBG) 
-CreditsEntry(emptyString, emptyStringLong) 
-CreditsEntryBG(theEnd, emptyString, BlackBG) 
-CreditsEntry(emptyString, emptyStringLong) 
-CreditsEnd
-
-theEnd: 
-String("    The End"); BYTE 0 // It is centered in game as it is now
-
-header1: 
-String("Patches"); BYTE 0 
-body1: 
-String("Casual Mode: Circles, 7743"); BYTE 1
-String("Danger Zone: Circles"); BYTE 1
-String("UNL_Creditsock Mode Select: Doesnt"); BYTE 1
-String("Tutorial Disabler: 7743"); BYTE 1
-String("Fix REDAs: 7743"); BYTE 1
-String("BattleStatsAnimsOff: Tequila"); BYTE 1
-String("HP Bars: Circles, Tequila"); BYTE 1
-String("Show Heal Amount: Tequila"); BYTE 1
-String("Hard Mode UNL_Creditsock: 7743"); BYTE 1
-String("Skip Intro: Gryz BYTE 1"); BYTE 0
-
-header2: 
-String("Animations"); BYTE 0
-body2: 
-String("Alm_T1 animation by Nuramon, HyperGammaSpaces"); BYTE 1
-String("Alm_T2 animation by Nuramon"); BYTE 1
-String("Ike_Lord animation by xxx_Drama"); BYTE 1
-String("Ike_Ranger animation by Mikey, Khrene, Khardros"); BYTE 1
-String("Leif_Lord animation by Obsidian_Daddy, Jj09"); BYTE 1
-String("Marth_Slash animation by Caim Van Fang, Seliost1"); BYTE 1
-String("Seliph animation by Obsidian, Zoramine, Eretein"); BYTE 1
-String("T1_Lancer animation by Memae, Skitty, BwdYeti, MOJ"); BYTE 1
-String("Trueblade animation by Dinar87, RobertFPY"); BYTE 1
-String("Katarina_Fencer animation by GabrielKnight, 7743"); BYTE 1
-String("Dragoon animation by MercLord, NYZGamer, Maiser6"); BYTE 0
-
-header3: 
-String("Class Sprites"); BYTE 0
-body3: 
-String("Alm sprites by Norikins"); BYTE 1
-String("AngelSMS by Unknown"); BYTE 1
-String("ArcanistSMS by Norikins"); BYTE 1
-String("BaronSMS by Topazlight, Nuramon, Its_Just_Jay"); BYTE 1
-String("BlackDragonSMS by L95"); BYTE 1
-String("CantorSMS by Ryn"); BYTE 1
-String("BoxerSMS by ShadowAllyX"); BYTE 1
-String("BrighidSMS by Shin19"); BYTE 1
-String("Cantor2SMS by Norikins"); BYTE 1
-String("ChickenSMS by Pikmin1211 BYTE 1"); BYTE 0
-
-header4: 
-String("Portraits"); BYTE 0
-body4: 
-String(" Marth portrait by Lenh"); BYTE 1
-String("Jagen portrait by Thorn"); BYTE 1
-String("Caeda portrait by Nickt, Blueyguy"); BYTE 1
-String("Cain portrait by Xenith, Nickt, Blaze"); BYTE 1
-String("Abel portrait by LuminescentBlade"); BYTE 1
-String("Draug portrait by Thorn"); BYTE 1
-String("Gordin portrait by Thorn"); BYTE 1
-String("Wrys portrait by Thorn BYTE"); BYTE 1
-String("Ogma portrait by Thorn BYTE 1"); BYTE 0
-
-/* Trap Sprites */
-header5: 
-String("Traps"); BYTE 0
-body5: 
-String("Boulder Trap by PKLucky"); BYTE 1
-String("Spin Trap from Pokemon FireRed"); BYTE 1
-// String("Ogma portrait by Thorn BYTE 1"); BYTE 0
-
-emptyString: 
-String("  "); BYTE 0 // should be 2 or more spaces lol 
-emptyStringLong: // bunch of blank lines while above text finishes displaying  
-String("  "); BYTE 1
-String("  "); BYTE 1
-String("  "); BYTE 1
-String("  "); BYTE 1
-String("  "); BYTE 1
-String("  "); BYTE 1
-String("  "); BYTE 1
-String("  "); BYTE 0
+#include "CreditsRoll.event"
