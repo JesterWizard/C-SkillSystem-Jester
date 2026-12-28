@@ -44,3 +44,13 @@ ALIGN 4
 #include "StaffCredits.lyn.event"
 #include "../../../Standalone/credits_roll/Source/StaffMacros.event"
 ALIGN 4
+StaffScrollSpeed:
+WORD CreditsScrollSpeed
+StaffFastSpeed:
+WORD CreditsFastSpeed
+StaffBrightness:
+WORD CreditsBrightness
+StaffSkipWithStart:
+WORD CreditsSkipWithStart
+ALIGN 4
+StaffCreditsData: // the words of the installer follow

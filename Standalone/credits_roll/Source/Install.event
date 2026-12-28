@@ -15,6 +15,16 @@ POP
 // space before including Installer.event (see README.md).
 ASSERT CURRENTOFFSET - 1 // fails if nothing set free space
 ALIGN 4
-StandaloneBody_credits_roll:
 #include "StaffCredits.lyn.event"
 #include "StaffMacros.event"
+ALIGN 4
+StaffScrollSpeed:
+WORD CreditsScrollSpeed
+StaffFastSpeed:
+WORD CreditsFastSpeed
+StaffBrightness:
+WORD CreditsBrightness
+StaffSkipWithStart:
+WORD CreditsSkipWithStart
+ALIGN 4
+StaffCreditsData: // the words of the installer follow

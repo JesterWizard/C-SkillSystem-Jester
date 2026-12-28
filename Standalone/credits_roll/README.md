@@ -25,8 +25,8 @@ $EA/ColorzCore A FE8 -I:$EA -input:_install.event -output:/path/to/your-copy-of-
 
 ## Change it
 
-`Installer.event` is the only file to edit. It holds the text, the list of pictures, the scroll speed and
-brightness, and `#define OverrideEndCredits` (remove it to keep vanilla's end credits).
+`Installer.event` is the only file to edit. The settings are at the top, then the credits (`StaffName("..")` and so
+on), then the pictures. Delete `#define OverrideEndCredits` to keep vanilla's end credits.
 
 The roll also runs from any event with `ASMC(StartStaffCredits)`.
 
@@ -37,14 +37,14 @@ python3 png2picture.py yours.png    # any size; needs Pillow
 ```
 
 This crops the image to 3:2, scales it to 240x160 with bilinear filtering and dithers it, which hides the banding of
-the GBA's colours. It writes `yours.bin`; add it to the list at the bottom of `Installer.event`. A picture has up to
+the GBA's colours. It writes `yours.bin`; add it to the pictures at the bottom of `Installer.event`. A picture has up to
 255 colours plus black. The three included ones have 254 or 255.
 
 The test pictures are Ubuntu 24.04 wallpapers, cropped and recoloured for the GBA, under
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): *Fuji san* by amaral, *Northern Lights* by mizuno and
 *Monument Valley* by orbitelambda.
 
-You can also use vanilla CGs (`StaffCG`) and 16-colour conversation backgrounds (`StaffBG`).
+You can also use vanilla CGs (`StaffCG(n)`) and 16-colour conversation backgrounds (`StaffBG(n)`).
 
 ## Technical
 

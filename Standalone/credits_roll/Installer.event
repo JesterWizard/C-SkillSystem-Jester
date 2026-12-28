@@ -1,80 +1,59 @@
-// End credits in the style of FE8's, over your own pictures. This is the only file to edit.
-// Original credits code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits
+// Credits roll (original code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits)
+// Edit anything here, except the #include line.
 
-// Remove this line to keep vanilla's end credits. ASMC(StartStaffCredits) still plays the roll.
-#define OverrideEndCredits
+#define OverrideEndCredits    // delete this line to keep vanilla's end credits
+#define CreditsScrollSpeed    0x80    // 0x80 is half a pixel per frame, as in vanilla
+#define CreditsFastSpeed      0x200   // while A or B is held
+#define CreditsBrightness     0xA0    // of the pictures, 0x100 is full
+#define CreditsSkipWithStart  0       // 1: Start ends the roll
 
 #include "Source/Install.event"
 
-// ---- Settings ----
-ALIGN 4
-StaffScrollSpeed:    // pixels per frame in 1/256ths: 0x80 is half a pixel, as in vanilla
-WORD 0x80
-StaffFastSpeed:      // the same while A or B is held
-WORD 0x200
-StaffBrightness:     // of the pictures behind the text, 0x100 is full
-WORD 0xA0
-StaffSkipWithStart:  // 1: Start ends the roll
-WORD 0
 
-// ---- The roll ----
-// The commands:
-//
-//   StaffTitle;   String("Staff");  BYTE 0   flourished title
-//   StaffHeading; String("CAST");   BYTE 0   small grey heading (capitals)
-//   StaffName;    String("A Name"); BYTE 0   indented italic line
-//   StaffCenter;  String("Text");   BYTE 0   centred italic line
-//   StaffSpace;   BYTE 32                    empty space, in pixels
-//   StaffPicture; BYTE 0                     picture from the list below
-//   StaffCG;      BYTE 2                     vanilla CG 0-9
-//   StaffBG;      BYTE 0x2B                  conversation background
-//   StaffBlack                               plain black
-//   StaffHold                                stop on the line above
-//   StaffEnd                                 scroll everything off, then end
+// ======== THE CREDITS ========
+// StaffTitle("..")   big flourished title     StaffPicture(n)  show picture n
+// StaffHeading("..") small grey heading        StaffBlack       show black
+// StaffName("..")    a name                    StaffGap(n)      n pixels of space
+// StaffText("..")    a centred line            StaffHold        stop on the last line
+// Headings use capitals. StaffEnd finishes the list.
 
-ALIGN 4
-StaffCreditsData:
+StaffPicture(0)
+StaffTitle("Staff")
+StaffGap(16)
+StaffHeading("ORIGINAL CREDITS CODE")
+StaffName("Vesly")
+StaffGap(16)
+StaffHeading("C SKILL SYSTEM")
+StaffName("MokhaLee")
+StaffName("JesterWizard")
+StaffGap(80)
 
-StaffPicture; BYTE 0
-StaffTitle;   String("Staff"); BYTE 0
-StaffSpace;   BYTE 16
-StaffHeading; String("ORIGINAL CREDITS CODE"); BYTE 0
-StaffName;    String("Vesly"); BYTE 0
-StaffSpace;   BYTE 16
-StaffHeading; String("C SKILL SYSTEM"); BYTE 0
-StaffName;    String("MokhaLee"); BYTE 0
-StaffName;    String("JesterWizard"); BYTE 0
-StaffSpace;   BYTE 80
+StaffPicture(1)
+StaffHeading("TEST PICTURES")
+StaffName("Fuji san by amaral")
+StaffName("Northern Lights by mizuno")
+StaffName("Monument Valley")
+StaffName("by orbitelambda")
+StaffGap(80)
 
-StaffPicture; BYTE 1
-StaffHeading; String("TEST PICTURES"); BYTE 0
-StaffName;    String("Fuji san by amaral"); BYTE 0
-StaffName;    String("Northern Lights by mizuno"); BYTE 0
-StaffName;    String("Monument Valley"); BYTE 0
-StaffName;    String("by orbitelambda"); BYTE 0
-StaffSpace;   BYTE 80
-
-StaffPicture; BYTE 2
-StaffHeading; String("LETTERS & NUMBERS"); BYTE 0
-StaffName;    String("Quiz Box &: 0123456789"); BYTE 0
-StaffSpace;   BYTE 96
+StaffPicture(2)
+StaffHeading("LETTERS & NUMBERS")
+StaffName("Quiz Box &: 0123456789")
+StaffGap(96)
 
 StaffBlack
-StaffSpace;   BYTE 48
-StaffCenter;  String("The End"); BYTE 0
+StaffGap(48)
+StaffText("The End")
 StaffHold
 StaffEnd
 
-// ---- Pictures ----
-// Pictures, numbered from 0. To add one: python3 png2picture.py yours.png,
-// then add a label to the list and an #incbin line.
+
+// ======== THE PICTURES ========
+// Make one with: python3 png2picture.py yours.png
 ALIGN 4
 StaffPictures:
-POIN PictureFuji PictureAurora PictureValley
-
-ALIGN 4; PictureFuji:   #incbin "Images/fuji.bin"
-ALIGN 4; PictureAurora: #incbin "Images/aurora.bin"
-ALIGN 4; PictureValley: #incbin "Images/valley.bin"
+POIN Picture0 Picture1 Picture2
+ALIGN 4; Picture0: #incbin "Images/fuji.bin"
+ALIGN 4; Picture1: #incbin "Images/aurora.bin"
+ALIGN 4; Picture2: #incbin "Images/valley.bin"
 ALIGN 4
-
-PROTECT StandaloneBody_credits_roll CURRENTOFFSET
