@@ -46,9 +46,9 @@ StaffEnd
 ALIGN 4
 StaffPictures:
 POIN Picture0 Picture1 Picture2
-ALIGN 4; Picture0: #incbin "../../../Standalone/credits_roll/Images/fuji.bin"
-ALIGN 4; Picture1: #incbin "../../../Standalone/credits_roll/Images/aurora.bin"
-ALIGN 4; Picture2: #incbin "../../../Standalone/credits_roll/Images/valley.bin"
+ALIGN 4; Picture0: #incbin "../../../Standalone/credits_roll/Images/fuji.png"
+ALIGN 4; Picture1: #incbin "../../../Standalone/credits_roll/Images/aurora.png"
+ALIGN 4; Picture2: #incbin "../../../Standalone/credits_roll/Images/valley.png"
 ALIGN 4
 
 

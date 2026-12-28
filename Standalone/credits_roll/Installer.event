@@ -49,11 +49,11 @@ StaffEnd
 
 
 // ======== THE PICTURES ========
-// Make one with: python3 png2picture.py yours.png
+// PNG files made with: python3 png2picture.py photo.jpg Images/photo.png
 ALIGN 4
 StaffPictures:
 POIN Picture0 Picture1 Picture2
-ALIGN 4; Picture0: #incbin "Images/fuji.bin"
-ALIGN 4; Picture1: #incbin "Images/aurora.bin"
-ALIGN 4; Picture2: #incbin "Images/valley.bin"
+ALIGN 4; Picture0: #incbin "Images/fuji.png"
+ALIGN 4; Picture1: #incbin "Images/aurora.png"
+ALIGN 4; Picture2: #incbin "Images/valley.png"
 ALIGN 4

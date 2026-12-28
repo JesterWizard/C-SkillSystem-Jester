@@ -1,58 +1,41 @@
 #!/usr/bin/env python3
-"""Turn a picture into the data StaffPictures needs.
+"""Make a picture for the credits roll.
 
-Usage: python3 png2picture.py picture.png [...]
+Usage: python3 png2picture.py photo.jpg [Images/photo.png]
 
 Takes an image of any size. It is cropped to 3:2, scaled to 240x160 with
-bilinear filtering and dithered, which hides the banding of the GBA's 15-bit
-colour. Writes name.bin next to it: 256 palette entries (colour 0 black, up to
-255 others), then the 600 8bpp tiles, LZ77 compressed.
+bilinear filtering and dithered to up to 255 colours plus black, which hides
+the banding of the GBA's 15-bit colour. The result is a PNG the installer
+links as it is (without a second name, the input is overwritten).
+
+The PNG is saved uncompressed, so the game can read it in place. Saving it
+again in an image editor breaks that: run this on it again.
 """
 import random
 import struct
 import sys
+import zlib
 from collections import Counter
 
 from PIL import Image, ImageOps
 
 
-def lz77(data):
-    """GBA BIOS LZ77, safe for VRAM (matches are at least 2 bytes back)."""
-    out = bytearray(b"\x10" + len(data).to_bytes(3, "little"))
-    seen = {}
-    i = 0
-    while i < len(data):
-        flags_at = len(out)
-        out.append(0)
-        for bit in range(8):
-            if i >= len(data):
-                break
-            best_len, best_dist = 0, 0
-            for j in reversed(seen.get(data[i:i + 3], ())):
-                if i - j > 0x1000:
-                    break
-                if i - j < 2:
-                    continue
-                n = 0
-                while n < 18 and i + n < len(data) and data[j + n] == data[i + n]:
-                    n += 1
-                if n > best_len:
-                    best_len, best_dist = n, i - j
-                    if n == 18:
-                        break
-            step = best_len if best_len >= 3 else 1
-            if step > 1:
-                out[flags_at] |= 0x80 >> bit
-                v = ((best_len - 3) << 12) | (best_dist - 1)
-                out += bytes((v >> 8, v & 0xFF))
-            else:
-                out.append(data[i])
-            for k in range(i, i + step):
-                seen.setdefault(data[k:k + 3], []).append(k)
-            i += step
-    while len(out) % 4:
-        out.append(0)
-    return bytes(out)
+def chunk(kind, data):
+    body = kind + data
+    return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+
+def write_png(path, palette, rows):
+    """A 240x160 indexed PNG with its pixels in one uncompressed block."""
+    raw = b"".join(b"\0" + row for row in rows)
+    stored = b"\x78\x01\x01" + struct.pack("<HH", len(raw), len(raw) ^ 0xFFFF)
+    stored += raw + struct.pack(">I", zlib.adler32(raw))
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", struct.pack(">IIBBBBB", 240, 160, 8, 3, 0, 0, 0))
+                + chunk(b"PLTE", bytes(c for colour in palette for c in colour))
+                + chunk(b"IDAT", stored)
+                + chunk(b"IEND", b""))
 
 
 def to15(rgb):
@@ -87,9 +70,10 @@ def choose_colours(im):
     return sorted(colours)
 
 
-def main(path):
+def main(path, out=None):
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     im = ImageOps.fit(im, (240, 160), Image.Resampling.BILINEAR)
+    out = out or path.rsplit(".", 1)[0] + ".png"
 
     # choose GBA colours, then dither against them
     colours = choose_colours(im)
@@ -98,23 +82,15 @@ def main(path):
     pal.putpalette(full + full[:3] * (256 - len(colours)))
     pixels = im.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG).load()
 
-    tiles = bytearray()
-    for ty in range(20):
-        for tx in range(30):
-            for y in range(8):
-                for x in range(8):
-                    p = pixels[tx * 8 + x, ty * 8 + y]
-                    tiles.append(p + 1 if p < len(colours) else 1)
-
-    words = [0] + [r | g << 5 | b << 10 for r, g, b in colours]
-    words += [0] * (256 - len(words))
-
-    base = path.rsplit(".", 1)[0]
-    with open(base + ".bin", "wb") as f:
-        f.write(struct.pack("<256H", *words) + lz77(bytes(tiles)))
-    print("%s: %d colours" % (path, len({words[p] for p in set(tiles)})))
+    # palette entry 0 is the black behind everything
+    rows = [bytes(pixels[x, y] + 1 if pixels[x, y] < len(colours) else 1 for x in range(240)) for y in range(160)]
+    palette = [(0, 0, 0)] + [tuple(c * 255 // 31 for c in colour) for colour in colours]
+    palette += [(0, 0, 0)] * (256 - len(palette))
+    write_png(out, palette, rows)
+    print("%s: %d colours" % (out, len({palette[i] for row in rows for i in row})))
 
 
 if __name__ == "__main__":
-    for arg in sys.argv[1:]:
-        main(arg)
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    main(*sys.argv[1:])

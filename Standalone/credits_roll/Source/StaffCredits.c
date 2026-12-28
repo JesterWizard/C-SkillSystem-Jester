@@ -36,7 +36,7 @@ enum {
 };
 
 extern const u8 StaffCreditsData[];
-/* each: 256 colours (the first black), then LZ77 data of 600 8bpp tiles */
+/* each a PNG file as png2picture.py writes it */
 extern const u8 *const StaffPictures[];
 extern const int StaffScrollSpeed;    /* pixels per frame, 1/256ths */
 extern const int StaffFastSpeed;      /* the same, with A or B held */
@@ -295,10 +295,65 @@ static void ReadScript(struct StaffCreditsProc *proc)
 	}
 }
 
+/*
+ * The pictures are PNG files, read in place: 240x160, 256 colours, one row after another and not compressed. That makes
+ * the palette and the pixels sit at fixed offsets. A PNG saved any other way shows as black.
+ */
+#define PNG_PALETTE 41
+#define PNG_PIXELS  829 /* the first row's, after its filter byte */
+#define PNG_ROW     241
+
+static int PictureIsReadable(const u8 *png)
+{
+	/* width 240, height 160, 8 bits, indexed, not interlaced */
+	static const u8 header[] = { 0, 0, 0, 240, 0, 0, 0, 160, 8, 3, 0, 0, 0 };
+	/* a single stored block of 160 * 241 = 0x96A0 bytes */
+	static const u8 block[] = { 0x78, 0x01, 0x01, 0xA0, 0x96, 0x5F, 0x69 };
+	unsigned i;
+
+	for (i = 0; i < sizeof(header); i++)
+		if (png[16 + i] != header[i])
+			return FALSE;
+
+	for (i = 0; i < sizeof(block); i++)
+		if (png[PNG_PIXELS - 8 + i] != block[i])
+			return FALSE;
+
+	return TRUE;
+}
+
+/* Into 600 8bpp tiles at 0x4000, below the BG3 map. VRAM takes 16-bit writes only. */
+static void LoadPngPicture(const u8 *png)
+{
+	u16 *colors = (u16 *)gGenericBuffer;
+	u16 *vram = (u16 *)(VRAM + 0x4000);
+	int i, tx, ty, x, y;
+
+	for (i = 0; i < 256; i++) {
+		const u8 *rgb = png + PNG_PALETTE + i * 3;
+
+		colors[i] = (rgb[0] >> 3) | ((rgb[1] >> 3) << 5) | ((rgb[2] >> 3) << 10);
+	}
+	ApplyPalettes(colors, 0, 16);
+
+	for (ty = 0; ty < 20; ty++)
+		for (tx = 0; tx < 30; tx++)
+			for (y = 0; y < 8; y++) {
+				const u8 *row = png + PNG_PIXELS + (ty * 8 + y) * PNG_ROW + tx * 8;
+
+				for (x = 0; x < 8; x += 2)
+					*vram++ = row[x] | (row[x + 1] << 8);
+			}
+
+	for (ty = 0; ty < 20; ty++)
+		for (tx = 0; tx < 30; tx++)
+			gBG3TilemapBuffer[ty * 32 + tx] = ty * 30 + tx;
+}
+
 /* Show the picture on BG3, its palette still black */
 static void LoadPicture(int type, int id)
 {
-	int i, x, y;
+	int i;
 
 	BG_Fill(gBG3TilemapBuffer, 0);
 	CpuFastFill(0, gPaletteBuffer, 0x200);
@@ -326,14 +381,13 @@ static void LoadPicture(int type, int id)
 	}
 
 	case STAFF_PICTURE:
-		/* 8bpp, 0x9600 bytes: from 0x4000, below the BG3 map */
+		if (!PictureIsReadable(StaffPictures[id])) {
+			CpuFastFill(0, (void *)(VRAM + 0x8000), 0x20);
+			break;
+		}
 		gLCDControlBuffer.bg3cnt.colorMode = 1;
 		SetBackgroundTileDataOffset(BG_3, 0x4000);
-		Decompress(StaffPictures[id] + 0x200, (void *)(VRAM + 0x4000));
-		for (y = 0; y < 20; y++)
-			for (x = 0; x < 30; x++)
-				gBG3TilemapBuffer[y * 32 + x] = y * 30 + x;
-		ApplyPalettes((const u16 *)StaffPictures[id], 0, 16);
+		LoadPngPicture(StaffPictures[id]);
 		break;
 
 	default: /* black */
