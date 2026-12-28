@@ -1,0 +1,50 @@
+// The roll. Edit this; no compiling needed.
+//
+//   StaffTitle;   String("Staff");  BYTE 0   flourished title
+//   StaffHeading; String("CAST");   BYTE 0   small grey heading
+//   StaffName;    String("A Name"); BYTE 0   indented italic line
+//   StaffCenter;  String("Text");   BYTE 0   centred italic line
+//   StaffSpace;   BYTE 32                    empty space, in pixels
+//   StaffPicture; BYTE 0                     picture from StaffPictures
+//   StaffCG;      BYTE 2                     CG 0-9
+//   StaffBG;      BYTE 0x2B                  conversation background
+//   StaffBlack                               plain black
+//   StaffHold                                stop on the line above
+//   StaffEnd                                 scroll everything off, then end
+//
+// A picture changes when its command reaches the bottom of the screen.
+// Headings use capitals.
+
+ALIGN 4
+StaffCreditsData:
+
+StaffPicture; BYTE 0
+StaffTitle;   String("Staff"); BYTE 0
+StaffSpace;   BYTE 16
+StaffHeading; String("ORIGINAL CREDITS CODE"); BYTE 0
+StaffName;    String("Vesly"); BYTE 0
+StaffSpace;   BYTE 16
+StaffHeading; String("C SKILL SYSTEM"); BYTE 0
+StaffName;    String("MokhaLee"); BYTE 0
+StaffName;    String("JesterWizard"); BYTE 0
+StaffSpace;   BYTE 80
+
+StaffPicture; BYTE 1
+StaffHeading; String("TEST PICTURES"); BYTE 0
+StaffName;    String("Sunset Ridge"); BYTE 0
+StaffName;    String("Northern Night"); BYTE 0
+StaffName;    String("Castle at Dawn"); BYTE 0
+StaffSpace;   BYTE 80
+
+StaffPicture; BYTE 2
+StaffHeading; String("LETTERS & NUMBERS"); BYTE 0
+StaffName;    String("Quiz Box &: 0123456789"); BYTE 0
+StaffSpace;   BYTE 96
+
+StaffBlack
+StaffSpace;   BYTE 48
+StaffCenter;  String("The End"); BYTE 0
+StaffHold
+StaffEnd
+
+ALIGN 4

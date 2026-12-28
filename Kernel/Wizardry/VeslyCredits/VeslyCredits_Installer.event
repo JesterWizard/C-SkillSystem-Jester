@@ -2,6 +2,10 @@
 // https://github.com/Veslyquix/ASM/tree/main/Credits
 // Usage: README.md. Edit the settings here and the text in CreditsRoll.event.
 
+// Also here: a roll in the style of vanilla's end credits (StaffCredits.c,
+// text in EndCreditsText.event). Uncomment to play it instead of vanilla's.
+// #define OverrideEndCredits
+
 #include "EAstdlib.event"
 #include "LynJump.event"
 #include "C_Code.lyn.event"
@@ -20,3 +24,18 @@ SkipWithStartEnabled:   // 1: Start ends the credits
 WORD 0
 
 #include "CreditsRoll.event"
+
+// End-credits style
+#ifdef OverrideEndCredits
+PUSH
+ORG $C4878 // StartEndingCredits
+    jumpToHack(StartStaffCredits)
+POP
+#endif
+
+ALIGN 4
+#include "StaffCredits.lyn.event"
+#include "../../../Standalone/credits_roll/Settings.event"
+#include "../../../Standalone/credits_roll/StaffMacros.event"
+#include "EndCreditsText.event"
+ALIGN 4

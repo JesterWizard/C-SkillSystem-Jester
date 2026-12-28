@@ -1,0 +1,16 @@
+// The pictures StaffPicture shows, numbered from 0. To add one, make its two
+// .bin files with png2picture.py and add a line here and an #incbin below.
+
+ALIGN 4
+StaffPictures:
+POIN Picture_Sunset_Img Picture_Sunset_Pal
+POIN Picture_Night_Img  Picture_Night_Pal
+POIN Picture_Castle_Img Picture_Castle_Pal
+
+ALIGN 4; Picture_Sunset_Img: #incbin "Images/sunset.img.bin"
+ALIGN 4; Picture_Sunset_Pal: #incbin "Images/sunset.pal.bin"
+ALIGN 4; Picture_Night_Img:  #incbin "Images/night.img.bin"
+ALIGN 4; Picture_Night_Pal:  #incbin "Images/night.pal.bin"
+ALIGN 4; Picture_Castle_Img: #incbin "Images/castle.img.bin"
+ALIGN 4; Picture_Castle_Pal: #incbin "Images/castle.pal.bin"
+ALIGN 4

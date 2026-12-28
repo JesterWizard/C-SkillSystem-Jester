@@ -1,0 +1,29 @@
+// End credits in the style of FE8's, over 256-colour pictures.
+// Original credits code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits
+//
+// Remove the line below to keep vanilla's end credits; the roll can
+// then still be played with ASMC(StartStaffCredits).
+#define OverrideEndCredits
+
+#define FE8U_StartEndingCredits $C4878
+
+#ifdef OverrideEndCredits
+PUSH
+ORG FE8U_StartEndingCredits
+    jumpToHack(StartStaffCredits)
+    PROTECT FE8U_StartEndingCredits FE8U_StartEndingCredits + 0x8 // StartEndingCredits hook
+POP
+#endif
+
+// Free space: the body goes on from where this file starts. FEBuilder's Insert EA
+// starts it in free space it finds in the ROM. With Event Assembler, ORG to free
+// space before including this file (see README.md).
+ASSERT CURRENTOFFSET - 1 // fails if nothing set free space: ORG to free space before including this file
+ALIGN 4
+StandaloneBody_credits_roll:
+#include "Source/StaffCredits.lyn.event"
+#include "Settings.event"
+#include "StaffMacros.event"
+#include "CreditsText.event"
+#include "Pictures.event"
+PROTECT StandaloneBody_credits_roll CURRENTOFFSET // code, font, text and pictures

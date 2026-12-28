@@ -217,6 +217,7 @@ extern void List_PutHighlightedCategorySprites_INFUSE(struct PrepItemListProc *p
 extern void drawItems_INFUSE(struct Text *textBase, u16 *tm, int yLines, struct Unit *unit);
 
 extern void StartCreditsProc_ASMC(ProcPtr parent);
+extern void StartStaffCredits(ProcPtr parent);
 extern int StartAvatarEdits_ASMC(ProcPtr proc);
 
 void StartBEXPScreen_FromPrep(struct ProcAtMenu *parent);

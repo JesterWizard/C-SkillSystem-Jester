@@ -1,0 +1,14 @@
+// The commands of the roll. Each is followed by its text or number; see
+// CreditsText.event.
+
+#define StaffEnd     "BYTE 0"
+#define StaffTitle   "BYTE 1"
+#define StaffHeading "BYTE 2"
+#define StaffName    "BYTE 3"
+#define StaffCenter  "BYTE 4"
+#define StaffSpace   "BYTE 5"
+#define StaffBlack   "BYTE 6"
+#define StaffBG      "BYTE 7"
+#define StaffCG      "BYTE 8"
+#define StaffPicture "BYTE 9"
+#define StaffHold    "BYTE 10"
