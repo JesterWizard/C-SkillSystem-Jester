@@ -1,0 +1,30 @@
+// Everything the installer needs that isn't yours to edit.
+
+#define FE8U_StartEndingCredits $C4878
+
+#ifdef OverrideEndCredits
+PUSH
+ORG FE8U_StartEndingCredits
+    jumpToHack(StartStaffCredits)
+    PROTECT FE8U_StartEndingCredits FE8U_StartEndingCredits + 0x8 // StartEndingCredits hook
+POP
+#endif
+
+// Free space: the body goes on from where this file is included. FEBuilder's Insert EA
+// starts it in free space it finds in the ROM. With Event Assembler, ORG to free
+// space before including Installer.event (see README.md).
+ASSERT CURRENTOFFSET - 1 // fails if nothing set free space
+ALIGN 4
+#include "StaffCredits.lyn.event"
+#include "StaffMacros.event"
+ALIGN 4
+StaffScrollSpeed:
+WORD CreditsScrollSpeed
+StaffFastSpeed:
+WORD CreditsFastSpeed
+StaffBrightness:
+WORD CreditsBrightness
+StaffSkipWithStart:
+WORD CreditsSkipWithStart
+ALIGN 4
+StaffCreditsData: // the words of the installer follow

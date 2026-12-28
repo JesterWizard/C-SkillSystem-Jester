@@ -1,5 +1,8 @@
-// The credits roll. See README.md for the entry types and their limits.
-// Text: BYTE 1 starts a new line, BYTE 0 ends the string.
+// Code and macros of both rolls. Nothing to edit: see VeslyCredits_Installer.event.
+
+#include "EAstdlib.event"
+#include "LynJump.event"
+#include "C_Code.lyn.event"
 
 #define CreditsBG_Type 1
 #define CreditsCG_Type 2
@@ -15,29 +18,6 @@
 #define CreditsEnd "WORD 0 0 0"
 
 ALIGN 4
-gCreditsData:
-CreditsEntryCG(CreditsHeader1, CreditsBody1, 2)
-CreditsGap
-CreditsEntryBG(CreditsHeader2, CreditsBody2, 0x2B, 0x80)
-CreditsGap
-CreditsEntryBG(CreditsTheEnd, CreditsBlank, 0x35)
-CreditsGap
-CreditsEnd
-
-CreditsHeader1:
-String("C Skill System"); BYTE 0
-CreditsBody1:
-String("MokhaLee, maintainer"); BYTE 1
-String("And all the C Skill System contributors"); BYTE 0
-
-CreditsHeader2:
-String("Credits Roll"); BYTE 0
-CreditsBody2:
-String("Original credits code by Vesly"); BYTE 0
-
-CreditsTheEnd:
-String("    The End"); BYTE 0 // padded with spaces to centre it
-
 CreditsBlank:
 String("  "); BYTE 0 // needs at least two spaces
 CreditsBlankLines:
@@ -49,3 +29,28 @@ String("  "); BYTE 1
 String("  "); BYTE 1
 String("  "); BYTE 1
 String("  "); BYTE 0
+
+#ifdef OverrideEndCredits
+PUSH
+ORG $C4878 // StartEndingCredits
+    jumpToHack(StartStaffCredits)
+// gProcScr_GameControl, LGAMECTRL_EXEC_ENDING_SCENE: PROC_CALL(CallGameEndingEvent)
+ORG $591A10
+    POIN StaffCredits_GameEnding
+POP
+#endif
+
+ALIGN 4
+#include "StaffCredits.lyn.event"
+#include "../../../Standalone/credits_roll/Source/StaffMacros.event"
+ALIGN 4
+StaffScrollSpeed:
+WORD CreditsScrollSpeed
+StaffFastSpeed:
+WORD CreditsFastSpeed
+StaffBrightness:
+WORD CreditsBrightness
+StaffSkipWithStart:
+WORD CreditsSkipWithStart
+ALIGN 4
+StaffCreditsData: // the words of the installer follow

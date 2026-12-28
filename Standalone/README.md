@@ -34,6 +34,7 @@ Self-contained Event Assembler patches extracted from the integrated C Skill Sys
 | [talk_conversation_exp_reward](talk_conversation_exp_reward/) | The unit that uses the Support command gains configurable EXP (default 10) after the on-map support conversation |
 | [unlock_all_supports](unlock_all_supports/) | Extras > Support Conversation is always available, with every character and every C/B/A conversation unlocked |
 | [konami_style_bonus_screen](konami_style_bonus_screen/) | Up Up Down Down Left Right Left Right B A on the title screen grants a random stat booster via Transfer Data (uses 2 bytes EWRAM) |
+| [credits_roll](credits_roll/) | End credits in the style of FE8's over 256-colour pictures; can replace vanilla's end credits |
 | [remove_move_path](remove_move_path/) | Hides the movement path arrow; units walk the shortest route to the chosen tile |
 | [custom_droppable_item_icon](custom_droppable_item_icon/) | Blinking potion icon on map units that carry a droppable item |
 | [stat_screen_allegiance_colors](stat_screen_allegiance_colors/) | Stat screen background tinted blue/red/green/gold by the unit's allegiance |

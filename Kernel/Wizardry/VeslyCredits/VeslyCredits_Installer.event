@@ -1,22 +1,87 @@
-// Scrolling credits roll. Original code by Vesly:
-// https://github.com/Veslyquix/ASM/tree/main/Credits
-// Usage: README.md. Edit the settings here and the text in CreditsRoll.event.
+// Credits rolls (original code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits)
+// Edit anything here, except the #include line. More in README.md.
 
-#include "EAstdlib.event"
-#include "LynJump.event"
-#include "C_Code.lyn.event"
+// #define OverrideEndCredits    // uncomment to play the roll below as the end credits
+#define CreditsScrollSpeed    0x80    // 0x80 is half a pixel per frame, as in vanilla
+#define CreditsFastSpeed      0x200   // while A or B is held
+#define CreditsBrightness     0xA0    // of the pictures, 0x100 is full
+#define CreditsSkipWithStart  0       // 1: Start ends the roll
 
-// Settings
+#include "VeslyCredits_Code.event"
+
+
+// ======== THE CREDITS: ASMC(StartStaffCredits) ========
+// StaffTitle("..")   big flourished title     StaffPicture(n)  show picture n
+// StaffHeading("..") small grey heading        StaffBlack       show black
+// StaffName("..")    a name                    StaffGap(n)      n pixels of space
+// StaffText("..")    a centred line            StaffHold        stop on the last line
+// Headings use capitals. StaffEnd finishes the list.
+
+StaffPicture(0)
+StaffTitle("Staff")
+StaffGap(16)
+StaffHeading("ORIGINAL CREDITS CODE")
+StaffName("Vesly")
+StaffGap(80)
+
+StaffPicture(1)
+StaffHeading("C SKILL SYSTEM")
+StaffName("MokhaLee")
+StaffName("JesterWizard")
+StaffGap(80)
+
+StaffPicture(2)
+StaffHeading("AND")
+StaffName("All the contributors")
+StaffGap(96)
+
+StaffBlack
+StaffGap(48)
+StaffText("The End")
+StaffHold
+StaffEnd
+
+
+// ======== THE PICTURES ========
 ALIGN 4
-HeldButtonSpeed:        // frames per scroll step while A or B is held
-WORD 1
-DefaultSpeed:           // frames per scroll step otherwise
-WORD 3
-Width_BigChar:          // header letter spacing in pixels
-WORD 14
-DarkenAmount:           // background brightness under the text, 0x100 = full
-WORD 0x60
-SkipWithStartEnabled:   // 1: Start ends the credits
-WORD 0
+StaffPictures:
+POIN Picture0 Picture1 Picture2
+ALIGN 4; Picture0: #incbin "../../../Standalone/credits_roll/Images/fuji.png"
+ALIGN 4; Picture1: #incbin "../../../Standalone/credits_roll/Images/aurora.png"
+ALIGN 4; Picture2: #incbin "../../../Standalone/credits_roll/Images/valley.png"
+ALIGN 4
 
-#include "CreditsRoll.event"
+
+// ======== VESLY'S SCROLL, a second style: ASMC(StartCreditsProc_ASMC) ========
+
+ALIGN 4
+HeldButtonSpeed:      WORD 1     // frames per scroll step while A or B is held
+DefaultSpeed:         WORD 3     // frames per scroll step otherwise
+Width_BigChar:        WORD 14    // header letter spacing in pixels
+DarkenAmount:         WORD 0x60  // background brightness under the text, 0x100 = full
+SkipWithStartEnabled: WORD 0     // 1: Start ends it
+
+// Entries are listed in README.md. In text, BYTE 1 starts a new line, BYTE 0 ends it.
+ALIGN 4
+gCreditsData:
+CreditsEntryCG(CreditsHeader1, CreditsBody1, 2)
+CreditsGap
+CreditsEntryBG(CreditsHeader2, CreditsBody2, 0x2B, 0x80)
+CreditsGap
+CreditsEntryBG(CreditsTheEnd, CreditsBlank, 0x35)
+CreditsGap
+CreditsEnd
+
+CreditsHeader1:
+String("C Skill System"); BYTE 0
+CreditsBody1:
+String("MokhaLee, maintainer"); BYTE 1
+String("And all the C Skill System contributors"); BYTE 0
+
+CreditsHeader2:
+String("Credits Roll"); BYTE 0
+CreditsBody2:
+String("Original credits code by Vesly"); BYTE 0
+
+CreditsTheEnd:
+String("    The End"); BYTE 0 // padded with spaces to centre it

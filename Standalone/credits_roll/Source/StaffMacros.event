@@ -1,0 +1,13 @@
+// The commands of the staff roll; Installer.event shows how they are used.
+
+#define StaffEnd            "BYTE 0"
+#define StaffTitle(text)    "BYTE 1; String(text); BYTE 0"
+#define StaffHeading(text)  "BYTE 2; String(text); BYTE 0"
+#define StaffName(text)     "BYTE 3; String(text); BYTE 0"
+#define StaffText(text)     "BYTE 4; String(text); BYTE 0"
+#define StaffGap(pixels)    "BYTE 5 pixels"
+#define StaffBlack          "BYTE 6"
+#define StaffBG(id)         "BYTE 7 id"
+#define StaffCG(id)         "BYTE 8 id"
+#define StaffPicture(id)    "BYTE 9 id"
+#define StaffHold           "BYTE 10"

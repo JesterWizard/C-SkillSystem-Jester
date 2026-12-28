@@ -1,0 +1,59 @@
+// Credits roll (original code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits)
+// Edit anything here, except the #include line.
+
+#define OverrideEndCredits    // delete this line to keep vanilla's end credits
+#define CreditsScrollSpeed    0x80    // 0x80 is half a pixel per frame, as in vanilla
+#define CreditsFastSpeed      0x200   // while A or B is held
+#define CreditsBrightness     0xA0    // of the pictures, 0x100 is full
+#define CreditsSkipWithStart  0       // 1: Start ends the roll
+
+#include "Source/Install.event"
+
+
+// ======== THE CREDITS ========
+// StaffTitle("..")   big flourished title     StaffPicture(n)  show picture n
+// StaffHeading("..") small grey heading        StaffBlack       show black
+// StaffName("..")    a name                    StaffGap(n)      n pixels of space
+// StaffText("..")    a centred line            StaffHold        stop on the last line
+// Headings use capitals. StaffEnd finishes the list.
+
+StaffPicture(0)
+StaffTitle("Staff")
+StaffGap(16)
+StaffHeading("ORIGINAL CREDITS CODE")
+StaffName("Vesly")
+StaffGap(16)
+StaffHeading("C SKILL SYSTEM")
+StaffName("MokhaLee")
+StaffName("JesterWizard")
+StaffGap(80)
+
+StaffPicture(1)
+StaffHeading("TEST PICTURES")
+StaffName("Fuji san by amaral")
+StaffName("Northern Lights by mizuno")
+StaffName("Monument Valley")
+StaffName("by orbitelambda")
+StaffGap(80)
+
+StaffPicture(2)
+StaffHeading("LETTERS & NUMBERS")
+StaffName("Quiz Box &: 0123456789")
+StaffGap(96)
+
+StaffBlack
+StaffGap(48)
+StaffText("The End")
+StaffHold
+StaffEnd
+
+
+// ======== THE PICTURES ========
+// PNG files made with: python3 png2picture.py photo.jpg Images/photo.png
+ALIGN 4
+StaffPictures:
+POIN Picture0 Picture1 Picture2
+ALIGN 4; Picture0: #incbin "Images/fuji.png"
+ALIGN 4; Picture1: #incbin "Images/aurora.png"
+ALIGN 4; Picture2: #incbin "Images/valley.png"
+ALIGN 4
