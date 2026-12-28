@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Turn a 240x160 picture into the data StaffPictures needs.
+"""Turn a picture into the data StaffPictures needs.
 
-Usage: python3 png2picture.py Images/name.png
+Usage: python3 png2picture.py picture.png [...]
 
-Writes Images/name.img.bin (LZ77, 600 8bpp tiles) and Images/name.pal.bin
-(256 colours). Colour 0 is black; the picture keeps up to 255 others.
+Takes an image of any size. It is cropped to 3:2, scaled to 240x160 with
+bilinear filtering and dithered, which hides the banding of the GBA's 15-bit
+colour. Writes name.bin next to it: 256 palette entries (colour 0 black, up to
+255 others), then the 600 8bpp tiles, LZ77 compressed.
 """
+import random
 import struct
 import sys
+from collections import Counter
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 def lz77(data):
@@ -51,36 +55,64 @@ def lz77(data):
     return bytes(out)
 
 
+def to15(rgb):
+    """The nearest GBA colour, as 5-bit channels."""
+    return tuple((c * 31 + 127) // 255 for c in rgb)
+
+
+def choose_colours(im):
+    """Up to 255 different GBA colours for the picture."""
+    # per-channel noise shows which 15-bit colours dithering can make use of
+    seen = Counter()
+    rng = random.Random(0)
+    for rgb in im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata():
+        noise = rng.random() - 0.5
+        seen[tuple(min(31, max(0, round(c * 31 / 255 + noise))) for c in rgb)] += 1
+
+    found = im.quantize(255, kmeans=3).getpalette()[:255 * 3]
+    colours = {to15(found[i:i + 3]) for i in range(0, len(found), 3)}
+
+    # several of those land on one GBA colour: fill the free slots with the
+    # colours that are furthest from the palette, weighted by how common
+    def error(a, b):
+        return sum((x - y) ** 2 for x, y in zip(a, b))
+
+    far = {c: min(error(c, p) for p in colours) for c in seen if c not in colours}
+    while len(colours) < 255 and far:
+        best = max(far, key=lambda c: far[c] * seen[c])
+        colours.add(best)
+        del far[best]
+        for c in far:
+            far[c] = min(far[c], error(c, best))
+    return sorted(colours)
+
+
 def main(path):
-    im = Image.open(path).convert("RGB")
-    if im.size != (240, 160):
-        sys.exit("%s: the picture must be 240x160, not %dx%d" % (path, *im.size))
-    # to the GBA's 15-bit colour first, so no palette slot is wasted
-    im = im.point(lambda v: v & 0xF8)
-    pal = im.quantize(255, dither=Image.Dither.FLOYDSTEINBERG)
-    colours = pal.getpalette()[:255 * 3]
-    pixels = pal.load()
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im = ImageOps.fit(im, (240, 160), Image.Resampling.BILINEAR)
+
+    # choose GBA colours, then dither against them
+    colours = choose_colours(im)
+    pal = Image.new("P", (1, 1))
+    full = [c * 255 // 31 for colour in colours for c in colour]
+    pal.putpalette(full + full[:3] * (256 - len(colours)))
+    pixels = im.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG).load()
 
     tiles = bytearray()
     for ty in range(20):
         for tx in range(30):
             for y in range(8):
                 for x in range(8):
-                    tiles.append(pixels[tx * 8 + x, ty * 8 + y] + 1)
+                    p = pixels[tx * 8 + x, ty * 8 + y]
+                    tiles.append(p + 1 if p < len(colours) else 1)
 
-    words = [0]
-    for i in range(0, len(colours), 3):
-        r, g, b = (c >> 3 for c in colours[i:i + 3])
-        words.append(r | g << 5 | b << 10)
+    words = [0] + [r | g << 5 | b << 10 for r, g, b in colours]
     words += [0] * (256 - len(words))
 
     base = path.rsplit(".", 1)[0]
-    with open(base + ".img.bin", "wb") as f:
-        f.write(lz77(bytes(tiles)))
-    with open(base + ".pal.bin", "wb") as f:
-        f.write(struct.pack("<256H", *words))
-    used = len({words[p] for p in set(tiles)})
-    print("%s: %d colours" % (path, used))
+    with open(base + ".bin", "wb") as f:
+        f.write(struct.pack("<256H", *words) + lz77(bytes(tiles)))
+    print("%s: %d colours" % (path, len({words[p] for p in set(tiles)})))
 
 
 if __name__ == "__main__":

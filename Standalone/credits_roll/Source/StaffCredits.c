@@ -4,7 +4,7 @@
  * 256-colour pictures. It can also replace the end credits (see the installer).
  *
  * The text is sprites, so a picture can use all 256 background colours.
- * The roll itself is data: see CreditsText.event.
+ * The roll itself is data: see Installer.event.
  *
  * Built into the C Skill System too (Kernel/Wizardry/VeslyCredits), so this
  * only uses vanilla functions.
@@ -35,13 +35,9 @@ enum {
 	STAFF_HOLD,
 };
 
-struct StaffPicture {
-	const void *gfx;  /* LZ77, 600 8bpp tiles (240x160) */
-	const u16 *pal;   /* 256 colours, the first black */
-};
-
 extern const u8 StaffCreditsData[];
-extern const struct StaffPicture StaffPictures[];
+/* each: 256 colours (the first black), then LZ77 data of 600 8bpp tiles */
+extern const u8 *const StaffPictures[];
 extern const int StaffScrollSpeed;    /* pixels per frame, 1/256ths */
 extern const int StaffFastSpeed;      /* the same, with A or B held */
 extern const int StaffBrightness;     /* of the pictures, 0x100 is full */
@@ -333,11 +329,11 @@ static void LoadPicture(int type, int id)
 		/* 8bpp, 0x9600 bytes: from 0x4000, below the BG3 map */
 		gLCDControlBuffer.bg3cnt.colorMode = 1;
 		SetBackgroundTileDataOffset(BG_3, 0x4000);
-		Decompress(StaffPictures[id].gfx, (void *)(VRAM + 0x4000));
+		Decompress(StaffPictures[id] + 0x200, (void *)(VRAM + 0x4000));
 		for (y = 0; y < 20; y++)
 			for (x = 0; x < 30; x++)
 				gBG3TilemapBuffer[y * 32 + x] = y * 30 + x;
-		ApplyPalettes(StaffPictures[id].pal, 0, 16);
+		ApplyPalettes((const u16 *)StaffPictures[id], 0, 16);
 		break;
 
 	default: /* black */

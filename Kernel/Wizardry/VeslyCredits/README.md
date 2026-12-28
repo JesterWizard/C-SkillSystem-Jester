@@ -2,15 +2,18 @@
 
 Two scrolling credits rolls. The original credits code is by **[Vesly](https://github.com/Veslyquix/ASM/tree/main/Credits)**.
 
-| Roll | Looks like | Start it with | Text |
-|---|---|---|---|
-| Vesly's | big headers over darkened backgrounds and CGs | `ASMC(StartCreditsProc_ASMC)` | `CreditsRoll.event` |
-| Staff | FE8's end credits | `ASMC(StartStaffCredits)` | `EndCreditsText.event` |
+Text, pictures and settings are all in `VeslyCredits_Installer.event`.
+
+| Roll | Looks like | Start it with |
+|---|---|---|
+| Vesly's | big headers over darkened backgrounds and CGs | `ASMC(StartCreditsProc_ASMC)` |
+| Staff | FE8's end credits | `ASMC(StartStaffCredits)` |
 
 See [Credits.md](../../../Documentation/Features/Credits.md) for a preview.
 
 **To replace vanilla's end credits** with the staff roll, uncomment `#define OverrideEndCredits` in
-`VeslyCredits_Installer.event`.
+`VeslyCredits_Installer.event`. This campaign has no route split, so vanilla would show no credits at its end: with
+the override on, the roll plays there too, before "Fin".
 
 Holding A or B scrolls faster. No event in the campaign starts either roll yet.
 
@@ -27,13 +30,10 @@ It needs `.vesly_credits_cgs` on in the designer config (it is by default).
 
 End the list with `CreditsEnd`. Strings end with `BYTE 0`, and `BYTE 1` starts a new line.
 Headers take only letters, spaces, `-` and `.`, up to 16 per line.
-Speed, brightness and skipping are set in `VeslyCredits_Installer.event`.
-
 ## Staff roll
 
-The commands are listed at the top of
-[CreditsText.event](../../../Standalone/credits_roll/CreditsText.event). Its settings are in
-`Standalone/credits_roll/Settings.event`, and its code is `Standalone/credits_roll/Source/StaffCredits.c`.
+Its commands are listed in the installer. Its code is `Standalone/credits_roll/Source/StaffCredits.c`, and it shares the
+test pictures in `Standalone/credits_roll/Images` ([their credits](../../../Standalone/credits_roll/README.md#pictures)).
 
 ## Images
 

@@ -1,9 +1,0 @@
-ALIGN 4
-StaffScrollSpeed:    // pixels per frame in 1/256ths: 0x80 is the end credits' half pixel
-WORD 0x80
-StaffFastSpeed:      // the same while A or B is held
-WORD 0x200
-StaffBrightness:     // of the pictures behind the text, 0x100 is full
-WORD 0xA0
-StaffSkipWithStart:  // 1: Start ends the roll
-WORD 0

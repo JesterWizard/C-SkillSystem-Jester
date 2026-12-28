@@ -1,5 +1,5 @@
 // The commands of the roll. Each is followed by its text or number; see
-// CreditsText.event.
+// Installer.event.
 
 #define StaffEnd     "BYTE 0"
 #define StaffTitle   "BYTE 1"

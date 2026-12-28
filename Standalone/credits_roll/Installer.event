@@ -1,29 +1,80 @@
-// End credits in the style of FE8's, over 256-colour pictures.
+// End credits in the style of FE8's, over your own pictures. This is the only file to edit.
 // Original credits code by Vesly: https://github.com/Veslyquix/ASM/tree/main/Credits
-//
-// Remove the line below to keep vanilla's end credits; the roll can
-// then still be played with ASMC(StartStaffCredits).
+
+// Remove this line to keep vanilla's end credits. ASMC(StartStaffCredits) still plays the roll.
 #define OverrideEndCredits
 
-#define FE8U_StartEndingCredits $C4878
+#include "Source/Install.event"
 
-#ifdef OverrideEndCredits
-PUSH
-ORG FE8U_StartEndingCredits
-    jumpToHack(StartStaffCredits)
-    PROTECT FE8U_StartEndingCredits FE8U_StartEndingCredits + 0x8 // StartEndingCredits hook
-POP
-#endif
-
-// Free space: the body goes on from where this file starts. FEBuilder's Insert EA
-// starts it in free space it finds in the ROM. With Event Assembler, ORG to free
-// space before including this file (see README.md).
-ASSERT CURRENTOFFSET - 1 // fails if nothing set free space: ORG to free space before including this file
+// ---- Settings ----
 ALIGN 4
-StandaloneBody_credits_roll:
-#include "Source/StaffCredits.lyn.event"
-#include "Settings.event"
-#include "StaffMacros.event"
-#include "CreditsText.event"
-#include "Pictures.event"
-PROTECT StandaloneBody_credits_roll CURRENTOFFSET // code, font, text and pictures
+StaffScrollSpeed:    // pixels per frame in 1/256ths: 0x80 is half a pixel, as in vanilla
+WORD 0x80
+StaffFastSpeed:      // the same while A or B is held
+WORD 0x200
+StaffBrightness:     // of the pictures behind the text, 0x100 is full
+WORD 0xA0
+StaffSkipWithStart:  // 1: Start ends the roll
+WORD 0
+
+// ---- The roll ----
+// The commands:
+//
+//   StaffTitle;   String("Staff");  BYTE 0   flourished title
+//   StaffHeading; String("CAST");   BYTE 0   small grey heading (capitals)
+//   StaffName;    String("A Name"); BYTE 0   indented italic line
+//   StaffCenter;  String("Text");   BYTE 0   centred italic line
+//   StaffSpace;   BYTE 32                    empty space, in pixels
+//   StaffPicture; BYTE 0                     picture from the list below
+//   StaffCG;      BYTE 2                     vanilla CG 0-9
+//   StaffBG;      BYTE 0x2B                  conversation background
+//   StaffBlack                               plain black
+//   StaffHold                                stop on the line above
+//   StaffEnd                                 scroll everything off, then end
+
+ALIGN 4
+StaffCreditsData:
+
+StaffPicture; BYTE 0
+StaffTitle;   String("Staff"); BYTE 0
+StaffSpace;   BYTE 16
+StaffHeading; String("ORIGINAL CREDITS CODE"); BYTE 0
+StaffName;    String("Vesly"); BYTE 0
+StaffSpace;   BYTE 16
+StaffHeading; String("C SKILL SYSTEM"); BYTE 0
+StaffName;    String("MokhaLee"); BYTE 0
+StaffName;    String("JesterWizard"); BYTE 0
+StaffSpace;   BYTE 80
+
+StaffPicture; BYTE 1
+StaffHeading; String("TEST PICTURES"); BYTE 0
+StaffName;    String("Fuji san by amaral"); BYTE 0
+StaffName;    String("Northern Lights by mizuno"); BYTE 0
+StaffName;    String("Monument Valley"); BYTE 0
+StaffName;    String("by orbitelambda"); BYTE 0
+StaffSpace;   BYTE 80
+
+StaffPicture; BYTE 2
+StaffHeading; String("LETTERS & NUMBERS"); BYTE 0
+StaffName;    String("Quiz Box &: 0123456789"); BYTE 0
+StaffSpace;   BYTE 96
+
+StaffBlack
+StaffSpace;   BYTE 48
+StaffCenter;  String("The End"); BYTE 0
+StaffHold
+StaffEnd
+
+// ---- Pictures ----
+// Pictures, numbered from 0. To add one: python3 png2picture.py yours.png,
+// then add a label to the list and an #incbin line.
+ALIGN 4
+StaffPictures:
+POIN PictureFuji PictureAurora PictureValley
+
+ALIGN 4; PictureFuji:   #incbin "Images/fuji.bin"
+ALIGN 4; PictureAurora: #incbin "Images/aurora.bin"
+ALIGN 4; PictureValley: #incbin "Images/valley.bin"
+ALIGN 4
+
+PROTECT StandaloneBody_credits_roll CURRENTOFFSET

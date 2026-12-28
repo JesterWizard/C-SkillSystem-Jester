@@ -1,16 +1,13 @@
-// Scrolling credits roll. Original code by Vesly:
-// https://github.com/Veslyquix/ASM/tree/main/Credits
-// Usage: README.md. Edit the settings here and the text in CreditsRoll.event.
+// Credits rolls. This is the only file to edit. Original code by Vesly:
+// https://github.com/Veslyquix/ASM/tree/main/Credits (usage: README.md)
 
-// Also here: a roll in the style of vanilla's end credits (StaffCredits.c,
-// text in EndCreditsText.event). Uncomment to play it instead of vanilla's.
+// Uncomment to play the staff roll (below) instead of vanilla's end credits.
 // #define OverrideEndCredits
 
-#include "EAstdlib.event"
-#include "LynJump.event"
-#include "C_Code.lyn.event"
+#include "VeslyCredits_Code.event"
 
-// Settings
+// ================ Vesly's roll: ASMC(StartCreditsProc_ASMC) ================
+
 ALIGN 4
 HeldButtonSpeed:        // frames per scroll step while A or B is held
 WORD 1
@@ -23,19 +20,92 @@ WORD 0x60
 SkipWithStartEnabled:   // 1: Start ends the credits
 WORD 0
 
-#include "CreditsRoll.event"
+// Entries are listed in README.md. In text, BYTE 1 starts a new line, BYTE 0 ends it.
+ALIGN 4
+gCreditsData:
+CreditsEntryCG(CreditsHeader1, CreditsBody1, 2)
+CreditsGap
+CreditsEntryBG(CreditsHeader2, CreditsBody2, 0x2B, 0x80)
+CreditsGap
+CreditsEntryBG(CreditsTheEnd, CreditsBlank, 0x35)
+CreditsGap
+CreditsEnd
 
-// End-credits style
-#ifdef OverrideEndCredits
-PUSH
-ORG $C4878 // StartEndingCredits
-    jumpToHack(StartStaffCredits)
-POP
-#endif
+CreditsHeader1:
+String("C Skill System"); BYTE 0
+CreditsBody1:
+String("MokhaLee, maintainer"); BYTE 1
+String("And all the C Skill System contributors"); BYTE 0
+
+CreditsHeader2:
+String("Credits Roll"); BYTE 0
+CreditsBody2:
+String("Original credits code by Vesly"); BYTE 0
+
+CreditsTheEnd:
+String("    The End"); BYTE 0 // padded with spaces to centre it
+
+
+// ================ Staff roll: ASMC(StartStaffCredits) ================
 
 ALIGN 4
-#include "StaffCredits.lyn.event"
-#include "../../../Standalone/credits_roll/Settings.event"
-#include "../../../Standalone/credits_roll/StaffMacros.event"
-#include "EndCreditsText.event"
+StaffScrollSpeed:    // pixels per frame in 1/256ths: 0x80 is half a pixel, as in vanilla
+WORD 0x80
+StaffFastSpeed:      // the same while A or B is held
+WORD 0x200
+StaffBrightness:     // of the pictures behind the text, 0x100 is full
+WORD 0xA0
+StaffSkipWithStart:  // 1: Start ends the roll
+WORD 0
+
+// The commands:
+//
+//   StaffTitle;   String("Staff");  BYTE 0   flourished title
+//   StaffHeading; String("CAST");   BYTE 0   small grey heading (capitals)
+//   StaffName;    String("A Name"); BYTE 0   indented italic line
+//   StaffCenter;  String("Text");   BYTE 0   centred italic line
+//   StaffSpace;   BYTE 32                    empty space, in pixels
+//   StaffPicture; BYTE 0                     picture from the list below
+//   StaffCG;      BYTE 2                     vanilla CG 0-9
+//   StaffBG;      BYTE 0x2B                  conversation background
+//   StaffBlack                               plain black
+//   StaffHold                                stop on the line above
+//   StaffEnd                                 scroll everything off, then end
+
+ALIGN 4
+StaffCreditsData:
+
+StaffPicture; BYTE 0
+StaffTitle;   String("Staff"); BYTE 0
+StaffSpace;   BYTE 16
+StaffHeading; String("ORIGINAL CREDITS CODE"); BYTE 0
+StaffName;    String("Vesly"); BYTE 0
+StaffSpace;   BYTE 80
+
+StaffPicture; BYTE 1
+StaffHeading; String("C SKILL SYSTEM"); BYTE 0
+StaffName;    String("MokhaLee"); BYTE 0
+StaffName;    String("JesterWizard"); BYTE 0
+StaffSpace;   BYTE 80
+
+StaffPicture; BYTE 2
+StaffHeading; String("AND"); BYTE 0
+StaffName;    String("All the contributors"); BYTE 0
+StaffSpace;   BYTE 96
+
+StaffBlack
+StaffSpace;   BYTE 48
+StaffCenter;  String("The End"); BYTE 0
+StaffHold
+StaffEnd
+
+// Pictures, numbered from 0. To add one: python3 png2picture.py yours.png,
+// then add a label to the list and an #incbin line.
+ALIGN 4
+StaffPictures:
+POIN PictureFuji PictureAurora PictureValley
+
+ALIGN 4; PictureFuji:   #incbin "../../../Standalone/credits_roll/Images/fuji.bin"
+ALIGN 4; PictureAurora: #incbin "../../../Standalone/credits_roll/Images/aurora.bin"
+ALIGN 4; PictureValley: #incbin "../../../Standalone/credits_roll/Images/valley.bin"
 ALIGN 4
